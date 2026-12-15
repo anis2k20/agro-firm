@@ -23,6 +23,18 @@
             @can('users.view')
                 <a class="module-link" href="{{ route('users.index') }}">{{ __('admin.nav.users') }}</a>
             @endcan
+            @can('species.view')
+                <a class="module-link" href="{{ route('species.index') }}">{{ __('admin.nav.species') }}</a>
+                <a class="module-link" href="{{ route('breeds.index') }}">{{ __('admin.nav.breeds') }}</a>
+                <a class="module-link" href="{{ route('sheds.index') }}">{{ __('admin.nav.sheds') }}</a>
+                <a class="module-link" href="{{ route('ponds.index') }}">{{ __('admin.nav.ponds') }}</a>
+                <a class="module-link" href="{{ route('suppliers.index') }}">{{ __('admin.nav.suppliers') }}</a>
+                <a class="module-link" href="{{ route('items.index') }}">{{ __('admin.nav.items') }}</a>
+                <a class="module-link" href="{{ route('products.index') }}">{{ __('admin.nav.products') }}</a>
+            @endcan
+            @can('livestock_units.view')
+                <a class="module-link" href="{{ route('livestock-units.index') }}">{{ __('admin.nav.livestock_units') }}</a>
+            @endcan
             @can('settings.view')
                 <a class="module-link" href="{{ route('settings.edit') }}">{{ __('admin.nav.settings') }}</a>
             @endcan

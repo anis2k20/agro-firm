@@ -27,6 +27,28 @@
                     <a href="{{ route('dashboard') }}" class="nav-link {{ request()->routeIs('dashboard') ? 'is-active' : '' }}">
                         {{ __('admin.nav.dashboard') }}
                     </a>
+                    @can('species.view')
+                        <p class="nav-heading">{{ __('admin.nav.master_data') }}</p>
+                        @foreach (['species', 'breeds', 'sheds', 'ponds', 'suppliers', 'items', 'products'] as $masterModule)
+                            @can($masterModule.'.view')
+                                <a
+                                    href="{{ route($masterModule.'.index') }}"
+                                    class="nav-link {{ request()->routeIs($masterModule.'.*') ? 'is-active' : '' }}"
+                                >
+                                    {{ __('admin.nav.'.$masterModule) }}
+                                </a>
+                            @endcan
+                        @endforeach
+                    @endcan
+                    @can('livestock_units.view')
+                        <p class="nav-heading">{{ __('admin.nav.livestock') }}</p>
+                        <a
+                            href="{{ route('livestock-units.index') }}"
+                            class="nav-link {{ request()->routeIs('livestock-units.*') ? 'is-active' : '' }}"
+                        >
+                            {{ __('admin.nav.livestock_units') }}
+                        </a>
+                    @endcan
                     @can('users.view')
                         <a href="{{ route('users.index') }}" class="nav-link {{ request()->routeIs('users.*') ? 'is-active' : '' }}">
                             {{ __('admin.nav.users') }}
@@ -95,6 +117,10 @@
                 <main class="page-content">
                     @if (session('status'))
                         <div class="alert alert-success" role="status">{{ session('status') }}</div>
+                    @endif
+
+                    @if (session('error'))
+                        <div class="alert alert-error" role="alert">{{ session('error') }}</div>
                     @endif
 
                     @if ($errors->any())

@@ -2,9 +2,17 @@
 
 use App\Http\Controllers\Admin\ActivityLogController;
 use App\Http\Controllers\Admin\AuthController;
+use App\Http\Controllers\Admin\BreedController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\ItemController;
+use App\Http\Controllers\Admin\LivestockUnitController;
 use App\Http\Controllers\Admin\LocaleController;
+use App\Http\Controllers\Admin\PondController;
+use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Admin\SettingsController;
+use App\Http\Controllers\Admin\ShedController;
+use App\Http\Controllers\Admin\SpeciesController;
+use App\Http\Controllers\Admin\SupplierController;
 use App\Http\Controllers\Admin\UserController;
 use Illuminate\Support\Facades\Route;
 
@@ -54,4 +62,156 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::get('/activity-log', [ActivityLogController::class, 'index'])
         ->middleware('permission:activity_log.view')
         ->name('activity-log.index');
+
+    Route::prefix('species')->name('species.')->middleware('permission:species.view')->group(function () {
+        Route::get('/', [SpeciesController::class, 'index'])->name('index');
+        Route::get('/create', [SpeciesController::class, 'create'])
+            ->middleware('permission:species.create')
+            ->name('create');
+        Route::post('/', [SpeciesController::class, 'store'])
+            ->middleware('permission:species.create')
+            ->name('store');
+        Route::get('/{species}/edit', [SpeciesController::class, 'edit'])
+            ->middleware('permission:species.update')
+            ->name('edit');
+        Route::match(['put', 'patch'], '/{species}', [SpeciesController::class, 'update'])
+            ->middleware('permission:species.update')
+            ->name('update');
+        Route::delete('/{species}', [SpeciesController::class, 'destroy'])
+            ->middleware('permission:species.delete')
+            ->name('destroy');
+    });
+
+    Route::prefix('breeds')->name('breeds.')->middleware('permission:breeds.view')->group(function () {
+        Route::get('/', [BreedController::class, 'index'])->name('index');
+        Route::get('/create', [BreedController::class, 'create'])
+            ->middleware('permission:breeds.create')
+            ->name('create');
+        Route::post('/', [BreedController::class, 'store'])
+            ->middleware('permission:breeds.create')
+            ->name('store');
+        Route::get('/{breed}/edit', [BreedController::class, 'edit'])
+            ->middleware('permission:breeds.update')
+            ->name('edit');
+        Route::match(['put', 'patch'], '/{breed}', [BreedController::class, 'update'])
+            ->middleware('permission:breeds.update')
+            ->name('update');
+        Route::delete('/{breed}', [BreedController::class, 'destroy'])
+            ->middleware('permission:breeds.delete')
+            ->name('destroy');
+    });
+
+    Route::prefix('sheds')->name('sheds.')->middleware('permission:sheds.view')->group(function () {
+        Route::get('/', [ShedController::class, 'index'])->name('index');
+        Route::get('/create', [ShedController::class, 'create'])
+            ->middleware('permission:sheds.create')
+            ->name('create');
+        Route::post('/', [ShedController::class, 'store'])
+            ->middleware('permission:sheds.create')
+            ->name('store');
+        Route::get('/{shed}/edit', [ShedController::class, 'edit'])
+            ->middleware('permission:sheds.update')
+            ->name('edit');
+        Route::match(['put', 'patch'], '/{shed}', [ShedController::class, 'update'])
+            ->middleware('permission:sheds.update')
+            ->name('update');
+        Route::delete('/{shed}', [ShedController::class, 'destroy'])
+            ->middleware('permission:sheds.delete')
+            ->name('destroy');
+    });
+
+    Route::prefix('ponds')->name('ponds.')->middleware('permission:ponds.view')->group(function () {
+        Route::get('/', [PondController::class, 'index'])->name('index');
+        Route::get('/create', [PondController::class, 'create'])
+            ->middleware('permission:ponds.create')
+            ->name('create');
+        Route::post('/', [PondController::class, 'store'])
+            ->middleware('permission:ponds.create')
+            ->name('store');
+        Route::get('/{pond}/edit', [PondController::class, 'edit'])
+            ->middleware('permission:ponds.update')
+            ->name('edit');
+        Route::match(['put', 'patch'], '/{pond}', [PondController::class, 'update'])
+            ->middleware('permission:ponds.update')
+            ->name('update');
+        Route::delete('/{pond}', [PondController::class, 'destroy'])
+            ->middleware('permission:ponds.delete')
+            ->name('destroy');
+    });
+
+    Route::prefix('suppliers')->name('suppliers.')->middleware('permission:suppliers.view')->group(function () {
+        Route::get('/', [SupplierController::class, 'index'])->name('index');
+        Route::get('/create', [SupplierController::class, 'create'])
+            ->middleware('permission:suppliers.create')
+            ->name('create');
+        Route::post('/', [SupplierController::class, 'store'])
+            ->middleware('permission:suppliers.create')
+            ->name('store');
+        Route::get('/{supplier}/edit', [SupplierController::class, 'edit'])
+            ->middleware('permission:suppliers.update')
+            ->name('edit');
+        Route::match(['put', 'patch'], '/{supplier}', [SupplierController::class, 'update'])
+            ->middleware('permission:suppliers.update')
+            ->name('update');
+        Route::delete('/{supplier}', [SupplierController::class, 'destroy'])
+            ->middleware('permission:suppliers.delete')
+            ->name('destroy');
+    });
+
+    Route::prefix('items')->name('items.')->middleware('permission:items.view')->group(function () {
+        Route::get('/', [ItemController::class, 'index'])->name('index');
+        Route::get('/create', [ItemController::class, 'create'])
+            ->middleware('permission:items.create')
+            ->name('create');
+        Route::post('/', [ItemController::class, 'store'])
+            ->middleware('permission:items.create')
+            ->name('store');
+        Route::get('/{item}/edit', [ItemController::class, 'edit'])
+            ->middleware('permission:items.update')
+            ->name('edit');
+        Route::match(['put', 'patch'], '/{item}', [ItemController::class, 'update'])
+            ->middleware('permission:items.update')
+            ->name('update');
+        Route::delete('/{item}', [ItemController::class, 'destroy'])
+            ->middleware('permission:items.delete')
+            ->name('destroy');
+    });
+
+    Route::prefix('products')->name('products.')->middleware('permission:products.view')->group(function () {
+        Route::get('/', [ProductController::class, 'index'])->name('index');
+        Route::get('/create', [ProductController::class, 'create'])
+            ->middleware('permission:products.create')
+            ->name('create');
+        Route::post('/', [ProductController::class, 'store'])
+            ->middleware('permission:products.create')
+            ->name('store');
+        Route::get('/{product}/edit', [ProductController::class, 'edit'])
+            ->middleware('permission:products.update')
+            ->name('edit');
+        Route::match(['put', 'patch'], '/{product}', [ProductController::class, 'update'])
+            ->middleware('permission:products.update')
+            ->name('update');
+        Route::delete('/{product}', [ProductController::class, 'destroy'])
+            ->middleware('permission:products.delete')
+            ->name('destroy');
+    });
+
+    Route::prefix('livestock-units')->name('livestock-units.')->middleware('permission:livestock_units.view')->group(function () {
+        Route::get('/', [LivestockUnitController::class, 'index'])->name('index');
+        Route::get('/create', [LivestockUnitController::class, 'create'])
+            ->middleware('permission:livestock_units.manage')
+            ->name('create');
+        Route::post('/', [LivestockUnitController::class, 'store'])
+            ->middleware('permission:livestock_units.manage')
+            ->name('store');
+        Route::get('/{livestockUnit}', [LivestockUnitController::class, 'show'])->name('show');
+        Route::post('/{livestockUnit}/events', [LivestockUnitController::class, 'storeEvent'])
+            ->name('events.store');
+        Route::post('/{livestockUnit}/events/{unitEvent}/void', [LivestockUnitController::class, 'voidEvent'])
+            ->middleware('permission:rows.void')
+            ->name('events.void');
+        Route::post('/{livestockUnit}/close', [LivestockUnitController::class, 'close'])
+            ->middleware('permission:livestock_units.manage')
+            ->name('close');
+    });
 });

@@ -222,16 +222,16 @@ Each milestone: read sections 0, 1, 4 + the listed sections; list files before c
 - [x] **Security gate:** run `security-audit` skill; all CRITICAL/HIGH findings must be fixed before proceeding
 
 ### M2 — Master data (read: 6 Master data, 7)
-- [ ] Migrations, models, factories, FormRequests, policies, CRUD pages for species, breeds, sheds, ponds, suppliers, items, products
-- [ ] Seeder: species/breeds common in Bangladesh (e.g. rui, katla, tilapia, pangas; sonali, broiler, layer; khaki campbell; black bengal goat; cattle), products (egg, milk, live bird, fish, goat, cow)
-- [ ] Tests: validation, permissions, delete blocked when referenced
-- [ ] **Security gate:** run `security-audit` skill; all CRITICAL/HIGH findings must be fixed before proceeding
+- [x] Migrations, models, factories, FormRequests, policies, CRUD pages for species, breeds, sheds, ponds, suppliers, items, products
+- [x] Seeder: species/breeds common in Bangladesh (e.g. rui, katla, tilapia, pangas; sonali, broiler, layer; khaki campbell; black bengal goat; cattle), products (egg, milk, live bird, fish, goat, cow)
+- [x] Tests: validation, permissions, delete blocked when referenced
+- [x] **Security gate:** run `security-audit` skill; all CRITICAL/HIGH findings must be fixed before proceeding
 
 ### M3 — Livestock units & events (read: 4 R5 R22, 6 Livestock, 7)
-- [ ] Create unit as batch / individual / pond cycle (with `unit_stockings`); `UnitQuantityService`; events purchase/birth/death/weight/transfer/cull; void event
-- [ ] Unit show page with Overview + Events; quantity & status computed per R5; "months/age" computed from dates
-- [ ] Tests: quantity never < 0, status transitions, birth creates child unit with `dam_id`, worker can add death/weight only
-- [ ] **Security gate:** run `security-audit` skill; all CRITICAL/HIGH findings must be fixed before proceeding
+- [x] Create unit as batch / individual / pond cycle (with `unit_stockings`); `UnitQuantityService`; events purchase/birth/death/weight/transfer/cull; void event
+- [x] Unit show page with Overview + Events; quantity & status computed per R5; "months/age" computed from dates
+- [x] Tests: quantity never < 0, status transitions, birth creates child unit with `dam_id`, worker can add death/weight only
+- [x] **Security gate:** run `security-audit` skill; all CRITICAL/HIGH findings must be fixed before proceeding
 
 ### M4 — Items, purchases, stock (read: 4 R1 R2 R3 R4 R22, G1, 6 Stock)
 - [ ] `WeightedAverageCost` + `ItemStockService`; purchase create/show/void; stock overview with avg cost and low-stock flag
