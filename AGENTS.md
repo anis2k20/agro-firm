@@ -56,3 +56,9 @@ Run before submitting any milestone:
 - **Database:** Money `DECIMAL(12,2)`, qty `DECIMAL(12,3)`, unit cost `DECIMAL(12,4)` — never float. Append-only rows voided, never deleted. (CRITICAL/HIGH)
 - **Zero Secrets:** No hardcoded keys/secrets; `APP_DEBUG=false` in production. (HIGH)
 - **Tests:** Pest tests for 403 (wrong role), IDOR (403/404), 422 (validation), 401 (unauthenticated), forbidden-keys in portal responses. (CRITICAL)
+- **Mobile-First & Responsive UI (Vue 3 + Tailwind CSS):**
+  - Design mobile-first (`375px`–`430px` phones) first, then scale up to tablet (`md:`) and desktop (`lg:`/`xl:`).
+  - Never rely on horizontal page overflow or cramped multi-column tables on mobile. Use responsive card views or clean horizontally scrollable table wrappers (`overflow-x-auto`) with clear row labels on small screens.
+  - Ensure interactive controls (buttons, inputs, checkboxes, dropdowns, bottom nav items) have comfortable touch targets (minimum `44x44px` tap area) and readable font sizes (`16px`+ on inputs to avoid unwanted mobile browser zoom).
+  - Provide a collapsible mobile drawer/bottom navigation for Customer Portal and a slide-over sidebar drawer for Admin Panel on small screens.
+  - Keep forms single-column on mobile, with full-width primary actions and sticky/accessible submit controls where helpful.
