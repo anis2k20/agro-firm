@@ -1,0 +1,15 @@
+# Code Conventions (M0 scaffold audit)
+- Repository layout: backend/ is a bare Laravel 13.46 app; frontend/ is a separate bare Vue 3.5 + Vite 8 app (no portal/ directory yet).
+- Admin starter kit: none present. No Inertia, no @inertiajs/vue3, no Vue starter-kit layouts/pages/forms, and no shadcn-vue/components/ui directory exist to copy.
+- Frontend structure: frontend/src has App.vue, main.ts, router/index.ts, Pinia store counter.ts, ThemeToggle.vue, and theme composables only.
+- Backend structure: app/ has only base Controller, User model and AppServiceProvider; routes/web.php and routes/api.php are stock Laravel stubs.
+- Frontend styling: Tailwind 4.3 + @tailwindcss/vite are installed; the closed color palette lives in frontend/src/styles/theme.css (mirror of backend/resources/css/theme.css).
+- Admin styling: backend/resources/css/app.css is stock Tailwind 4; theme.css exists beside it; Tailwind default palette must remain disabled by theme.css.
+- Backend forms/validation: no FormRequest classes or Inertia form patterns exist yet; use dedicated FormRequests and server-side validation per PLAN.md from M1 onward.
+- Testing: backend has PHPUnit 12 configured via phpunit.xml (SQLite :memory: for tests); Pest is not installed in composer.json/vendor, so tests must use PHPUnit classes until the owner installs pestphp/pest.
+- Frontend testing/lint: no test runner, ESLint, or lint script exists in frontend/package.json; only build, type-check (vue-tsc), and Vite build-only scripts exist.
+- i18n: no vue-i18n package is installed in frontend/node_modules; a minimal local useI18n composable plus src/lang/{en,bn}.json covers current theme keys pending package installation.
+- Fonts: Noto Sans Bengali is configured via Bunny Fonts in backend/vite.config.js and frontend/index.html with system-ui fallbacks; @fontsource is not installed.
+- Auth/API: Laravel Sanctum 4 is installed with the default personal_access_tokens migration and /api/user auth:sanctum route only; API envelope handling starts in app/Support/ApiResponse.php.
+- Config: .env uses MySQL 8.4 locally, tests use SQLite memory, timezone Asia/Dhaka, locale bn with en fallback, and CORS origin from PORTAL_URL.
+- Do not rename files or restructure backend/frontend during M0; follow existing paths and PLAN.md rules exactly.

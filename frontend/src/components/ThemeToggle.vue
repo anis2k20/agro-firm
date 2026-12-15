@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useI18n } from 'vue-i18n';
+import { useI18n } from '@/composables/useI18n';
 import { useTheme, type ThemeMode } from '@/composables/useTheme';
 
 const { t } = useI18n();

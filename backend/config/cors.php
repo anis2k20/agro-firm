@@ -19,7 +19,10 @@ return [
 
     'allowed_methods' => ['*'],
 
-    'allowed_origins' => ['*'],
+    'allowed_origins' => array_values(array_filter(array_map(
+        'trim',
+        explode(',', (string) env('PORTAL_URL', 'http://localhost:5174')),
+    ))),
 
     'allowed_origins_patterns' => [],
 
