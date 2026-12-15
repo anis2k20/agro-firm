@@ -1,0 +1,180 @@
+/* =====================================================================
+   AFMS THEME — the ONLY place colors are defined.
+   - Light + dark values for every token (keep both blocks in sync).
+   - Tailwind's default palette is removed below, so classes like
+     bg-blue-500 or text-red-600 do not exist. Use token classes only.
+   - Portal copy: frontend/src/styles/theme.css must be byte-identical
+     (run: node scripts/check-colors.mjs).
+   - Colors only. Fonts and radius stay where the starter kit defines them.
+   ===================================================================== */
+
+@custom-variant dark (&:is(.dark *));
+
+:root {
+  --background: #F8FAF5;
+  --foreground: #14231A;
+  --card: #FFFFFF;
+  --card-foreground: #14231A;
+  --popover: #FFFFFF;
+  --popover-foreground: #14231A;
+  --primary: #2E7D32;
+  --primary-foreground: #FFFFFF;
+  --secondary: #E6EFE1;
+  --secondary-foreground: #1E3A24;
+  --muted: #EEF2EA;
+  --muted-foreground: #566657;
+  --accent: #E1EEDD;
+  --accent-foreground: #1E3A24;
+  --border: #D5DFD0;
+  --input: #C5D2BF;
+  --ring: #2E7D32;
+  --destructive: #C62828;
+  --destructive-foreground: #FFFFFF;
+  --destructive-soft: #FDE4E4;
+  --destructive-soft-foreground: #8E1B1B;
+  --success: #047857;
+  --success-foreground: #FFFFFF;
+  --success-soft: #DDF3E9;
+  --success-soft-foreground: #065F46;
+  --warning: #B45309;
+  --warning-foreground: #FFFFFF;
+  --warning-soft: #FEF3C7;
+  --warning-soft-foreground: #78350F;
+  --info: #0369A1;
+  --info-foreground: #FFFFFF;
+  --info-soft: #DFF0FA;
+  --info-soft-foreground: #0C4A6E;
+  --sector-fish: #1E5FC0;
+  --sector-poultry: #C2620A;
+  --sector-waterfowl: #12806F;
+  --sector-goat: #8E4FB5;
+  --sector-cattle: #8B5E3C;
+  --sidebar: #EFF4EB;
+  --sidebar-foreground: #1E3A24;
+  --sidebar-primary: #2E7D32;
+  --sidebar-primary-foreground: #FFFFFF;
+  --sidebar-accent: #DDE9D8;
+  --sidebar-accent-foreground: #1E3A24;
+  --sidebar-border: #D5DFD0;
+  --sidebar-ring: #2E7D32;
+}
+
+.dark {
+  --background: #0E1611;
+  --foreground: #E6EEE7;
+  --card: #151F18;
+  --card-foreground: #E6EEE7;
+  --popover: #151F18;
+  --popover-foreground: #E6EEE7;
+  --primary: #6CCB74;
+  --primary-foreground: #0A1A0D;
+  --secondary: #1E2D22;
+  --secondary-foreground: #D7E6D9;
+  --muted: #1A261D;
+  --muted-foreground: #9DB1A0;
+  --accent: #223527;
+  --accent-foreground: #E6EEE7;
+  --border: #2A3A2E;
+  --input: #34463A;
+  --ring: #6CCB74;
+  --destructive: #F28B8B;
+  --destructive-foreground: #2A0808;
+  --destructive-soft: #3A1414;
+  --destructive-soft-foreground: #FCA5A5;
+  --success: #34D399;
+  --success-foreground: #04221A;
+  --success-soft: #0F2E22;
+  --success-soft-foreground: #A7F3D0;
+  --warning: #FBBF24;
+  --warning-foreground: #2B1A00;
+  --warning-soft: #33260A;
+  --warning-soft-foreground: #FDE68A;
+  --info: #60A5FA;
+  --info-foreground: #06182E;
+  --info-soft: #0F2740;
+  --info-soft-foreground: #BFDBFE;
+  --sector-fish: #6AA6F0;
+  --sector-poultry: #F59E0B;
+  --sector-waterfowl: #3DBFA9;
+  --sector-goat: #C093E6;
+  --sector-cattle: #C79A74;
+  --sidebar: #111B14;
+  --sidebar-foreground: #D7E6D9;
+  --sidebar-primary: #6CCB74;
+  --sidebar-primary-foreground: #0A1A0D;
+  --sidebar-accent: #1E2D22;
+  --sidebar-accent-foreground: #E6EEE7;
+  --sidebar-border: #24342A;
+  --sidebar-ring: #6CCB74;
+}
+
+/* 1) Remove every default Tailwind color. */
+@theme {
+  --color-*: initial;
+}
+
+/* 2) Expose only our tokens as utilities: bg-primary, text-muted-foreground,
+      bg-success-soft, bg-sector-fish, border-border, ring-ring ... */
+@theme inline {
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --color-white: #ffffff; /* reserved: overlays inside components/ui only */
+  --color-black: #000000; /* reserved: overlays inside components/ui only */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-destructive-soft: var(--destructive-soft);
+  --color-destructive-soft-foreground: var(--destructive-soft-foreground);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-success-soft: var(--success-soft);
+  --color-success-soft-foreground: var(--success-soft-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-warning-soft: var(--warning-soft);
+  --color-warning-soft-foreground: var(--warning-soft-foreground);
+  --color-info: var(--info);
+  --color-info-foreground: var(--info-foreground);
+  --color-info-soft: var(--info-soft);
+  --color-info-soft-foreground: var(--info-soft-foreground);
+  --color-sector-fish: var(--sector-fish);
+  --color-sector-poultry: var(--sector-poultry);
+  --color-sector-waterfowl: var(--sector-waterfowl);
+  --color-sector-goat: var(--sector-goat);
+  --color-sector-cattle: var(--sector-cattle);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-chart-1: var(--sector-fish);
+  --color-chart-2: var(--sector-poultry);
+  --color-chart-3: var(--sector-waterfowl);
+  --color-chart-4: var(--sector-goat);
+  --color-chart-5: var(--sector-cattle);
+}
+
+/* Keep (or add) the base rules so un-colored borders and the page use tokens. */
+@layer base {
+  * { border-color: var(--border); }
+  body { background-color: var(--background); color: var(--foreground); }
+}
