@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="csrf-token" content="{{ csrf_token() }}">
+        <meta name="theme-color" content="#F8FAF5">
+        <title>@yield('title', __('admin.nav.dashboard')) — {{ \App\Models\Setting::value('farm_name', config('app.name')) }}</title>
+        <link rel="icon" href="{{ asset('favicon.ico') }}">
+        <link rel="stylesheet" href="{{ asset('css/admin.css') }}">
+    </head>
+    <body>
+        @php
+            $currentUser = auth()->user();
+            $currentRole = $currentUser?->getRoleNames()->first();
+        @endphp
+        <div class="app-shell">
+            <div class="sidebar-backdrop" data-sidebar-close hidden></div>
+
+            <aside id="sidebar" class="sidebar" aria-label="{{ __('admin.nav.menu') }}">
+                <div class="sidebar-brand">
+                    <img src="{{ asset('favicon.ico') }}" alt="" width="28" height="28">
+                    <span>{{ \App\Models\Setting::value('farm_name', config('app.name')) }}</span>
+                </div>
+
+                <nav class="sidebar-nav">
+                    <a href="{{ route('dashboard') }}" class="nav-link {{ request()->routeIs('dashboard') ? 'is-active' : '' }}">
+                        {{ __('admin.nav.dashboard') }}
+                    </a>
+                    @can('users.view')
+                        <a href="{{ route('users.index') }}" class="nav-link {{ request()->routeIs('users.*') ? 'is-active' : '' }}">
+                            {{ __('admin.nav.users') }}
+                        </a>
+                    @endcan
+                    @can('settings.view')
+                        <a href="{{ route('settings.edit') }}" class="nav-link {{ request()->routeIs('settings.*') ? 'is-active' : '' }}">
+                            {{ __('admin.nav.settings') }}
+                        </a>
+                    @endcan
+                    @can('activity_log.view')
+                        <a href="{{ route('activity-log.index') }}" class="nav-link {{ request()->routeIs('activity-log.*') ? 'is-active' : '' }}">
+                            {{ __('admin.nav.activity_log') }}
+                        </a>
+                    @endcan
+                </nav>
+
+                <div class="sidebar-footer">
+                    <div class="user-meta">
+                        <strong>{{ $currentUser?->name }}</strong>
+                        <span>{{ $currentRole ? __('admin.roles.'.$currentRole) : '' }}</span>
+                    </div>
+                    <form method="POST" action="{{ route('logout') }}">
+                        @csrf
+                        <button type="submit" class="btn btn-secondary btn-block">{{ __('admin.common.logout') }}</button>
+                    </form>
+                </div>
+            </aside>
+
+            <div class="app-main">
+                <header class="topbar">
+                    <button
+                        type="button"
+                        class="icon-btn"
+                        id="sidebar-toggle"
+                        aria-controls="sidebar"
+                        aria-expanded="false"
+                        aria-label="{{ __('admin.nav.open_menu') }}"
+                    >
+                        <span aria-hidden="true">☰</span>
+                    </button>
+
+                    <div class="topbar-actions">
+                        <div class="language-switch" role="group" aria-label="{{ __('admin.common.language') }}">
+                            <form method="POST" action="{{ route('locale.update') }}">
+                                @csrf
+                                <input type="hidden" name="locale" value="en">
+                                <button type="submit" class="lang-btn {{ app()->getLocale() === 'en' ? 'is-active' : '' }}">
+                                    EN
+                                </button>
+                            </form>
+                            <form method="POST" action="{{ route('locale.update') }}">
+                                @csrf
+                                <input type="hidden" name="locale" value="bn">
+                                <button type="submit" class="lang-btn {{ app()->getLocale() === 'bn' ? 'is-active' : '' }}">
+                                    বাংলা
+                                </button>
+                            </form>
+                        </div>
+                        <button type="button" class="icon-btn" id="theme-toggle" aria-label="Theme">
+                            <span aria-hidden="true">◐</span>
+                        </button>
+                    </div>
+                </header>
+
+                <main class="page-content">
+                    @if (session('status'))
+                        <div class="alert alert-success" role="status">{{ session('status') }}</div>
+                    @endif
+
+                    @if ($errors->any())
+                        <div class="alert alert-error" role="alert">
+                            {{ __('admin.common.errors_summary') }}
+                        </div>
+                    @endif
+
+                    @yield('content')
+                </main>
+            </div>
+        </div>
+        <script src="{{ asset('js/admin.js') }}" defer></script>
+    </body>
+</html>

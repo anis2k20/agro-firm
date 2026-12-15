@@ -216,10 +216,10 @@ Each milestone: read sections 0, 1, 4 + the listed sections; list files before c
 - [ ] **Security gate:** run `security-audit` skill; all CRITICAL/HIGH findings must be fixed before proceeding
 
 ### M1 — Roles, users, settings, layout (read: 3, 7, 10)
-- [ ] spatie permission + activity log installed (owner runs composer); roles & permissions seeded per section 3; seeded demo users (one per role, password `password`)
-- [ ] Users CRUD (Owner), Settings page, Activity log page, sidebar filtered by permission, language switch persisted on `users.locale`
-- [ ] Tests: each role can/cannot reach each module route; deactivated user cannot log in
-- [ ] **Security gate:** run `security-audit` skill; all CRITICAL/HIGH findings must be fixed before proceeding
+- [x] spatie permission + activity log installed (owner runs composer); roles & permissions seeded per section 3; seeded demo users (one per role, password `password`)
+- [x] Users CRUD (Owner), Settings page, Activity log page, sidebar filtered by permission, language switch persisted on `users.locale`
+- [x] Tests: each role can/cannot reach each module route; deactivated user cannot log in
+- [x] **Security gate:** run `security-audit` skill; all CRITICAL/HIGH findings must be fixed before proceeding
 
 ### M2 — Master data (read: 6 Master data, 7)
 - [ ] Migrations, models, factories, FormRequests, policies, CRUD pages for species, breeds, sheds, ponds, suppliers, items, products
