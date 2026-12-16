@@ -160,6 +160,7 @@ class LivestockUnitController extends Controller
         $canSeeCosts = $user->can('reports.profit');
         $canSeeFeedings = $user->can('feedings.view');
         $canSeeTreatments = $user->can('treatments.view');
+        $canSeeProductions = $user->can('productions.view');
 
         $feedings = collect();
         if ($canSeeFeedings) {
@@ -204,6 +205,15 @@ class LivestockUnitController extends Controller
             fn (UnitEvent $event): bool => $event->voided_at === null,
         );
 
+        $productions = collect();
+        if ($canSeeProductions) {
+            $productions = $livestockUnit->productions()
+                ->with(['product', 'lot', 'voider'])
+                ->orderByDesc('produced_on')
+                ->orderByDesc('id')
+                ->get();
+        }
+
         return view('admin.livestock.units.show', [
             'unit' => $livestockUnit,
             'currentQuantity' => $this->quantity->currentQuantityFromEvents($activeEvents),
@@ -213,8 +223,10 @@ class LivestockUnitController extends Controller
             'canSeeCosts' => $canSeeCosts,
             'canSeeFeedings' => $canSeeFeedings,
             'canSeeTreatments' => $canSeeTreatments,
+            'canSeeProductions' => $canSeeProductions,
             'feedings' => $feedings,
             'treatments' => $treatments,
+            'productions' => $productions,
             'unitCostSummary' => $canSeeCosts ? $this->unitCosts->summary($livestockUnit) : null,
             'canVoid' => $user->can('rows.void'),
             'canClose' => $canManage && $livestockUnit->status !== LivestockStatus::Closed,

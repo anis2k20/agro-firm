@@ -14,6 +14,7 @@ use App\Http\Controllers\Admin\LivestockUnitController;
 use App\Http\Controllers\Admin\LocaleController;
 use App\Http\Controllers\Admin\PondController;
 use App\Http\Controllers\Admin\ProductController;
+use App\Http\Controllers\Admin\ProductionController;
 use App\Http\Controllers\Admin\PurchaseController;
 use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Admin\ShedController;
@@ -288,5 +289,15 @@ Route::middleware(['auth', 'active'])->group(function () {
         Route::post('/', [WaterLogController::class, 'store'])
             ->middleware('permission:water_logs.manage')
             ->name('store');
+    });
+
+    Route::prefix('productions')->name('productions.')->middleware('permission:productions.view')->group(function () {
+        Route::get('/', [ProductionController::class, 'index'])->name('index');
+        Route::post('/', [ProductionController::class, 'store'])
+            ->middleware('permission:productions.manage')
+            ->name('store');
+        Route::post('/{production}/void', [ProductionController::class, 'void'])
+            ->middleware('permission:rows.void')
+            ->name('void');
     });
 });

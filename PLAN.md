@@ -245,9 +245,9 @@ Each milestone: read sections 0, 1, 4 + the listed sections; list files before c
 - [x] **Security gate:** run `security-audit` skill; all CRITICAL/HIGH findings must be fixed before proceeding
 
 ### M6 — Production & lots (read: 4 R8 R22, 6 Production, 7)
-- [ ] Production entry (egg/milk/fish harvest) creating `product_lots`; today's production list; unit Productions tab
-- [ ] Tests: lot created with correct qty; void production blocked if lot partly consumed
-- [ ] **Security gate:** run `security-audit` skill; all CRITICAL/HIGH findings must be fixed before proceeding
+- [x] Production entry (egg/milk/fish harvest) creating `product_lots`; today's production list; unit Productions tab
+- [x] Tests: lot created with correct qty; void production blocked if lot partly consumed
+- [x] **Security gate:** run `security-audit` skill; all CRITICAL/HIGH findings must be fixed before proceeding
 
 ### M7 — Customers & sales (read: 4 R9–R13 R17 R20, G2 G4 G5 G6, 6 Sales, 7)
 - [ ] Customers CRUD; `NumberGenerator`; `DiscountDistributor`; `CreateSale` action (FIFO lots, direct units, discounts, multi-method payments, credit check, withdrawal check) in one transaction

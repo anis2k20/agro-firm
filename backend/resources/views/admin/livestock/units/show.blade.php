@@ -34,6 +34,9 @@
         @if ($canSeeTreatments)
             <a href="#treatments" class="tab">{{ __('admin.livestock.sections.treatments') }}</a>
         @endif
+        @if ($canSeeProductions)
+            <a href="#productions" class="tab">{{ __('admin.livestock.sections.productions') }}</a>
+        @endif
         @if ($canSeeCosts)
             <a href="#costs" class="tab">{{ __('admin.livestock.sections.costs') }}</a>
         @endif
@@ -765,6 +768,96 @@
                 </div>
             @else
                 <p class="muted">{{ __('admin.treatments.empty') }}</p>
+            @endif
+        </section>
+    @endif
+
+    @if ($canSeeProductions)
+        <section id="productions" class="card">
+            <div class="page-header">
+                <h2>{{ __('admin.livestock.sections.productions') }}</h2>
+                <a href="{{ route('productions.index', ['livestock_unit_id' => $unit->id]) }}" class="btn btn-secondary btn-sm">
+                    {{ __('admin.productions.title') }}
+                </a>
+            </div>
+
+            @include('partials.errors', ['name' => 'production'])
+
+            @if ($productions->isNotEmpty())
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>{{ __('admin.productions.fields.date') }}</th>
+                                <th>{{ __('admin.productions.fields.product') }}</th>
+                                <th>{{ __('admin.productions.fields.quantity') }}</th>
+                                <th>{{ __('admin.productions.fields.lot_remaining') }}</th>
+                                <th>{{ __('admin.productions.fields.notes') }}</th>
+                                <th>{{ __('admin.productions.fields.status') }}</th>
+                                @if ($canVoid)
+                                    <th>{{ __('admin.common.actions') }}</th>
+                                @endif
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach ($productions as $production)
+                                <tr class="{{ $production->isVoided() ? 'row-voided' : '' }}">
+                                    <td data-label="{{ __('admin.productions.fields.date') }}">
+                                        {{ $production->produced_on?->format('d/m/Y') }}
+                                    </td>
+                                    <td data-label="{{ __('admin.productions.fields.product') }}">
+                                        {{ $production->product ? (app()->getLocale() === 'bn' ? $production->product->name_bn : $production->product->name_en) : '—' }}
+                                    </td>
+                                    <td data-label="{{ __('admin.productions.fields.quantity') }}">{{ $production->quantity }}</td>
+                                    <td data-label="{{ __('admin.productions.fields.lot_remaining') }}">
+                                        {{ $production->lot?->quantity_remaining ?? '—' }}
+                                    </td>
+                                    <td data-label="{{ __('admin.productions.fields.notes') }}">{{ $production->notes ?: '—' }}</td>
+                                    <td data-label="{{ __('admin.productions.fields.status') }}">
+                                        @if ($production->isVoided())
+                                            <span class="badge badge-muted">{{ __('admin.productions.fields.voided') }}</span>
+                                            <div class="muted">{{ $production->void_reason }}</div>
+                                        @else
+                                            <span class="badge badge-success">{{ __('admin.common.active') }}</span>
+                                        @endif
+                                    </td>
+                                    @if ($canVoid)
+                                        <td data-label="{{ __('admin.common.actions') }}">
+                                            @if (! $production->isVoided())
+                                                <form
+                                                    method="POST"
+                                                    action="{{ route('productions.void', $production) }}"
+                                                    class="inline-form"
+                                                    data-confirm="{{ __('admin.common.confirm_delete') }}"
+                                                >
+                                                    @csrf
+                                                    <label class="sr-only" for="unit-production-void-{{ $production->id }}">
+                                                        {{ __('admin.productions.fields.void_reason') }}
+                                                    </label>
+                                                    <input
+                                                        id="unit-production-void-{{ $production->id }}"
+                                                        type="text"
+                                                        name="void_reason"
+                                                        class="input input-sm"
+                                                        minlength="3"
+                                                        maxlength="200"
+                                                        required
+                                                        placeholder="{{ __('admin.productions.fields.void_reason') }}"
+                                                    >
+                                                    <button type="submit" class="btn btn-danger btn-sm">
+                                                        {{ __('admin.productions.fields.void_action') }}
+                                                    </button>
+                                                </form>
+                                            @endif
+                                        </td>
+                                    @endif
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            @else
+                <p class="muted">{{ __('admin.productions.empty') }}</p>
             @endif
         </section>
     @endif

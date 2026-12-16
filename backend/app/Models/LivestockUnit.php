@@ -149,6 +149,14 @@ class LivestockUnit extends Model
     }
 
     /**
+     * @return HasMany<Production, $this>
+     */
+    public function productions(): HasMany
+    {
+        return $this->hasMany(Production::class);
+    }
+
+    /**
      * @return BelongsTo<User, $this>
      */
     public function creator(): BelongsTo

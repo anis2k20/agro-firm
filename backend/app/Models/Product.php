@@ -9,6 +9,7 @@ use App\Enums\StockMode;
 use Database\Factories\ProductFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Product extends Model
 {
@@ -44,5 +45,21 @@ class Product extends Model
             'portal_visibility' => PortalVisibility::class,
             'is_active' => 'boolean',
         ];
+    }
+
+    /**
+     * @return HasMany<ProductLot, $this>
+     */
+    public function lots(): HasMany
+    {
+        return $this->hasMany(ProductLot::class);
+    }
+
+    /**
+     * @return HasMany<Production, $this>
+     */
+    public function productions(): HasMany
+    {
+        return $this->hasMany(Production::class);
     }
 }

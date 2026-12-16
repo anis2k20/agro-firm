@@ -49,7 +49,7 @@
                             {{ __('admin.nav.livestock_units') }}
                         </a>
                     @endcan
-                    @canany(['feedings.view', 'treatments.view', 'expenses.view', 'water_logs.view'])
+                    @canany(['feedings.view', 'treatments.view', 'productions.view', 'expenses.view', 'water_logs.view'])
                         <p class="nav-heading">{{ __('admin.nav.daily_entry') }}</p>
                         @can('feedings.view')
                             <a
@@ -79,6 +79,14 @@
                                 class="nav-link {{ request()->routeIs('expenses.*') ? 'is-active' : '' }}"
                             >
                                 {{ __('admin.nav.expenses') }}
+                            </a>
+                        @endcan
+                        @can('productions.view')
+                            <a
+                                href="{{ route('productions.index') }}"
+                                class="nav-link {{ request()->routeIs('productions.*') ? 'is-active' : '' }}"
+                            >
+                                {{ __('admin.nav.productions') }}
                             </a>
                         @endcan
                         @can('water_logs.view')
