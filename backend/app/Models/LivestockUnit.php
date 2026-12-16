@@ -117,6 +117,38 @@ class LivestockUnit extends Model
     }
 
     /**
+     * @return HasMany<Feeding, $this>
+     */
+    public function feedings(): HasMany
+    {
+        return $this->hasMany(Feeding::class);
+    }
+
+    /**
+     * @return HasMany<Treatment, $this>
+     */
+    public function treatments(): HasMany
+    {
+        return $this->hasMany(Treatment::class);
+    }
+
+    /**
+     * @return HasMany<VaccineSchedule, $this>
+     */
+    public function vaccineSchedules(): HasMany
+    {
+        return $this->hasMany(VaccineSchedule::class);
+    }
+
+    /**
+     * @return HasMany<Expense, $this>
+     */
+    public function expenses(): HasMany
+    {
+        return $this->hasMany(Expense::class);
+    }
+
+    /**
      * @return BelongsTo<User, $this>
      */
     public function creator(): BelongsTo

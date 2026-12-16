@@ -35,6 +35,19 @@
             @can('livestock_units.view')
                 <a class="module-link" href="{{ route('livestock-units.index') }}">{{ __('admin.nav.livestock_units') }}</a>
             @endcan
+            @can('feedings.view')
+                <a class="module-link" href="{{ route('feedings.index') }}">{{ __('admin.nav.feedings') }}</a>
+            @endcan
+            @can('treatments.view')
+                <a class="module-link" href="{{ route('treatments.index') }}">{{ __('admin.nav.treatments') }}</a>
+                <a class="module-link" href="{{ route('vaccine-schedules.index') }}">{{ __('admin.nav.vaccine_schedules') }}</a>
+            @endcan
+            @can('expenses.view')
+                <a class="module-link" href="{{ route('expenses.index') }}">{{ __('admin.nav.expenses') }}</a>
+            @endcan
+            @can('water_logs.view')
+                <a class="module-link" href="{{ route('water-logs.index') }}">{{ __('admin.nav.water_logs') }}</a>
+            @endcan
             @can('settings.view')
                 <a class="module-link" href="{{ route('settings.edit') }}">{{ __('admin.nav.settings') }}</a>
             @endcan

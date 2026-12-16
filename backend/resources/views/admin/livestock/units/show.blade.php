@@ -28,6 +28,15 @@
     <nav class="tabs" aria-label="{{ __('admin.livestock.title') }}">
         <a href="#overview" class="tab is-active">{{ __('admin.livestock.sections.overview') }}</a>
         <a href="#events" class="tab">{{ __('admin.livestock.sections.events') }}</a>
+        @if ($canSeeFeedings)
+            <a href="#feedings" class="tab">{{ __('admin.livestock.sections.feedings') }}</a>
+        @endif
+        @if ($canSeeTreatments)
+            <a href="#treatments" class="tab">{{ __('admin.livestock.sections.treatments') }}</a>
+        @endif
+        @if ($canSeeCosts)
+            <a href="#costs" class="tab">{{ __('admin.livestock.sections.costs') }}</a>
+        @endif
     </nav>
 
     <section id="overview" class="card">
@@ -549,4 +558,248 @@
             @endif
         </section>
     </section>
+
+    @if ($canSeeFeedings)
+        <section id="feedings" class="card">
+            <div class="page-header">
+                <h2>{{ __('admin.livestock.sections.feedings') }}</h2>
+                <a href="{{ route('feedings.index', ['livestock_unit_id' => $unit->id]) }}" class="btn btn-secondary btn-sm">
+                    {{ __('admin.feedings.title') }}
+                </a>
+            </div>
+
+            @if ($feedings->isNotEmpty())
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>{{ __('admin.feedings.fields.date') }}</th>
+                                <th>{{ __('admin.feedings.fields.item') }}</th>
+                                <th>{{ __('admin.feedings.fields.quantity') }}</th>
+                                @if ($canSeeCosts)
+                                    <th>{{ __('admin.feedings.fields.unit_cost') }}</th>
+                                    <th>{{ __('admin.feedings.fields.total_cost') }}</th>
+                                @endif
+                                <th>{{ __('admin.feedings.fields.notes') }}</th>
+                                <th>{{ __('admin.feedings.fields.status') }}</th>
+                                @if ($canVoid)
+                                    <th>{{ __('admin.common.actions') }}</th>
+                                @endif
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach ($feedings as $feeding)
+                                <tr class="{{ $feeding->isVoided() ? 'row-voided' : '' }}">
+                                    <td data-label="{{ __('admin.feedings.fields.date') }}">
+                                        {{ $feeding->fed_on?->format('d/m/Y') }}
+                                    </td>
+                                    <td data-label="{{ __('admin.feedings.fields.item') }}">
+                                        {{ $feeding->item ? (app()->getLocale() === 'bn' ? $feeding->item->name_bn : $feeding->item->name_en) : '—' }}
+                                    </td>
+                                    <td data-label="{{ __('admin.feedings.fields.quantity') }}">{{ $feeding->quantity }}</td>
+                                    @if ($canSeeCosts)
+                                        <td data-label="{{ __('admin.feedings.fields.unit_cost') }}">{{ $feeding->unit_cost }}</td>
+                                        <td data-label="{{ __('admin.feedings.fields.total_cost') }}">{{ $feeding->total_cost }}</td>
+                                    @endif
+                                    <td data-label="{{ __('admin.feedings.fields.notes') }}">{{ $feeding->notes ?: '—' }}</td>
+                                    <td data-label="{{ __('admin.feedings.fields.status') }}">
+                                        @if ($feeding->isVoided())
+                                            <span class="badge badge-muted">{{ __('admin.feedings.fields.voided') }}</span>
+                                            <div class="muted">{{ $feeding->void_reason }}</div>
+                                        @else
+                                            <span class="badge badge-success">{{ __('admin.common.active') }}</span>
+                                        @endif
+                                    </td>
+                                    @if ($canVoid)
+                                        <td data-label="{{ __('admin.common.actions') }}">
+                                            @if (! $feeding->isVoided())
+                                                <form
+                                                    method="POST"
+                                                    action="{{ route('feedings.void', $feeding) }}"
+                                                    class="inline-form"
+                                                    data-confirm="{{ __('admin.common.confirm_delete') }}"
+                                                >
+                                                    @csrf
+                                                    <label class="sr-only" for="unit-feeding-void-{{ $feeding->id }}">
+                                                        {{ __('admin.feedings.fields.void_reason') }}
+                                                    </label>
+                                                    <input
+                                                        id="unit-feeding-void-{{ $feeding->id }}"
+                                                        type="text"
+                                                        name="void_reason"
+                                                        class="input input-sm"
+                                                        minlength="3"
+                                                        maxlength="200"
+                                                        required
+                                                        placeholder="{{ __('admin.feedings.fields.void_reason') }}"
+                                                    >
+                                                    <button type="submit" class="btn btn-danger btn-sm">
+                                                        {{ __('admin.feedings.fields.void_action') }}
+                                                    </button>
+                                                </form>
+                                            @endif
+                                        </td>
+                                    @endif
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            @else
+                <p class="muted">{{ __('admin.feedings.empty') }}</p>
+            @endif
+        </section>
+    @endif
+
+    @if ($canSeeTreatments)
+        <section id="treatments" class="card">
+            <div class="page-header">
+                <h2>{{ __('admin.livestock.sections.treatments') }}</h2>
+                <a href="{{ route('treatments.index', ['livestock_unit_id' => $unit->id]) }}" class="btn btn-secondary btn-sm">
+                    {{ __('admin.treatments.title') }}
+                </a>
+            </div>
+
+            @if ($treatments->isNotEmpty())
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>{{ __('admin.treatments.fields.date') }}</th>
+                                <th>{{ __('admin.treatments.fields.item') }}</th>
+                                <th>{{ __('admin.treatments.fields.kind') }}</th>
+                                <th>{{ __('admin.treatments.fields.dose_text') }}</th>
+                                <th>{{ __('admin.treatments.fields.quantity') }}</th>
+                                @if ($canSeeCosts)
+                                    <th>{{ __('admin.treatments.fields.unit_cost') }}</th>
+                                    <th>{{ __('admin.treatments.fields.total_cost') }}</th>
+                                @endif
+                                <th>{{ __('admin.treatments.fields.withdrawal_until') }}</th>
+                                <th>{{ __('admin.treatments.fields.next_due_on') }}</th>
+                                <th>{{ __('admin.treatments.fields.notes') }}</th>
+                                <th>{{ __('admin.treatments.fields.status') }}</th>
+                                @if ($canVoid)
+                                    <th>{{ __('admin.common.actions') }}</th>
+                                @endif
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach ($treatments as $treatment)
+                                @php
+                                    $withdrawalLabels = [];
+                                    foreach ((array) ($treatment->withdrawal_applies_to ?? []) as $type) {
+                                        $enum = \App\Enums\WithdrawalType::tryFrom((string) $type);
+                                        if ($enum !== null) {
+                                            $withdrawalLabels[] = $enum->label();
+                                        }
+                                    }
+                                @endphp
+                                <tr class="{{ $treatment->isVoided() ? 'row-voided' : '' }}">
+                                    <td data-label="{{ __('admin.treatments.fields.date') }}">
+                                        {{ $treatment->given_on?->format('d/m/Y') }}
+                                    </td>
+                                    <td data-label="{{ __('admin.treatments.fields.item') }}">
+                                        {{ $treatment->item ? (app()->getLocale() === 'bn' ? $treatment->item->name_bn : $treatment->item->name_en) : '—' }}
+                                    </td>
+                                    <td data-label="{{ __('admin.treatments.fields.kind') }}">{{ $treatment->kind?->label() }}</td>
+                                    <td data-label="{{ __('admin.treatments.fields.dose_text') }}">{{ $treatment->dose_text }}</td>
+                                    <td data-label="{{ __('admin.treatments.fields.quantity') }}">{{ $treatment->quantity }}</td>
+                                    @if ($canSeeCosts)
+                                        <td data-label="{{ __('admin.treatments.fields.unit_cost') }}">{{ $treatment->unit_cost }}</td>
+                                        <td data-label="{{ __('admin.treatments.fields.total_cost') }}">{{ $treatment->total_cost }}</td>
+                                    @endif
+                                    <td data-label="{{ __('admin.treatments.fields.withdrawal_until') }}">
+                                        @if ($treatment->withdrawal_until)
+                                            {{ $treatment->withdrawal_until->format('d/m/Y') }}
+                                            <div class="muted">{{ implode(', ', $withdrawalLabels) }}</div>
+                                        @else
+                                            —
+                                        @endif
+                                    </td>
+                                    <td data-label="{{ __('admin.treatments.fields.next_due_on') }}">
+                                        {{ $treatment->next_due_on?->format('d/m/Y') ?? '—' }}
+                                    </td>
+                                    <td data-label="{{ __('admin.treatments.fields.notes') }}">{{ $treatment->notes ?: '—' }}</td>
+                                    <td data-label="{{ __('admin.treatments.fields.status') }}">
+                                        @if ($treatment->isVoided())
+                                            <span class="badge badge-muted">{{ __('admin.treatments.fields.voided') }}</span>
+                                            <div class="muted">{{ $treatment->void_reason }}</div>
+                                        @else
+                                            <span class="badge badge-success">{{ __('admin.common.active') }}</span>
+                                        @endif
+                                    </td>
+                                    @if ($canVoid)
+                                        <td data-label="{{ __('admin.common.actions') }}">
+                                            @if (! $treatment->isVoided())
+                                                <form
+                                                    method="POST"
+                                                    action="{{ route('treatments.void', $treatment) }}"
+                                                    class="inline-form"
+                                                    data-confirm="{{ __('admin.common.confirm_delete') }}"
+                                                >
+                                                    @csrf
+                                                    <label class="sr-only" for="unit-treatment-void-{{ $treatment->id }}">
+                                                        {{ __('admin.treatments.fields.void_reason') }}
+                                                    </label>
+                                                    <input
+                                                        id="unit-treatment-void-{{ $treatment->id }}"
+                                                        type="text"
+                                                        name="void_reason"
+                                                        class="input input-sm"
+                                                        minlength="3"
+                                                        maxlength="200"
+                                                        required
+                                                        placeholder="{{ __('admin.treatments.fields.void_reason') }}"
+                                                    >
+                                                    <button type="submit" class="btn btn-danger btn-sm">
+                                                        {{ __('admin.treatments.fields.void_action') }}
+                                                    </button>
+                                                </form>
+                                            @endif
+                                        </td>
+                                    @endif
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            @else
+                <p class="muted">{{ __('admin.treatments.empty') }}</p>
+            @endif
+        </section>
+    @endif
+
+    @if ($canSeeCosts && $unitCostSummary !== null)
+        <section id="costs" class="card">
+            <h2>{{ __('admin.livestock.sections.costs') }}</h2>
+            <p class="muted">{{ __('admin.costs.hint') }}</p>
+
+            <dl class="detail-grid">
+                <div>
+                    <dt>{{ __('admin.costs.fields.purchase') }}</dt>
+                    <dd>{{ $unitCostSummary['purchase'] }}</dd>
+                </div>
+                <div>
+                    <dt>{{ __('admin.costs.fields.transport') }}</dt>
+                    <dd>{{ $unitCostSummary['transport'] }}</dd>
+                </div>
+                <div>
+                    <dt>{{ __('admin.costs.fields.feeding') }}</dt>
+                    <dd>{{ $unitCostSummary['feeding'] }}</dd>
+                </div>
+                <div>
+                    <dt>{{ __('admin.costs.fields.treatment') }}</dt>
+                    <dd>{{ $unitCostSummary['treatment'] }}</dd>
+                </div>
+                <div>
+                    <dt>{{ __('admin.costs.fields.direct_expenses') }}</dt>
+                    <dd>{{ $unitCostSummary['direct_expenses'] }}</dd>
+                </div>
+                <div>
+                    <dt>{{ __('admin.costs.fields.total') }}</dt>
+                    <dd><strong>{{ $unitCostSummary['total'] }}</strong></dd>
+                </div>
+            </dl>
+        </section>
+    @endif
 @endsection

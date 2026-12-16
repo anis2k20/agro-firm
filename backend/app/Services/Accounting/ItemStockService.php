@@ -175,6 +175,45 @@ final class ItemStockService
     }
 
     /**
+     * R22: reverse a consumption (feeding/treatment) while preserving any
+     * later movements. Stock comes back at the current average cost.
+     */
+    public function recordConsumptionReversal(
+        Item $item,
+        ItemStockMovement $movement,
+        string $movedOn,
+        Model $reference,
+    ): ItemStockMovement {
+        $lockedItem = Item::query()
+            ->whereKey($item->getKey())
+            ->lockForUpdate()
+            ->firstOrFail();
+
+        $original = ItemStockMovement::query()
+            ->whereKey($movement->getKey())
+            ->where('item_id', $lockedItem->getKey())
+            ->lockForUpdate()
+            ->firstOrFail();
+
+        $latest = $this->latestMovement($lockedItem, true);
+        $reversalQuantity = MoneyMath::sub('0', (string) $original->quantity, MoneyMath::QUANTITY_SCALE);
+        $currentQuantity = $latest?->running_qty ?? '0.000';
+        $currentAverage = $latest?->running_avg_cost ?? (string) $original->unit_cost;
+
+        return ItemStockMovement::create([
+            'item_id' => $lockedItem->getKey(),
+            'type' => ItemStockMovementType::Reversal->value,
+            'quantity' => $reversalQuantity,
+            'unit_cost' => $original->unit_cost,
+            'running_qty' => MoneyMath::add($currentQuantity, $reversalQuantity, MoneyMath::QUANTITY_SCALE),
+            'running_avg_cost' => $currentAverage,
+            'moved_on' => $movedOn,
+            'reference_type' => $reference->getMorphClass(),
+            'reference_id' => $reference->getKey(),
+        ]);
+    }
+
+    /**
      * R22: a void writes a reversing row that restores the state before the
      * original movement. The original row is never edited or deleted.
      */

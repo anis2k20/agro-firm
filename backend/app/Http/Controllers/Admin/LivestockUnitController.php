@@ -24,6 +24,7 @@ use App\Models\Species;
 use App\Models\Supplier;
 use App\Models\UnitEvent;
 use App\Models\User;
+use App\Services\Accounting\UnitCostService;
 use App\Services\Accounting\UnitQuantityService;
 use App\Services\Livestock\UnitAgeService;
 use Illuminate\Http\RedirectResponse;
@@ -35,6 +36,7 @@ class LivestockUnitController extends Controller
     public function __construct(
         private readonly UnitQuantityService $quantity,
         private readonly UnitAgeService $age,
+        private readonly UnitCostService $unitCosts,
     ) {
     }
 
@@ -156,6 +158,47 @@ class LivestockUnitController extends Controller
         $allowedEventTypes = $this->allowedEventTypes($user);
         $canManage = $user->can('livestock_units.manage');
         $canSeeCosts = $user->can('reports.profit');
+        $canSeeFeedings = $user->can('feedings.view');
+        $canSeeTreatments = $user->can('treatments.view');
+
+        $feedings = collect();
+        if ($canSeeFeedings) {
+            $feedingColumns = [
+                'id', 'livestock_unit_id', 'item_id', 'fed_on', 'quantity',
+                'notes', 'voided_at', 'void_reason', 'voided_by', 'created_by',
+            ];
+            if ($canSeeCosts) {
+                $feedingColumns[] = 'unit_cost';
+                $feedingColumns[] = 'total_cost';
+            }
+
+            $feedings = $livestockUnit->feedings()
+                ->with(['item', 'voider'])
+                ->select($feedingColumns)
+                ->orderByDesc('fed_on')
+                ->orderByDesc('id')
+                ->get();
+        }
+
+        $treatments = collect();
+        if ($canSeeTreatments) {
+            $treatmentColumns = [
+                'id', 'livestock_unit_id', 'item_id', 'kind', 'given_on', 'dose_text',
+                'quantity', 'withdrawal_until', 'withdrawal_applies_to', 'next_due_on',
+                'notes', 'voided_at', 'void_reason', 'voided_by', 'created_by',
+            ];
+            if ($canSeeCosts) {
+                $treatmentColumns[] = 'unit_cost';
+                $treatmentColumns[] = 'total_cost';
+            }
+
+            $treatments = $livestockUnit->treatments()
+                ->with(['item', 'voider'])
+                ->select($treatmentColumns)
+                ->orderByDesc('given_on')
+                ->orderByDesc('id')
+                ->get();
+        }
 
         $activeEvents = $livestockUnit->events->filter(
             fn (UnitEvent $event): bool => $event->voided_at === null,
@@ -168,6 +211,11 @@ class LivestockUnitController extends Controller
             'allowedEventTypes' => $allowedEventTypes,
             'canManage' => $canManage,
             'canSeeCosts' => $canSeeCosts,
+            'canSeeFeedings' => $canSeeFeedings,
+            'canSeeTreatments' => $canSeeTreatments,
+            'feedings' => $feedings,
+            'treatments' => $treatments,
+            'unitCostSummary' => $canSeeCosts ? $this->unitCosts->summary($livestockUnit) : null,
             'canVoid' => $user->can('rows.void'),
             'canClose' => $canManage && $livestockUnit->status !== LivestockStatus::Closed,
             'shedOptions' => $canManage ? Shed::query()->orderBy('name')->pluck('name', 'id')->all() : [],

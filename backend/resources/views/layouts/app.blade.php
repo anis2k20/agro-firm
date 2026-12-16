@@ -49,6 +49,47 @@
                             {{ __('admin.nav.livestock_units') }}
                         </a>
                     @endcan
+                    @canany(['feedings.view', 'treatments.view', 'expenses.view', 'water_logs.view'])
+                        <p class="nav-heading">{{ __('admin.nav.daily_entry') }}</p>
+                        @can('feedings.view')
+                            <a
+                                href="{{ route('feedings.index') }}"
+                                class="nav-link {{ request()->routeIs('feedings.*') ? 'is-active' : '' }}"
+                            >
+                                {{ __('admin.nav.feedings') }}
+                            </a>
+                        @endcan
+                        @can('treatments.view')
+                            <a
+                                href="{{ route('treatments.index') }}"
+                                class="nav-link {{ request()->routeIs('treatments.*') ? 'is-active' : '' }}"
+                            >
+                                {{ __('admin.nav.treatments') }}
+                            </a>
+                            <a
+                                href="{{ route('vaccine-schedules.index') }}"
+                                class="nav-link {{ request()->routeIs('vaccine-schedules.*') ? 'is-active' : '' }}"
+                            >
+                                {{ __('admin.nav.vaccine_schedules') }}
+                            </a>
+                        @endcan
+                        @can('expenses.view')
+                            <a
+                                href="{{ route('expenses.index') }}"
+                                class="nav-link {{ request()->routeIs('expenses.*') ? 'is-active' : '' }}"
+                            >
+                                {{ __('admin.nav.expenses') }}
+                            </a>
+                        @endcan
+                        @can('water_logs.view')
+                            <a
+                                href="{{ route('water-logs.index') }}"
+                                class="nav-link {{ request()->routeIs('water-logs.*') ? 'is-active' : '' }}"
+                            >
+                                {{ __('admin.nav.water_logs') }}
+                            </a>
+                        @endcan
+                    @endcanany
                     @can('stock.view')
                         <p class="nav-heading">{{ __('admin.nav.stock') }}</p>
                         <a href="{{ route('stock.index') }}" class="nav-link {{ request()->routeIs('stock.*') ? 'is-active' : '' }}">

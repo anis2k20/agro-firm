@@ -4,6 +4,11 @@ use App\Http\Controllers\Admin\ActivityLogController;
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\BreedController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\ExpenseController;
+use App\Http\Controllers\Admin\FeedingController;
+use App\Http\Controllers\Admin\TreatmentController;
+use App\Http\Controllers\Admin\VaccineScheduleController;
+use App\Http\Controllers\Admin\WaterLogController;
 use App\Http\Controllers\Admin\ItemController;
 use App\Http\Controllers\Admin\LivestockUnitController;
 use App\Http\Controllers\Admin\LocaleController;
@@ -233,5 +238,55 @@ Route::middleware(['auth', 'active'])->group(function () {
         Route::post('/{purchase}/void', [PurchaseController::class, 'void'])
             ->middleware('permission:rows.void')
             ->name('void');
+    });
+
+    Route::prefix('feedings')->name('feedings.')->middleware('permission:feedings.view')->group(function () {
+        Route::get('/', [FeedingController::class, 'index'])->name('index');
+        Route::post('/', [FeedingController::class, 'store'])
+            ->middleware('permission:feedings.manage')
+            ->name('store');
+        Route::post('/{feeding}/void', [FeedingController::class, 'void'])
+            ->middleware('permission:rows.void')
+            ->name('void');
+    });
+
+    Route::prefix('treatments')->name('treatments.')->middleware('permission:treatments.view')->group(function () {
+        Route::get('/', [TreatmentController::class, 'index'])->name('index');
+        Route::post('/', [TreatmentController::class, 'store'])
+            ->middleware('permission:treatments.manage')
+            ->name('store');
+        Route::post('/{treatment}/void', [TreatmentController::class, 'void'])
+            ->middleware('permission:rows.void')
+            ->name('void');
+    });
+
+    Route::prefix('vaccine-schedules')->name('vaccine-schedules.')->middleware('permission:treatments.view')->group(function () {
+        Route::get('/', [VaccineScheduleController::class, 'index'])->name('index');
+        Route::post('/', [VaccineScheduleController::class, 'store'])
+            ->middleware('permission:treatments.manage')
+            ->name('store');
+        Route::post('/{vaccineSchedule}/status', [VaccineScheduleController::class, 'updateStatus'])
+            ->middleware('permission:treatments.manage')
+            ->name('status');
+    });
+
+    Route::prefix('expenses')->name('expenses.')->middleware('permission:expenses.view')->group(function () {
+        Route::get('/', [ExpenseController::class, 'index'])->name('index');
+        Route::get('/create', [ExpenseController::class, 'create'])
+            ->middleware('permission:expenses.manage')
+            ->name('create');
+        Route::post('/', [ExpenseController::class, 'store'])
+            ->middleware('permission:expenses.manage')
+            ->name('store');
+        Route::post('/{expense}/void', [ExpenseController::class, 'void'])
+            ->middleware('permission:rows.void')
+            ->name('void');
+    });
+
+    Route::prefix('water-logs')->name('water-logs.')->middleware('permission:water_logs.view')->group(function () {
+        Route::get('/', [WaterLogController::class, 'index'])->name('index');
+        Route::post('/', [WaterLogController::class, 'store'])
+            ->middleware('permission:water_logs.manage')
+            ->name('store');
     });
 });

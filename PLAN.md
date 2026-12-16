@@ -239,10 +239,10 @@ Each milestone: read sections 0, 1, 4 + the listed sections; list files before c
 - [x] **Security gate:** run `security-audit` skill; all CRITICAL/HIGH findings must be fixed before proceeding
 
 ### M5 — Feeding, treatment, vaccines, expenses, water (read: 4 R4 R6 R17 R18, G6, 6 Usage)
-- [ ] Feeding quick-entry (mobile-first), treatment/vaccination entry with withdrawal fields, vaccine schedule + reminder command, expenses with sector allocation form (sum ≤ 100%), water logs
-- [ ] Unit show tabs: Feedings, Treatments, Costs
-- [ ] Tests: cost snapshots, allocation validation, reminder command output, void reverses stock
-- [ ] **Security gate:** run `security-audit` skill; all CRITICAL/HIGH findings must be fixed before proceeding
+- [x] Feeding quick-entry (mobile-first), treatment/vaccination entry with withdrawal fields, vaccine schedule + reminder command, expenses with sector allocation form (sum ≤ 100%), water logs
+- [x] Unit show tabs: Feedings, Treatments, Costs
+- [x] Tests: cost snapshots, allocation validation, reminder command output, void reverses stock
+- [x] **Security gate:** run `security-audit` skill; all CRITICAL/HIGH findings must be fixed before proceeding
 
 ### M6 — Production & lots (read: 4 R8 R22, 6 Production, 7)
 - [ ] Production entry (egg/milk/fish harvest) creating `product_lots`; today's production list; unit Productions tab

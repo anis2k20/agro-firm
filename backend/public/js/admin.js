@@ -53,6 +53,19 @@
         });
     }
 
+    var sharedToggle = document.querySelector('[data-shared-toggle]');
+    var sharedAllocations = document.querySelector('[data-shared-allocations]');
+    var directUnitGroup = document.querySelector('[data-direct-unit-group]');
+    if (sharedToggle) {
+        var syncSharedExpense = function () {
+            var shared = sharedToggle.checked;
+            setStockingsEnabled(sharedAllocations, shared);
+            setStockingsEnabled(directUnitGroup, !shared);
+        };
+        syncSharedExpense();
+        sharedToggle.addEventListener('change', syncSharedExpense);
+    }
+
     function refreshStockingIndexes(container) {
         container.querySelectorAll('[data-stocking-row]').forEach(function (row, index) {
             row.querySelectorAll('[name]').forEach(function (field) {
