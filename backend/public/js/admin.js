@@ -55,8 +55,10 @@
 
     function refreshStockingIndexes(container) {
         container.querySelectorAll('[data-stocking-row]').forEach(function (row, index) {
-            row.querySelectorAll('[name^="stockings["]').forEach(function (field) {
-                field.name = field.name.replace(/^stockings\[[^\]]+\]/, 'stockings[' + index + ']');
+            row.querySelectorAll('[name]').forEach(function (field) {
+                field.name = field.name.replace(/^([a-z_]+)\[[^\]]*\]/, function (match, prefix) {
+                    return prefix + '[' + index + ']';
+                });
             });
             var label = row.querySelector('label .muted');
             if (label) {

@@ -49,6 +49,17 @@
                             {{ __('admin.nav.livestock_units') }}
                         </a>
                     @endcan
+                    @can('stock.view')
+                        <p class="nav-heading">{{ __('admin.nav.stock') }}</p>
+                        <a href="{{ route('stock.index') }}" class="nav-link {{ request()->routeIs('stock.*') ? 'is-active' : '' }}">
+                            {{ __('admin.nav.stock_overview') }}
+                        </a>
+                        @can('purchases.view')
+                            <a href="{{ route('purchases.index') }}" class="nav-link {{ request()->routeIs('purchases.*') ? 'is-active' : '' }}">
+                                {{ __('admin.nav.purchases') }}
+                            </a>
+                        @endcan
+                    @endcan
                     @can('users.view')
                         <a href="{{ route('users.index') }}" class="nav-link {{ request()->routeIs('users.*') ? 'is-active' : '' }}">
                             {{ __('admin.nav.users') }}

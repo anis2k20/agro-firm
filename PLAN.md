@@ -234,9 +234,9 @@ Each milestone: read sections 0, 1, 4 + the listed sections; list files before c
 - [x] **Security gate:** run `security-audit` skill; all CRITICAL/HIGH findings must be fixed before proceeding
 
 ### M4 — Items, purchases, stock (read: 4 R1 R2 R3 R4 R22, G1, 6 Stock)
-- [ ] `WeightedAverageCost` + `ItemStockService`; purchase create/show/void; stock overview with avg cost and low-stock flag
-- [ ] Tests: G1 exactly; negative stock 422; void purchase blocked after later movement; concurrency test (two parallel consumes)
-- [ ] **Security gate:** run `security-audit` skill; all CRITICAL/HIGH findings must be fixed before proceeding
+- [x] `WeightedAverageCost` + `ItemStockService`; purchase create/show/void; stock overview with avg cost and low-stock flag
+- [x] Tests: G1 exactly; negative stock 422; void purchase blocked after later movement; concurrency test (two parallel consumes)
+- [x] **Security gate:** run `security-audit` skill; all CRITICAL/HIGH findings must be fixed before proceeding
 
 ### M5 — Feeding, treatment, vaccines, expenses, water (read: 4 R4 R6 R17 R18, G6, 6 Usage)
 - [ ] Feeding quick-entry (mobile-first), treatment/vaccination entry with withdrawal fields, vaccine schedule + reminder command, expenses with sector allocation form (sum ≤ 100%), water logs

@@ -9,9 +9,11 @@ use App\Http\Controllers\Admin\LivestockUnitController;
 use App\Http\Controllers\Admin\LocaleController;
 use App\Http\Controllers\Admin\PondController;
 use App\Http\Controllers\Admin\ProductController;
+use App\Http\Controllers\Admin\PurchaseController;
 use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Admin\ShedController;
 use App\Http\Controllers\Admin\SpeciesController;
+use App\Http\Controllers\Admin\StockController;
 use App\Http\Controllers\Admin\SupplierController;
 use App\Http\Controllers\Admin\UserController;
 use Illuminate\Support\Facades\Route;
@@ -213,5 +215,23 @@ Route::middleware(['auth', 'active'])->group(function () {
         Route::post('/{livestockUnit}/close', [LivestockUnitController::class, 'close'])
             ->middleware('permission:livestock_units.manage')
             ->name('close');
+    });
+
+    Route::get('/stock', [StockController::class, 'index'])
+        ->middleware('permission:stock.view')
+        ->name('stock.index');
+
+    Route::prefix('purchases')->name('purchases.')->middleware('permission:purchases.view')->group(function () {
+        Route::get('/', [PurchaseController::class, 'index'])->name('index');
+        Route::get('/create', [PurchaseController::class, 'create'])
+            ->middleware('permission:purchases.manage')
+            ->name('create');
+        Route::post('/', [PurchaseController::class, 'store'])
+            ->middleware('permission:purchases.manage')
+            ->name('store');
+        Route::get('/{purchase}', [PurchaseController::class, 'show'])->name('show');
+        Route::post('/{purchase}/void', [PurchaseController::class, 'void'])
+            ->middleware('permission:rows.void')
+            ->name('void');
     });
 });
