@@ -48,6 +48,12 @@
             @can('water_logs.view')
                 <a class="module-link" href="{{ route('water-logs.index') }}">{{ __('admin.nav.water_logs') }}</a>
             @endcan
+            @can('customers.view')
+                <a class="module-link" href="{{ route('customers.index') }}">{{ __('admin.nav.customers') }}</a>
+            @endcan
+            @can('sales.view')
+                <a class="module-link" href="{{ route('sales.index') }}">{{ __('admin.nav.sales') }}</a>
+            @endcan
             @can('settings.view')
                 <a class="module-link" href="{{ route('settings.edit') }}">{{ __('admin.nav.settings') }}</a>
             @endcan

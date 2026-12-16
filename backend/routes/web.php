@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\ActivityLogController;
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\BreedController;
+use App\Http\Controllers\Admin\CustomerController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\ExpenseController;
 use App\Http\Controllers\Admin\FeedingController;
@@ -16,6 +17,7 @@ use App\Http\Controllers\Admin\PondController;
 use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Admin\ProductionController;
 use App\Http\Controllers\Admin\PurchaseController;
+use App\Http\Controllers\Admin\SaleController;
 use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Admin\ShedController;
 use App\Http\Controllers\Admin\SpeciesController;
@@ -299,5 +301,38 @@ Route::middleware(['auth', 'active'])->group(function () {
         Route::post('/{production}/void', [ProductionController::class, 'void'])
             ->middleware('permission:rows.void')
             ->name('void');
+    });
+
+    Route::prefix('customers')->name('customers.')->middleware('permission:customers.view')->group(function () {
+        Route::get('/', [CustomerController::class, 'index'])->name('index');
+        Route::get('/create', [CustomerController::class, 'create'])
+            ->middleware('permission:customers.manage')
+            ->name('create');
+        Route::post('/', [CustomerController::class, 'store'])
+            ->middleware('permission:customers.manage')
+            ->name('store');
+        Route::get('/{customer}/edit', [CustomerController::class, 'edit'])
+            ->middleware('permission:customers.manage')
+            ->name('edit');
+        Route::match(['put', 'patch'], '/{customer}', [CustomerController::class, 'update'])
+            ->middleware('permission:customers.manage')
+            ->name('update');
+        Route::delete('/{customer}', [CustomerController::class, 'destroy'])
+            ->middleware('permission:customers.manage')
+            ->name('destroy');
+    });
+
+    Route::prefix('sales')->name('sales.')->middleware('permission:sales.view')->group(function () {
+        Route::get('/', [SaleController::class, 'index'])->name('index');
+        Route::get('/create', [SaleController::class, 'create'])
+            ->middleware('permission:sales.create')
+            ->name('create');
+        Route::post('/', [SaleController::class, 'store'])
+            ->middleware('permission:sales.create')
+            ->name('store');
+        Route::get('/{sale}', [SaleController::class, 'show'])->name('show');
+        Route::get('/{sale}/print', [SaleController::class, 'print'])
+            ->middleware('permission:sales.print')
+            ->name('print');
     });
 });

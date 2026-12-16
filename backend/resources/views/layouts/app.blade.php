@@ -109,6 +109,19 @@
                             </a>
                         @endcan
                     @endcan
+                    @canany(['customers.view', 'sales.view'])
+                        <p class="nav-heading">{{ __('admin.nav.sales_customers') }}</p>
+                        @can('customers.view')
+                            <a href="{{ route('customers.index') }}" class="nav-link {{ request()->routeIs('customers.*') ? 'is-active' : '' }}">
+                                {{ __('admin.nav.customers') }}
+                            </a>
+                        @endcan
+                        @can('sales.view')
+                            <a href="{{ route('sales.index') }}" class="nav-link {{ request()->routeIs('sales.*') ? 'is-active' : '' }}">
+                                {{ __('admin.nav.sales') }}
+                            </a>
+                        @endcan
+                    @endcanany
                     @can('users.view')
                         <a href="{{ route('users.index') }}" class="nav-link {{ request()->routeIs('users.*') ? 'is-active' : '' }}">
                             {{ __('admin.nav.users') }}

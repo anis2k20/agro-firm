@@ -100,6 +100,7 @@
                 field.disabled = !isEnabled;
             });
             refreshStockingIndexes(container);
+            document.dispatchEvent(new CustomEvent('afms:row-added', { detail: { row: row } }));
         });
     });
 
@@ -112,6 +113,95 @@
             var row = target.closest('[data-stocking-row]');
             if (row) row.remove();
             refreshStockingIndexes(container);
+        });
+    });
+
+    var saleProductDataElement = document.getElementById('sale-product-data');
+    var saleProducts = {};
+
+    if (saleProductDataElement) {
+        try {
+            var parsedProducts = JSON.parse(saleProductDataElement.textContent || '[]');
+            parsedProducts.forEach(function (product) {
+                saleProducts[String(product.id)] = product;
+            });
+        } catch (error) {
+            saleProducts = {};
+        }
+    }
+
+    function syncSaleRow(row, resetPrice) {
+        if (!row) return;
+        var productSelect = row.querySelector('[data-sale-product]');
+        var unitSelect = row.querySelector('[data-sale-unit]');
+        var priceInput = row.querySelector('[data-sale-unit-price]');
+        var directWrapper = row.querySelector('[data-sale-direct]');
+        if (!productSelect || !unitSelect) return;
+
+        var product = saleProducts[String(productSelect.value)] || null;
+        var currentUnit = unitSelect.value;
+
+        unitSelect.innerHTML = '';
+
+        if (!product) {
+            var placeholder = document.createElement('option');
+            placeholder.value = '';
+            placeholder.textContent = '—';
+            unitSelect.appendChild(placeholder);
+
+            if (directWrapper) {
+                directWrapper.hidden = true;
+                setStockingsEnabled(directWrapper, false);
+            }
+            return;
+        }
+
+        (product.units || []).forEach(function (unit) {
+            var option = document.createElement('option');
+            option.value = unit.unit;
+            option.textContent = String(unit.factor) === '1'
+                ? unit.unit
+                : unit.unit + ' (×' + unit.factor + ')';
+            option.selected = unit.unit === currentUnit;
+            unitSelect.appendChild(option);
+        });
+
+        if (!unitSelect.value && unitSelect.options.length > 0) {
+            unitSelect.options[0].selected = true;
+        }
+
+        var isDirect = product.stock_mode === 'direct';
+
+        if (directWrapper) {
+            directWrapper.hidden = !isDirect;
+            setStockingsEnabled(directWrapper, isDirect);
+        }
+
+        if (resetPrice && priceInput) {
+            priceInput.value = product.default_price;
+        }
+    }
+
+    document.querySelectorAll('.sale-row').forEach(function (row) {
+        syncSaleRow(row, false);
+    });
+
+    document.addEventListener('change', function (event) {
+        var target = event.target;
+        if (!target || !target.matches || !target.matches('[data-sale-product]')) return;
+        syncSaleRow(target.closest('.sale-row'), true);
+    });
+
+    document.addEventListener('afms:row-added', function (event) {
+        var row = event.detail && event.detail.row ? event.detail.row : null;
+        if (row && row.classList && row.classList.contains('sale-row')) {
+            syncSaleRow(row, true);
+        }
+    });
+
+    document.querySelectorAll('[data-print]').forEach(function (button) {
+        button.addEventListener('click', function () {
+            window.print();
         });
     });
 
