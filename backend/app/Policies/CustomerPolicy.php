@@ -36,4 +36,14 @@ class CustomerPolicy
     {
         return $user->can('customers.credit_limit');
     }
+
+    public function collectDue(User $user, Customer $customer): bool
+    {
+        return $user->can('dues.collect');
+    }
+
+    public function adjustLedger(User $user, Customer $customer): bool
+    {
+        return $user->can('ledger.adjust');
+    }
 }

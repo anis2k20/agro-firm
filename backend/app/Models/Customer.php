@@ -60,4 +60,20 @@ class Customer extends Model
     {
         return $this->hasMany(Payment::class);
     }
+
+    /**
+     * @return HasMany<CustomerLedger, $this>
+     */
+    public function ledgerEntries(): HasMany
+    {
+        return $this->hasMany(CustomerLedger::class);
+    }
+
+    /**
+     * @return HasMany<Voucher, $this>
+     */
+    public function vouchers(): HasMany
+    {
+        return $this->hasMany(Voucher::class);
+    }
 }

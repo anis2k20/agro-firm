@@ -10,6 +10,7 @@
         <select
             name="payments[{{ $index }}][method]"
             class="input"
+            data-payment-method
             required
             @disabled($rowDisabled)
         >
@@ -62,6 +63,22 @@
             @disabled($rowDisabled)
         >
         @include('partials.errors', ['name' => "payments.{$index}.reference"])
+    </div>
+
+    <div class="field" data-voucher-code-field>
+        <label>{{ __('admin.sales.fields.voucher_code') }}</label>
+        <input
+            type="text"
+            name="payments[{{ $index }}][voucher_code]"
+            value="{{ old("payments.{$index}.voucher_code", $row['voucher_code'] ?? '') }}"
+            class="input"
+            maxlength="12"
+            autocomplete="off"
+            placeholder="{{ __('admin.sales.fields.voucher_code') }}"
+            @disabled($rowDisabled)
+        >
+        <p class="field-hint">{{ __('admin.sales.voucher_code_hint') }}</p>
+        @include('partials.errors', ['name' => "payments.{$index}.voucher_code"])
     </div>
 
     <div class="stocking-row-actions">

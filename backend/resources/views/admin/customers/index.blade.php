@@ -49,7 +49,9 @@
             <tbody>
                 @forelse ($customers as $customer)
                     <tr>
-                        <td data-label="{{ __('admin.customers.fields.name') }}">{{ $customer->name }}</td>
+                        <td data-label="{{ __('admin.customers.fields.name') }}">
+                            <a href="{{ route('customers.show', $customer) }}">{{ $customer->name }}</a>
+                        </td>
                         <td data-label="{{ __('admin.customers.fields.phone') }}">{{ $customer->phone ?? '—' }}</td>
                         <td data-label="{{ __('admin.customers.fields.address') }}">{{ $customer->address ?: '—' }}</td>
                         @if ($canSeeCreditLimit)

@@ -31,4 +31,9 @@ class SalePolicy
     {
         return $user->can('sales.cancel');
     }
+
+    public function createReturn(User $user, Sale $sale): bool
+    {
+        return $user->can('returns.create');
+    }
 }

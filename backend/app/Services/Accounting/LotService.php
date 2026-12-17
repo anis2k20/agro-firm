@@ -136,6 +136,22 @@ final class LotService
         return $lot;
     }
 
+    /**
+     * R16: restocking a cancelled sale or a returned line adds quantity back to
+     * the lot cache. Callers hold the lot row lock inside the transaction.
+     */
+    public function restore(ProductLot $lot, string $quantity): ProductLot
+    {
+        $lot->quantity_remaining = MoneyMath::add(
+            (string) $lot->quantity_remaining,
+            $quantity,
+            MoneyMath::QUANTITY_SCALE,
+        );
+        $lot->save();
+
+        return $lot;
+    }
+
     private function normalize(string $quantity): string
     {
         return bcadd($quantity, '0', MoneyMath::QUANTITY_SCALE);

@@ -197,6 +197,31 @@
         if (row && row.classList && row.classList.contains('sale-row')) {
             syncSaleRow(row, true);
         }
+        if (row && row.classList && row.classList.contains('payment-row')) {
+            syncPaymentVoucher(row);
+        }
+    });
+
+    function syncPaymentVoucher(row) {
+        if (!row) return;
+        var methodSelect = row.querySelector('[data-payment-method]');
+        var voucherField = row.querySelector('[data-voucher-code-field]');
+        if (!methodSelect || !voucherField) return;
+        var isVoucher = methodSelect.value === 'voucher';
+        voucherField.hidden = !isVoucher;
+        voucherField.querySelectorAll('input').forEach(function (field) {
+            field.disabled = !isVoucher;
+        });
+    }
+
+    document.querySelectorAll('.payment-row').forEach(function (row) {
+        syncPaymentVoucher(row);
+    });
+
+    document.addEventListener('change', function (event) {
+        var target = event.target;
+        if (!target || !target.matches || !target.matches('[data-payment-method]')) return;
+        syncPaymentVoucher(target.closest('.payment-row'));
     });
 
     document.querySelectorAll('[data-print]').forEach(function (button) {

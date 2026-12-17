@@ -25,6 +25,7 @@
                 'amount' => '',
                 'paid_on' => $today,
                 'reference' => '',
+                'voucher_code' => '',
             ]];
         }
     @endphp

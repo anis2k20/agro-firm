@@ -24,6 +24,8 @@ use App\Http\Controllers\Admin\SpeciesController;
 use App\Http\Controllers\Admin\StockController;
 use App\Http\Controllers\Admin\SupplierController;
 use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\Admin\SaleReturnController;
+use App\Http\Controllers\Admin\VoucherController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -311,6 +313,14 @@ Route::middleware(['auth', 'active'])->group(function () {
         Route::post('/', [CustomerController::class, 'store'])
             ->middleware('permission:customers.manage')
             ->name('store');
+        Route::get('/{customer}', [CustomerController::class, 'show'])
+            ->name('show');
+        Route::post('/{customer}/collect-due', [CustomerController::class, 'collectDue'])
+            ->middleware('permission:dues.collect')
+            ->name('collect-due');
+        Route::post('/{customer}/ledger-adjustments', [CustomerController::class, 'adjustLedger'])
+            ->middleware('permission:ledger.adjust')
+            ->name('ledger-adjustments.store');
         Route::get('/{customer}/edit', [CustomerController::class, 'edit'])
             ->middleware('permission:customers.manage')
             ->name('edit');
@@ -334,5 +344,28 @@ Route::middleware(['auth', 'active'])->group(function () {
         Route::get('/{sale}/print', [SaleController::class, 'print'])
             ->middleware('permission:sales.print')
             ->name('print');
+        Route::post('/{sale}/cancel', [SaleController::class, 'cancel'])
+            ->middleware('permission:sales.cancel')
+            ->name('cancel');
+        Route::get('/{sale}/returns/create', [SaleReturnController::class, 'create'])
+            ->middleware('permission:returns.create')
+            ->name('returns.create');
+        Route::post('/{sale}/returns', [SaleReturnController::class, 'store'])
+            ->middleware('permission:returns.create')
+            ->name('returns.store');
+    });
+
+    Route::prefix('vouchers')->name('vouchers.')->middleware('permission:vouchers.view')->group(function () {
+        Route::get('/', [VoucherController::class, 'index'])->name('index');
+        Route::get('/create', [VoucherController::class, 'create'])
+            ->middleware('permission:vouchers.issue')
+            ->name('create');
+        Route::post('/', [VoucherController::class, 'store'])
+            ->middleware('permission:vouchers.issue')
+            ->name('store');
+        Route::get('/{voucher}', [VoucherController::class, 'show'])->name('show');
+        Route::post('/{voucher}/cancel', [VoucherController::class, 'cancel'])
+            ->middleware('permission:vouchers.issue')
+            ->name('cancel');
     });
 });

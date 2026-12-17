@@ -2,10 +2,21 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Actions\Customers\AdjustCustomerLedger;
+use App\Actions\Customers\CollectDue;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\AdjustLedgerRequest;
+use App\Http\Requests\Admin\CollectDueRequest;
 use App\Http\Requests\Admin\StoreCustomerRequest;
 use App\Http\Requests\Admin\UpdateCustomerRequest;
+use App\Enums\PaymentMethod;
+use App\Enums\SaleStatus;
 use App\Models\Customer;
+use App\Models\CustomerLedger;
+use App\Models\Sale;
+use App\Models\Voucher;
+use App\Services\Accounting\CustomerLedgerService;
+use App\Services\Accounting\VoucherService;
 use App\Support\AuditLogger;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\RedirectResponse;
@@ -15,6 +26,11 @@ use Illuminate\View\View;
 
 class CustomerController extends Controller
 {
+    public function __construct(
+        private readonly CustomerLedgerService $ledger,
+        private readonly VoucherService $vouchers,
+    ) {}
+
     public function index(Request $request): View
     {
         $this->authorize('viewAny', Customer::class);
@@ -65,6 +81,99 @@ class CustomerController extends Controller
             ->with('status', __('admin.messages.record_created'));
     }
 
+    public function show(Customer $customer, Request $request): View
+    {
+        $this->authorize('view', $customer);
+
+        $sales = Sale::query()
+            ->where('customer_id', $customer->getKey())
+            ->orderByDesc('sold_on')
+            ->orderByDesc('id')
+            ->limit(100)
+            ->get();
+
+        $ledgerEntries = CustomerLedger::query()
+            ->where('customer_id', $customer->getKey())
+            ->with('creator')
+            ->orderByDesc('id')
+            ->limit(200)
+            ->get();
+
+        $vouchers = Voucher::query()
+            ->where('customer_id', $customer->getKey())
+            ->orderByDesc('id')
+            ->get();
+
+        $voucherBalances = [];
+
+        foreach ($vouchers as $voucher) {
+            $voucherBalances[$voucher->getKey()] = $this->vouchers->balance($voucher);
+        }
+
+        $saleOutstanding = [];
+
+        foreach ($sales as $sale) {
+            if ($sale->status === SaleStatus::Completed) {
+                $saleOutstanding[$sale->getKey()] = $this->ledger->saleOutstanding($sale);
+            }
+        }
+
+        $currentDue = $this->ledger->currentDue($customer);
+        $user = $request->user();
+
+        return view('admin.customers.show', [
+            'customer' => $customer,
+            'sales' => $sales,
+            'ledgerEntries' => $ledgerEntries,
+            'vouchers' => $vouchers,
+            'voucherBalances' => $voucherBalances,
+            'saleOutstanding' => $saleOutstanding,
+            'currentDue' => $currentDue,
+            'voucherBalance' => $this->vouchers->customerBalance($customer),
+            'today' => now()->toDateString(),
+            'paymentMethodOptions' => $this->dueCollectionMethods(),
+            'canSeeCreditLimit' => $user->can('customers.credit_limit'),
+            'canCollectDue' => $user->can('collectDue', $customer) && bccomp($currentDue, '0', 2) > 0,
+            'canIssueVoucher' => $user->can('create', Voucher::class),
+            'canAdjustLedger' => $user->can('adjustLedger', $customer),
+            'canViewVouchers' => $user->can('vouchers.view'),
+        ]);
+    }
+
+    public function collectDue(
+        CollectDueRequest $request,
+        Customer $customer,
+        CollectDue $action,
+    ): RedirectResponse {
+        $this->authorize('collectDue', $customer);
+
+        $data = $request->validated();
+        $data['customer_id'] = $customer->getKey();
+
+        $action->handle($data);
+
+        return redirect()
+            ->route('customers.show', $customer)
+            ->with('status', __('admin.messages.due_collected'));
+    }
+
+    public function adjustLedger(
+        AdjustLedgerRequest $request,
+        Customer $customer,
+        AdjustCustomerLedger $action,
+    ): RedirectResponse {
+        $this->authorize('adjustLedger', $customer);
+
+        $data = $request->validated();
+        $data['customer_id'] = $customer->getKey();
+
+        $action->handle($data);
+
+        return redirect()
+            ->route('customers.show', $customer)
+            ->with('status', __('admin.messages.ledger_adjusted'));
+    }
+
     public function edit(Customer $customer): View
     {
         $this->authorize('update', $customer);
@@ -96,7 +205,7 @@ class CustomerController extends Controller
     {
         $this->authorize('delete', $customer);
 
-        if ($customer->sales()->exists()) {
+        if ($customer->sales()->exists() || $customer->vouchers()->exists() || $customer->ledgerEntries()->exists()) {
             return back()->with('error', __('admin.messages.record_delete_blocked'));
         }
 
@@ -142,6 +251,20 @@ class CustomerController extends Controller
         }
 
         return $data;
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private function dueCollectionMethods(): array
+    {
+        $options = [];
+
+        foreach (PaymentMethod::dueCollectionValues() as $value) {
+            $options[$value] = __('admin.enums.'.$value);
+        }
+
+        return $options;
     }
 
     /**

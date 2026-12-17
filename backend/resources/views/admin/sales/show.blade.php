@@ -23,6 +23,11 @@
             </p>
         </div>
         <div class="form-actions">
+            @if ($canReturn && ! $sale->isCancelled())
+                <a href="{{ route('sales.returns.create', $sale) }}" class="btn btn-primary">
+                    {{ __('admin.sales.return_action') }}
+                </a>
+            @endif
             @if ($canPrint)
                 <a href="{{ route('sales.print', ['sale' => $sale, 'format' => 'a4']) }}" class="btn btn-secondary" target="_blank" rel="noopener">
                     {{ __('admin.sales.print_a4') }}
@@ -58,6 +63,16 @@
                 <dt>{{ __('admin.sales.fields.created_by') }}</dt>
                 <dd>{{ $sale->creator?->name ?? '—' }}</dd>
             </div>
+            @if ($sale->isCancelled())
+                <div>
+                    <dt>{{ __('admin.sales.fields.cancelled_at') }}</dt>
+                    <dd>{{ $sale->cancelled_at?->format('d/m/Y H:i') ?? '—' }}</dd>
+                </div>
+                <div class="detail-full">
+                    <dt>{{ __('admin.sales.fields.cancel_reason') }}</dt>
+                    <dd>{{ $sale->cancel_reason ?: '—' }}</dd>
+                </div>
+            @endif
             <div class="detail-full">
                 <dt>{{ __('admin.sales.fields.notes') }}</dt>
                 <dd>{{ $sale->notes ?: '—' }}</dd>
@@ -173,19 +188,110 @@
                         <th>{{ __('admin.sales.fields.payment_amount') }}</th>
                         <th>{{ __('admin.sales.fields.paid_on') }}</th>
                         <th>{{ __('admin.sales.fields.reference') }}</th>
+                        <th>{{ __('admin.sales.fields.status') }}</th>
                     </tr>
                 </thead>
                 <tbody>
                     @foreach ($sale->payments as $payment)
-                        <tr>
+                        <tr class="{{ $payment->isReversed() ? 'row-voided' : '' }}">
                             <td data-label="{{ __('admin.sales.fields.payment_method') }}">{{ $payment->method->label() }}</td>
                             <td data-label="{{ __('admin.sales.fields.payment_amount') }}">{{ $payment->amount }}</td>
                             <td data-label="{{ __('admin.sales.fields.paid_on') }}">{{ $payment->paid_on?->format('d/m/Y') }}</td>
-                            <td data-label="{{ __('admin.sales.fields.reference') }}">{{ $payment->reference ?: '—' }}</td>
+                            <td data-label="{{ __('admin.sales.fields.reference') }}">
+                                @if ($payment->voucherRedemption?->voucher)
+                                    @can('vouchers.view')
+                                        <a href="{{ route('vouchers.show', $payment->voucherRedemption->voucher) }}">
+                                            {{ $payment->voucherRedemption->voucher->code }}
+                                        </a>
+                                    @else
+                                        {{ $payment->voucherRedemption->voucher->code }}
+                                    @endcan
+                                @else
+                                    {{ $payment->reference ?: '—' }}
+                                @endif
+                            </td>
+                            <td data-label="{{ __('admin.sales.fields.status') }}">
+                                @if ($payment->isReversed())
+                                    <span class="badge badge-muted">{{ __('admin.sales.fields.reversed') }}</span>
+                                @else
+                                    —
+                                @endif
+                            </td>
                         </tr>
                     @endforeach
                 </tbody>
             </table>
         @endif
     </section>
+
+    <section class="card table-wrap">
+        <h2>{{ __('admin.sales.sections.returns') }}</h2>
+        @if ($sale->returns->isEmpty())
+            <p class="muted">{{ __('admin.common.no_records') }}</p>
+        @else
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>{{ __('admin.sales.fields.return_no') }}</th>
+                        <th>{{ __('admin.sales.fields.returned_on') }}</th>
+                        <th>{{ __('admin.sales.fields.refund_method') }}</th>
+                        <th>{{ __('admin.sales.fields.return_total') }}</th>
+                        <th>{{ __('admin.sales.fields.reason') }}</th>
+                        <th>{{ __('admin.sales.fields.voucher') }}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach ($sale->returns as $saleReturn)
+                        <tr>
+                            <td data-label="{{ __('admin.sales.fields.return_no') }}">{{ $saleReturn->return_no }}</td>
+                            <td data-label="{{ __('admin.sales.fields.returned_on') }}">{{ $saleReturn->returned_on?->format('d/m/Y') }}</td>
+                            <td data-label="{{ __('admin.sales.fields.refund_method') }}">{{ $saleReturn->refund_method->label() }}</td>
+                            <td data-label="{{ __('admin.sales.fields.return_total') }}">{{ $saleReturn->total }}</td>
+                            <td data-label="{{ __('admin.sales.fields.reason') }}">{{ $saleReturn->reason }}</td>
+                            <td data-label="{{ __('admin.sales.fields.voucher') }}">
+                                @if ($saleReturn->voucher)
+                                    @can('vouchers.view')
+                                        <a href="{{ route('vouchers.show', $saleReturn->voucher) }}">{{ $saleReturn->voucher->code }}</a>
+                                    @else
+                                        {{ $saleReturn->voucher->code }}
+                                    @endcan
+                                @else
+                                    —
+                                @endif
+                            </td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        @endif
+    </section>
+
+    @if ($canCancel && ! $sale->isCancelled())
+        <section class="card">
+            <h2>{{ __('admin.sales.sections.cancel') }}</h2>
+            <form
+                method="POST"
+                action="{{ route('sales.cancel', $sale) }}"
+                class="inline-form"
+                data-confirm="{{ __('admin.sales.cancel_confirm') }}"
+            >
+                @csrf
+                <label class="sr-only" for="cancel_reason">{{ __('admin.sales.fields.cancel_reason') }}</label>
+                <input
+                    id="cancel_reason"
+                    type="text"
+                    name="cancel_reason"
+                    value="{{ old('cancel_reason') }}"
+                    class="input input-sm"
+                    maxlength="200"
+                    required
+                    placeholder="{{ __('admin.sales.fields.cancel_reason') }}"
+                >
+                @include('partials.errors', ['name' => 'cancel_reason'])
+                <button type="submit" class="btn btn-danger btn-sm">
+                    {{ __('admin.sales.cancel_action') }}
+                </button>
+            </form>
+        </section>
+    @endif
 @endsection

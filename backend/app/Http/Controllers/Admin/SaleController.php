@@ -2,11 +2,13 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Actions\Sales\CancelSale;
 use App\Actions\Sales\CreateSale;
 use App\Enums\DiscountType;
 use App\Enums\LivestockStatus;
 use App\Enums\PaymentMethod;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\CancelSaleRequest;
 use App\Http\Requests\Admin\StoreSaleRequest;
 use App\Models\Customer;
 use App\Models\LivestockUnit;
@@ -71,14 +73,31 @@ class SaleController extends Controller
             ->with('status', __('admin.messages.sale_created'));
     }
 
-    public function show(Sale $sale): View
+    public function show(Request $request, Sale $sale): View
     {
         $this->authorize('view', $sale);
 
         return view('admin.sales.show', [
             'sale' => $this->loadSale($sale),
-            'canPrint' => request()->user()->can('sales.print'),
+            'canPrint' => $request->user()->can('sales.print'),
+            'canCancel' => $request->user()->can('cancel', $sale),
+            'canReturn' => $request->user()->can('createReturn', $sale),
+            'today' => now()->toDateString(),
         ]);
+    }
+
+    public function cancel(
+        CancelSaleRequest $request,
+        Sale $sale,
+        CancelSale $action,
+    ): RedirectResponse {
+        $this->authorize('cancel', $sale);
+
+        $action->handle($sale, (string) $request->validated()['cancel_reason']);
+
+        return redirect()
+            ->route('sales.show', $sale)
+            ->with('status', __('admin.messages.sale_cancelled'));
     }
 
     public function print(Sale $sale, Request $request): View
@@ -107,7 +126,11 @@ class SaleController extends Controller
             'items.livestockUnit',
             'items.allocations.livestockUnit',
             'items.allocations.productLot',
-            'payments',
+            'items.returnItems',
+            'payments.voucherRedemption.voucher',
+            'returns.items.saleItem.product',
+            'returns.voucher',
+            'returns.creator',
         ]);
     }
 

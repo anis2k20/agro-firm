@@ -109,7 +109,7 @@
                             </a>
                         @endcan
                     @endcan
-                    @canany(['customers.view', 'sales.view'])
+                    @canany(['customers.view', 'sales.view', 'vouchers.view'])
                         <p class="nav-heading">{{ __('admin.nav.sales_customers') }}</p>
                         @can('customers.view')
                             <a href="{{ route('customers.index') }}" class="nav-link {{ request()->routeIs('customers.*') ? 'is-active' : '' }}">
@@ -119,6 +119,11 @@
                         @can('sales.view')
                             <a href="{{ route('sales.index') }}" class="nav-link {{ request()->routeIs('sales.*') ? 'is-active' : '' }}">
                                 {{ __('admin.nav.sales') }}
+                            </a>
+                        @endcan
+                        @can('vouchers.view')
+                            <a href="{{ route('vouchers.index') }}" class="nav-link {{ request()->routeIs('vouchers.*') ? 'is-active' : '' }}">
+                                {{ __('admin.nav.vouchers') }}
                             </a>
                         @endcan
                     @endcanany

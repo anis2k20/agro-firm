@@ -256,10 +256,10 @@ Each milestone: read sections 0, 1, 4 + the listed sections; list files before c
 - [x] **Security gate:** run `security-audit` skill; all CRITICAL/HIGH findings must be fixed before proceeding
 
 ### M8 — Ledger, dues, vouchers, cancel, return (read: 4 R14–R16, G3, 6 Ledger & vouchers)
-- [ ] `CustomerLedgerService`, due collection auto-allocation, voucher issue/redeem/cancel, `CancelSale`, `RecordReturn` (cash / adjust_due / voucher)
-- [ ] Customer show page: invoices, ledger, vouchers, collect due
-- [ ] Tests: G3, same voucher used twice in parallel → only one succeeds, cancel restores stock/lots/ledger/voucher, return reduces allocations, ledger balance = SUM
-- [ ] **Security gate:** run `security-audit` skill; all CRITICAL/HIGH findings must be fixed before proceeding
+- [x] `CustomerLedgerService`, due collection auto-allocation, voucher issue/redeem/cancel, `CancelSale`, `RecordReturn` (cash / adjust_due / voucher)
+- [x] Customer show page: invoices, ledger, vouchers, collect due
+- [x] Tests: G3, same voucher used twice in parallel → only one succeeds, cancel restores stock/lots/ledger/voucher, return reduces allocations, ledger balance = SUM
+- [x] **Security gate:** run `security-audit` skill; all CRITICAL/HIGH findings must be fixed before proceeding
 
 ### M9 — Reports services (read: 4 R6 R7, 9)
 - [ ] `app/Services/Reports/*`: unit, sector, farm, feed/medicine usage, FCR, mortality, dues, sales, stock; report pages with filters

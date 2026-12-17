@@ -2,6 +2,9 @@
 
 namespace App\Actions\Sales;
 
+use App\Actions\Vouchers\RedeemVoucher;
+use App\Enums\LedgerEntryType;
+use App\Enums\PaymentMethod;
 use App\Enums\ProductKind;
 use App\Enums\SaleStatus;
 use App\Enums\StockMode;
@@ -14,13 +17,16 @@ use App\Models\Sale;
 use App\Models\SaleItem;
 use App\Models\Treatment;
 use App\Models\UnitEvent;
+use App\Models\Voucher;
 use App\Services\Accounting\CustomerDueService;
+use App\Services\Accounting\CustomerLedgerService;
 use App\Services\Accounting\DiscountDistributor;
 use App\Services\Accounting\LotService;
 use App\Services\Accounting\MoneyMath;
 use App\Services\Accounting\NumberGenerator;
 use App\Services\Accounting\ProductUnitConverter;
 use App\Services\Accounting\UnitQuantityService;
+use App\Services\Accounting\VoucherService;
 use App\Support\AuditLogger;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Model;
@@ -40,6 +46,9 @@ final class CreateSale
         private readonly LotService $lots,
         private readonly UnitQuantityService $quantities,
         private readonly CustomerDueService $due,
+        private readonly CustomerLedgerService $ledger,
+        private readonly VoucherService $vouchers,
+        private readonly RedeemVoucher $redeemVoucher,
     ) {}
 
     /**
@@ -51,6 +60,7 @@ final class CreateSale
             $soldOn = (string) $data['sold_on'];
             $customer = $this->lockCustomer($data['customer_id'] ?? null);
             $products = $this->lockProducts($data['items']);
+            $vouchers = $this->lockVouchers((array) ($data['payments'] ?? []), $customer, $soldOn);
             $prepared = $this->prepareLines($data['items'], $products);
 
             $distribution = $this->discounts->distribute(
@@ -161,15 +171,52 @@ final class CreateSale
                 }
             }
 
-            foreach ((array) ($data['payments'] ?? []) as $row) {
-                $sale->payments()->create([
-                    'customer_id' => $customer?->getKey(),
-                    'type' => 'sale_payment',
-                    'method' => $row['method'],
-                    'amount' => MoneyMath::money((string) $row['amount']),
-                    'paid_on' => $row['paid_on'] ?? $soldOn,
-                    'reference' => $row['reference'] ?? null,
-                ]);
+            if ($customer !== null) {
+                $this->ledger->debit(
+                    $customer,
+                    LedgerEntryType::Sale,
+                    $soldOn,
+                    (string) $sale->total,
+                    $sale,
+                    __('admin.sales.ledger_sale_note', ['no' => $sale->invoice_no]),
+                );
+            }
+
+            foreach ((array) ($data['payments'] ?? []) as $index => $row) {
+                $paidOn = (string) ($row['paid_on'] ?? $soldOn);
+
+                if ((string) $row['method'] === PaymentMethod::Voucher->value) {
+                    $code = strtoupper(trim((string) ($row['voucher_code'] ?? '')));
+
+                    $payment = $this->redeemVoucher->handle(
+                        $vouchers[$code],
+                        $sale,
+                        $customer,
+                        (string) $row['amount'],
+                        $paidOn,
+                        'payments.'.$index.'.voucher_code',
+                    );
+                } else {
+                    $payment = $sale->payments()->create([
+                        'customer_id' => $customer?->getKey(),
+                        'type' => 'sale_payment',
+                        'method' => $row['method'],
+                        'amount' => MoneyMath::money((string) $row['amount']),
+                        'paid_on' => $paidOn,
+                        'reference' => $row['reference'] ?? null,
+                    ]);
+                }
+
+                if ($customer !== null) {
+                    $this->ledger->credit(
+                        $customer,
+                        LedgerEntryType::Payment,
+                        $paidOn,
+                        (string) $payment->amount,
+                        $payment,
+                        __('admin.sales.ledger_payment_note', ['no' => $sale->invoice_no]),
+                    );
+                }
             }
 
             AuditLogger::log(
@@ -213,6 +260,117 @@ final class CreateSale
         }
 
         return $customer;
+    }
+
+    /**
+     * R15: lock every voucher referenced by a voucher payment before any
+     * balance is read, validate ownership/status/expiry and return them keyed
+     * by code.
+     *
+     * @param  array<int, array<string, mixed>>  $payments
+     * @return array<string, Voucher>
+     */
+    private function lockVouchers(array $payments, ?Customer $customer, string $soldOn): array
+    {
+        $rows = [];
+
+        foreach ($payments as $index => $row) {
+            if ((string) ($row['method'] ?? '') === PaymentMethod::Voucher->value) {
+                $rows[$index] = $row;
+            }
+        }
+
+        if ($rows === []) {
+            return [];
+        }
+
+        if (! auth()->user()?->can('vouchers.redeem')) {
+            throw new AuthorizationException(__('admin.vouchers.errors.redeem_permission'));
+        }
+
+        $codes = [];
+
+        foreach ($rows as $index => $row) {
+            $code = strtoupper(trim((string) ($row['voucher_code'] ?? '')));
+
+            if ($code === '') {
+                throw ValidationException::withMessages([
+                    'payments.'.$index.'.voucher_code' => __('admin.vouchers.errors.code_required'),
+                ]);
+            }
+
+            $codes[$index] = $code;
+        }
+
+        if ($customer === null) {
+            $first = array_key_first($codes);
+
+            throw ValidationException::withMessages([
+                'payments.'.$first.'.voucher_code' => __('admin.vouchers.errors.requires_customer'),
+            ]);
+        }
+
+        $unique = array_values(array_unique($codes));
+        sort($unique);
+
+        $locked = Voucher::query()
+            ->whereIn('code', $unique)
+            ->orderBy('id')
+            ->lockForUpdate()
+            ->get()
+            ->keyBy('code');
+
+        $result = [];
+
+        foreach ($rows as $index => $row) {
+            $code = $codes[$index];
+            $key = 'payments.'.$index.'.voucher_code';
+
+            /** @var Voucher|null $voucher */
+            $voucher = $locked->get($code);
+
+            if ($voucher === null) {
+                throw ValidationException::withMessages([
+                    $key => __('admin.vouchers.errors.not_found'),
+                ]);
+            }
+
+            if (! $voucher->isActive()) {
+                throw ValidationException::withMessages([
+                    $key => __('admin.vouchers.errors.not_active'),
+                ]);
+            }
+
+            if ($voucher->expires_on !== null && $voucher->expires_on->toDateString() < $soldOn) {
+                throw ValidationException::withMessages([
+                    $key => __('admin.vouchers.errors.expired', [
+                        'date' => $voucher->expires_on->format('d/m/Y'),
+                    ]),
+                ]);
+            }
+
+            if ((int) $voucher->customer_id !== (int) $customer->getKey()) {
+                throw ValidationException::withMessages([
+                    $key => __('admin.vouchers.errors.wrong_customer'),
+                ]);
+            }
+
+            $amount = MoneyMath::money((string) ($row['amount'] ?? '0'));
+            $balance = $this->vouchers->balance($voucher);
+
+            if (bccomp($amount, $balance, MoneyMath::MONEY_SCALE) > 0) {
+                throw ValidationException::withMessages([
+                    $key => __('admin.vouchers.errors.insufficient_balance', [
+                        'available' => $balance,
+                        'requested' => $amount,
+                    ]),
+                ]);
+            }
+
+            $result[$code] = $voucher;
+        }
+
+        return $result;
     }
 
     /**

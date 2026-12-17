@@ -85,6 +85,10 @@ class StoreSaleRequest extends FormRequest
                     $row['amount'] = $this->normalizeDecimal($row['amount'], MoneyMath::MONEY_SCALE);
                 }
 
+                if (isset($row['voucher_code']) && is_string($row['voucher_code'])) {
+                    $row['voucher_code'] = strtoupper(trim($row['voucher_code']));
+                }
+
                 $normalizedPayments[$index] = $row;
             }
 
@@ -156,6 +160,12 @@ class StoreSaleRequest extends FormRequest
             ],
             'payments.*.paid_on' => ['nullable', 'date', 'before_or_equal:today'],
             'payments.*.reference' => ['nullable', 'string', 'max:60'],
+            'payments.*.voucher_code' => [
+                'nullable',
+                'string',
+                'max:12',
+                'regex:/^[A-Z2-9]{8}$/',
+            ],
         ];
     }
 
@@ -191,6 +201,22 @@ class StoreSaleRequest extends FormRequest
                     $validator->errors()->add(
                         'items.'.$index.'.livestock_unit_id',
                         __('admin.sales.errors.direct_unit_required'),
+                    );
+                }
+            }
+
+            $payments = (array) $this->input('payments', []);
+
+            foreach ($payments as $index => $row) {
+                if (! is_array($row)) {
+                    continue;
+                }
+
+                if (($row['method'] ?? '') === PaymentMethod::Voucher->value
+                    && trim((string) ($row['voucher_code'] ?? '')) === '') {
+                    $validator->errors()->add(
+                        'payments.'.$index.'.voucher_code',
+                        __('admin.vouchers.errors.code_required'),
                     );
                 }
             }
