@@ -54,6 +54,19 @@
             @can('sales.view')
                 <a class="module-link" href="{{ route('sales.index') }}">{{ __('admin.nav.sales') }}</a>
             @endcan
+            @can('reports.profit')
+                <a class="module-link" href="{{ route('reports.units') }}">{{ __('admin.nav.report_units') }}</a>
+                <a class="module-link" href="{{ route('reports.sectors') }}">{{ __('admin.nav.report_sectors') }}</a>
+                <a class="module-link" href="{{ route('reports.farm') }}">{{ __('admin.nav.report_farm') }}</a>
+                <a class="module-link" href="{{ route('reports.fcr') }}">{{ __('admin.nav.report_fcr') }}</a>
+                <a class="module-link" href="{{ route('reports.dues') }}">{{ __('admin.nav.report_dues') }}</a>
+                <a class="module-link" href="{{ route('reports.sales') }}">{{ __('admin.nav.report_sales') }}</a>
+            @endcan
+            @can('reports.operational')
+                <a class="module-link" href="{{ route('reports.usage') }}">{{ __('admin.nav.report_usage') }}</a>
+                <a class="module-link" href="{{ route('reports.mortality') }}">{{ __('admin.nav.report_mortality') }}</a>
+                <a class="module-link" href="{{ route('reports.stock') }}">{{ __('admin.nav.report_stock') }}</a>
+            @endcan
             @can('settings.view')
                 <a class="module-link" href="{{ route('settings.edit') }}">{{ __('admin.nav.settings') }}</a>
             @endcan

@@ -127,6 +127,40 @@
                             </a>
                         @endcan
                     @endcanany
+                    @canany(['reports.profit', 'reports.operational'])
+                        <p class="nav-heading">{{ __('admin.nav.reports') }}</p>
+                        @can('reports.profit')
+                            <a href="{{ route('reports.units') }}" class="nav-link {{ request()->routeIs('reports.units') ? 'is-active' : '' }}">
+                                {{ __('admin.nav.report_units') }}
+                            </a>
+                            <a href="{{ route('reports.sectors') }}" class="nav-link {{ request()->routeIs('reports.sectors') ? 'is-active' : '' }}">
+                                {{ __('admin.nav.report_sectors') }}
+                            </a>
+                            <a href="{{ route('reports.farm') }}" class="nav-link {{ request()->routeIs('reports.farm') ? 'is-active' : '' }}">
+                                {{ __('admin.nav.report_farm') }}
+                            </a>
+                            <a href="{{ route('reports.fcr') }}" class="nav-link {{ request()->routeIs('reports.fcr') ? 'is-active' : '' }}">
+                                {{ __('admin.nav.report_fcr') }}
+                            </a>
+                            <a href="{{ route('reports.dues') }}" class="nav-link {{ request()->routeIs('reports.dues') ? 'is-active' : '' }}">
+                                {{ __('admin.nav.report_dues') }}
+                            </a>
+                            <a href="{{ route('reports.sales') }}" class="nav-link {{ request()->routeIs('reports.sales') ? 'is-active' : '' }}">
+                                {{ __('admin.nav.report_sales') }}
+                            </a>
+                        @endcan
+                        @can('reports.operational')
+                            <a href="{{ route('reports.usage') }}" class="nav-link {{ request()->routeIs('reports.usage') ? 'is-active' : '' }}">
+                                {{ __('admin.nav.report_usage') }}
+                            </a>
+                            <a href="{{ route('reports.mortality') }}" class="nav-link {{ request()->routeIs('reports.mortality') ? 'is-active' : '' }}">
+                                {{ __('admin.nav.report_mortality') }}
+                            </a>
+                            <a href="{{ route('reports.stock') }}" class="nav-link {{ request()->routeIs('reports.stock') ? 'is-active' : '' }}">
+                                {{ __('admin.nav.report_stock') }}
+                            </a>
+                        @endcan
+                    @endcanany
                     @can('users.view')
                         <a href="{{ route('users.index') }}" class="nav-link {{ request()->routeIs('users.*') ? 'is-active' : '' }}">
                             {{ __('admin.nav.users') }}

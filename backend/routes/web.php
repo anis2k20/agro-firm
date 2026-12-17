@@ -16,6 +16,7 @@ use App\Http\Controllers\Admin\LocaleController;
 use App\Http\Controllers\Admin\PondController;
 use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Admin\ProductionController;
+use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\Admin\PurchaseController;
 use App\Http\Controllers\Admin\SaleController;
 use App\Http\Controllers\Admin\SettingsController;
@@ -367,5 +368,21 @@ Route::middleware(['auth', 'active'])->group(function () {
         Route::post('/{voucher}/cancel', [VoucherController::class, 'cancel'])
             ->middleware('permission:vouchers.issue')
             ->name('cancel');
+    });
+
+    Route::prefix('reports')->name('reports.')->group(function () {
+        Route::middleware('permission:reports.profit')->group(function () {
+            Route::get('/units', [ReportController::class, 'units'])->name('units');
+            Route::get('/sectors', [ReportController::class, 'sectors'])->name('sectors');
+            Route::get('/farm', [ReportController::class, 'farm'])->name('farm');
+            Route::get('/fcr', [ReportController::class, 'fcr'])->name('fcr');
+            Route::get('/dues', [ReportController::class, 'dues'])->name('dues');
+            Route::get('/sales', [ReportController::class, 'sales'])->name('sales');
+        });
+        Route::middleware('permission:reports.operational')->group(function () {
+            Route::get('/usage', [ReportController::class, 'usage'])->name('usage');
+            Route::get('/mortality', [ReportController::class, 'mortality'])->name('mortality');
+            Route::get('/stock', [ReportController::class, 'stock'])->name('stock');
+        });
     });
 });

@@ -262,9 +262,9 @@ Each milestone: read sections 0, 1, 4 + the listed sections; list files before c
 - [x] **Security gate:** run `security-audit` skill; all CRITICAL/HIGH findings must be fixed before proceeding
 
 ### M9 — Reports services (read: 4 R6 R7, 9)
-- [ ] `app/Services/Reports/*`: unit, sector, farm, feed/medicine usage, FCR, mortality, dues, sales, stock; report pages with filters
-- [ ] Tests: hand-computed fixture where unit profit and shared-cost spread are asserted to the paisa; running units show investment not loss; `reports.profit` hides money for other roles
-- [ ] **Security gate:** run `security-audit` skill; all CRITICAL/HIGH findings must be fixed before proceeding
+- [x] `app/Services/Reports/*`: unit, sector, farm, feed/medicine usage, FCR, mortality, dues, sales, stock; report pages with filters
+- [x] Tests: hand-computed fixture where unit profit and shared-cost spread are asserted to the paisa; running units show investment not loss; `reports.profit` hides money for other roles
+- [x] **Security gate:** run `security-audit` skill; all CRITICAL/HIGH findings must be fixed before proceeding
 
 ### M10 — Dashboard, charts, export, PDF (read: 9, 10)
 - [ ] Dashboard cards + Chart.js charts; Excel export for reports; PDF spike: render a Bangla receipt with conjunct characters (e.g. "ক্ষ", "শ্রমিক"), compare 2 options, report to owner, then implement the chosen one
