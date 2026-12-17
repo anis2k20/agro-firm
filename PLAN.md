@@ -250,10 +250,10 @@ Each milestone: read sections 0, 1, 4 + the listed sections; list files before c
 - [x] **Security gate:** run `security-audit` skill; all CRITICAL/HIGH findings must be fixed before proceeding
 
 ### M7 — Customers & sales (read: 4 R9–R13 R17 R20, G2 G4 G5 G6, 6 Sales, 7)
-- [ ] Customers CRUD; `NumberGenerator`; `DiscountDistributor`; `CreateSale` action (FIFO lots, direct units, discounts, multi-method payments, credit check, withdrawal check) in one transaction
-- [ ] New-sale POS page, sale show with A4 and 80mm thermal print views (`/sales/{sale}/print?format=a4|thermal`), unit conversion (piece/hali/dozen)
-- [ ] Tests: G2, G4, G5, G6; walk-in must be fully paid; parallel sales cannot oversell lots
-- [ ] **Security gate:** run `security-audit` skill; all CRITICAL/HIGH findings must be fixed before proceeding
+- [x] Customers CRUD; `NumberGenerator`; `DiscountDistributor`; `CreateSale` action (FIFO lots, direct units, discounts, multi-method payments, credit check, withdrawal check) in one transaction
+- [x] New-sale POS page, sale show with A4 and 80mm thermal print views (`/sales/{sale}/print?format=a4|thermal`), unit conversion (piece/hali/dozen)
+- [x] Tests: G2, G4, G5, G6; walk-in must be fully paid; parallel sales cannot oversell lots
+- [x] **Security gate:** run `security-audit` skill; all CRITICAL/HIGH findings must be fixed before proceeding
 
 ### M8 — Ledger, dues, vouchers, cancel, return (read: 4 R14–R16, G3, 6 Ledger & vouchers)
 - [ ] `CustomerLedgerService`, due collection auto-allocation, voucher issue/redeem/cancel, `CancelSale`, `RecordReturn` (cash / adjust_due / voucher)

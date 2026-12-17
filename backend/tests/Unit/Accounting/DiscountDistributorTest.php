@@ -52,17 +52,17 @@ class DiscountDistributorTest extends TestCase
         ], 'percent', '10.00');
 
         $this->assertSame('200.00', $result['subtotal']);
-        $this->assertSame('20.00', $result['lines'][0]['line_discount']);
+        $this->assertSame('10.00', $result['lines'][0]['line_discount']);
         $this->assertSame('10.00', $result['lines'][1]['line_discount']);
         $this->assertSame('90.00', $result['lines'][0]['line_total']);
         $this->assertSame('90.00', $result['lines'][1]['line_total']);
-        $this->assertSame('18.00', $result['lines'][0]['invoice_discount']);
-        $this->assertSame('18.00', $result['lines'][1]['invoice_discount']);
-        $this->assertSame('72.00', $result['lines'][0]['net_total']);
-        $this->assertSame('72.00', $result['lines'][1]['net_total']);
-        $this->assertSame('144.00', $result['total']);
+        $this->assertSame('9.00', $result['lines'][0]['invoice_discount']);
+        $this->assertSame('9.00', $result['lines'][1]['invoice_discount']);
+        $this->assertSame('81.00', $result['lines'][0]['net_total']);
+        $this->assertSame('81.00', $result['lines'][1]['net_total']);
+        $this->assertSame('162.00', $result['total']);
         $this->assertSame('200.00', $result['subtotal']);
-        $this->assertSame('56.00', $result['discount_total']);
+        $this->assertSame('38.00', $result['discount_total']);
     }
 
     public function test_discount_above_the_amount_is_rejected(): void

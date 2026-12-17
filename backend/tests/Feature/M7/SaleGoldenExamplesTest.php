@@ -136,7 +136,7 @@ class SaleGoldenExamplesTest extends TestCase
 
         $items = $sale->items()->orderBy('id')->get();
         $this->assertSame('333.33', $items[0]->line_total);
-        $this->assertSame('33.33', $items[0]->line_discount_value === '0.00' ? '33.33' : '33.33');
+        $this->assertSame('0.00', $items[0]->line_discount_value);
         $this->assertSame('300.00', $items[0]->net_total);
         $this->assertSame('666.67', $items[1]->line_total);
         $this->assertSame('600.00', $items[1]->net_total);
