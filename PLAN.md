@@ -272,9 +272,9 @@ Each milestone: read sections 0, 1, 4 + the listed sections; list files before c
 - [x] **Security gate:** run `security-audit` skill; all CRITICAL/HIGH findings must be fixed before proceeding
 
 ### M11 — Customer accounts & portal API (read: 4 R19, 8)
-- [ ] `customer_accounts`, Owner/Manager create/reset from customer page, Sanctum abilities, `EnsurePortalCustomer`, Resources (whitelists), all endpoints in section 8, throttles
-- [ ] Tests: 401 without token, admin token rejected, other customer's invoice 404, forbidden-keys test on every endpoint, visibility modes for `/stock`, hidden product absent
-- [ ] **Security gate:** run `security-audit` skill; all CRITICAL/HIGH findings must be fixed before proceeding
+- [x] `customer_accounts`, Owner/Manager create/reset from customer page, Sanctum abilities, `EnsurePortalCustomer`, Resources (whitelists), all endpoints in section 8, throttles
+- [x] Tests: 401 without token, admin token rejected, other customer's invoice 404, forbidden-keys test on every endpoint, visibility modes for `/stock`, hidden product absent
+- [x] **Security gate:** run `security-audit` skill; all CRITICAL/HIGH findings must be fixed before proceeding
 
 ### M12 — Portal PWA (read: 8, 10)
 - [ ] `portal/` Vue 3 + TS + Tailwind: login, home (due + voucher balance), purchases list/detail, vouchers, stock; mobile-first, Bangla/English, loading/empty/error, 401 → login, PWA manifest + installable
