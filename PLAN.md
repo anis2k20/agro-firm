@@ -277,9 +277,9 @@ Each milestone: read sections 0, 1, 4 + the listed sections; list files before c
 - [x] **Security gate:** run `security-audit` skill; all CRITICAL/HIGH findings must be fixed before proceeding
 
 ### M12 — Portal PWA (read: 8, 10)
-- [ ] `portal/` Vue 3 + TS + Tailwind: login, home (due + voucher balance), purchases list/detail, vouchers, stock; mobile-first, Bangla/English, loading/empty/error, 401 → login, PWA manifest + installable
-- [ ] `npm run build` and lint pass; manual check on a phone-size viewport
-- [ ] **Security gate:** run `security-audit` skill; all CRITICAL/HIGH findings must be fixed before proceeding
+- [x] `portal/` Vue 3 + TS + Tailwind: login, home (due + voucher balance), purchases list/detail, vouchers, stock; mobile-first, Bangla/English, loading/empty/error, 401 → login, PWA manifest + installable
+- [x] `npm run build` and lint pass; manual check on a phone-size viewport
+- [x] **Security gate:** run `security-audit` skill; all CRITICAL/HIGH findings must be fixed before proceeding
 
 ### M13 — Scheduler, queue, backups (read: 4 R18, 2)
 - [ ] Scheduler entries (reminders daily, backup daily), queue config, `spatie/laravel-backup` config (DB + uploads), restore instructions in README

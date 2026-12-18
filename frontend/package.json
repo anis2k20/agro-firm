@@ -9,6 +9,7 @@
     "preview": "vite preview",
     "build-only": "vite build",
     "type-check": "vue-tsc --build",
+    "lint": "vue-tsc --build --force && prettier --check src/App.vue src/main.ts src/router src/services src/stores src/types src/views src/components/AppButton.vue src/components/AppInput.vue src/components/AppLayout.vue src/components/LocaleSwitch.vue src/components/LoadingState.vue src/components/EmptyState.vue src/components/ErrorState.vue src/components/StatusBadge.vue src/lang/en.json src/lang/bn.json src/composables/useFormat.ts",
     "format": "prettier --write --experimental-cli src/"
   },
   "dependencies": {

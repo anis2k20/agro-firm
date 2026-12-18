@@ -1,11 +1,124 @@
 {
-    "theme": {
-        "label": "Theme",
-        "light": "Light",
-        "dark": "Dark",
-        "system": "System"
-    },
-    "app": {
-        "name": "Agro Firm Management System"
-    }
+  "theme": {
+    "label": "Theme",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System"
+  },
+  "app": {
+    "name": "Agro Firm Management System",
+    "portal": "Customer Portal"
+  },
+  "locale": {
+    "label": "Language",
+    "bn": "বাংলা",
+    "en": "English"
+  },
+  "common": {
+    "loading": "Loading...",
+    "retry": "Retry",
+    "error": "Something went wrong.",
+    "notAvailable": "—",
+    "previous": "Previous",
+    "next": "Next",
+    "page": "Page"
+  },
+  "nav": {
+    "label": "Main navigation",
+    "home": "Home",
+    "purchases": "Purchases",
+    "vouchers": "Vouchers",
+    "stock": "Stock",
+    "logout": "Logout"
+  },
+  "auth": {
+    "title": "Sign in",
+    "subtitle": "View your purchases, dues and vouchers.",
+    "phone": "Phone number",
+    "phonePlaceholder": "01XXXXXXXXX",
+    "password": "Password",
+    "passwordPlaceholder": "Your password",
+    "submit": "Sign in",
+    "submitting": "Signing in...",
+    "invalid": "These credentials do not match our records."
+  },
+  "home": {
+    "title": "Home",
+    "totalDue": "Total due",
+    "voucherBalance": "Voucher balance",
+    "viewPurchases": "View purchases",
+    "viewVouchers": "View vouchers",
+    "viewStock": "View stock"
+  },
+  "purchases": {
+    "title": "Purchases",
+    "empty": "No purchases yet",
+    "emptyHint": "Your invoices will appear here after a sale.",
+    "invoice": "Invoice",
+    "date": "Date",
+    "total": "Total",
+    "paid": "Paid",
+    "due": "Due",
+    "back": "Back to purchases",
+    "items": "Items",
+    "noItems": "No items on this invoice",
+    "payments": "Payments",
+    "noPayments": "No payments recorded",
+    "product": "Product",
+    "quantity": "Quantity",
+    "unitPrice": "Unit price",
+    "lineTotal": "Line total",
+    "method": "Method",
+    "amount": "Amount",
+    "paidOn": "Paid on",
+    "receipt": "View receipt",
+    "receiptLoading": "Preparing receipt...",
+    "receiptError": "Could not load the receipt.",
+    "notFound": "Purchase not found."
+  },
+  "vouchers": {
+    "title": "Vouchers",
+    "empty": "No vouchers yet",
+    "emptyHint": "Vouchers issued to you will appear here.",
+    "code": "Voucher code",
+    "amount": "Amount",
+    "balance": "Balance",
+    "expiresOn": "Expires on"
+  },
+  "stock": {
+    "title": "Stock",
+    "empty": "No products available",
+    "emptyHint": "Products visible to customers will appear here.",
+    "unit": "Unit",
+    "quantity": "Available quantity",
+    "available": "Available",
+    "unavailable": "Unavailable"
+  },
+  "status": {
+    "completed": "Completed",
+    "cancelled": "Cancelled",
+    "active": "Active",
+    "pending": "Pending",
+    "done": "Done",
+    "skipped": "Skipped"
+  },
+  "paymentMethods": {
+    "cash": "Cash",
+    "bkash": "bKash",
+    "nagad": "Nagad",
+    "bank": "Bank",
+    "voucher": "Voucher"
+  },
+  "units": {
+    "piece": "piece",
+    "kg": "kg",
+    "liter": "liter",
+    "head": "head",
+    "dozen": "dozen",
+    "hali": "hali",
+    "bag": "bag",
+    "ml": "ml",
+    "dose": "dose",
+    "other": "other"
+  }
 }
