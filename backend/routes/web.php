@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\ActivityLogController;
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\BreedController;
 use App\Http\Controllers\Admin\CustomerController;
+use App\Http\Controllers\Admin\CustomerPortalAccountController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\ExpenseController;
 use App\Http\Controllers\Admin\FeedingController;
@@ -316,6 +317,10 @@ Route::middleware(['auth', 'active'])->group(function () {
             ->name('store');
         Route::get('/{customer}', [CustomerController::class, 'show'])
             ->name('show');
+        Route::post('/{customer}/portal-account', [CustomerPortalAccountController::class, 'store'])
+            ->name('portal-account.store');
+        Route::post('/{customer}/portal-account/reset', [CustomerPortalAccountController::class, 'reset'])
+            ->name('portal-account.reset');
         Route::post('/{customer}/collect-due', [CustomerController::class, 'collectDue'])
             ->middleware('permission:dues.collect')
             ->name('collect-due');

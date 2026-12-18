@@ -120,6 +120,7 @@ class CustomerController extends Controller
 
         $currentDue = $this->ledger->currentDue($customer);
         $user = $request->user();
+        $portalAccount = $customer->portalAccount()->first();
 
         return view('admin.customers.show', [
             'customer' => $customer,
@@ -130,6 +131,8 @@ class CustomerController extends Controller
             'saleOutstanding' => $saleOutstanding,
             'currentDue' => $currentDue,
             'voucherBalance' => $this->vouchers->customerBalance($customer),
+            'portalAccount' => $portalAccount,
+            'canManagePortalAccount' => $user->can('managePortalAccount', $customer),
             'today' => now()->toDateString(),
             'paymentMethodOptions' => $this->dueCollectionMethods(),
             'canSeeCreditLimit' => $user->can('customers.credit_limit'),

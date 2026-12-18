@@ -554,6 +554,21 @@ return [
             'debit' => 'Debit',
             'credit' => 'Credit',
         ],
+        'portal' => [
+            'title' => 'Customer portal account',
+            'no_account' => 'No portal account has been created for this customer.',
+            'create' => 'Create portal account',
+            'reset' => 'Reset password',
+            'reset_hint' => 'Resetting the password signs the customer out of all devices.',
+            'account_exists' => 'This customer already has a portal account.',
+            'fields' => [
+                'phone' => 'Login phone',
+                'password' => 'Password',
+                'password_confirmation' => 'Confirm password',
+                'is_active' => 'Active',
+                'last_login_at' => 'Last login',
+            ],
+        ],
         'fields' => [
             'name' => 'Name',
             'phone' => 'Phone',
@@ -934,6 +949,8 @@ return [
         'ledger_adjusted' => 'Ledger adjusted successfully.',
         'voucher_issued' => 'Voucher issued.',
         'voucher_cancelled' => 'Voucher cancelled.',
+        'portal_account_created' => 'Portal account created.',
+        'portal_account_reset' => 'Portal password reset.',
     ],
     'reports' => [
         'unassigned_sector' => 'Unassigned',

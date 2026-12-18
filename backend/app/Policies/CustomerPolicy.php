@@ -46,4 +46,9 @@ class CustomerPolicy
     {
         return $user->can('ledger.adjust');
     }
+
+    public function managePortalAccount(User $user, Customer $customer): bool
+    {
+        return $user->can('customers.manage') && $user->hasAnyRole(['owner', 'manager']);
+    }
 }

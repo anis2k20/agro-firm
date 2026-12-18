@@ -64,6 +64,133 @@
         </dl>
     </section>
 
+    @if ($canManagePortalAccount)
+        <section class="card">
+            <h2>{{ __('admin.customers.portal.title') }}</h2>
+            @if ($portalAccount)
+                <dl class="detail-grid">
+                    <div>
+                        <dt>{{ __('admin.customers.portal.fields.phone') }}</dt>
+                        <dd>{{ $portalAccount->phone }}</dd>
+                    </div>
+                    <div>
+                        <dt>{{ __('admin.customers.portal.fields.is_active') }}</dt>
+                        <dd>
+                            <span class="badge {{ $portalAccount->is_active ? 'badge-success' : 'badge-muted' }}">
+                                {{ $portalAccount->is_active ? __('admin.common.active') : __('admin.common.inactive') }}
+                            </span>
+                        </dd>
+                    </div>
+                    <div>
+                        <dt>{{ __('admin.customers.portal.fields.last_login_at') }}</dt>
+                        <dd>{{ $portalAccount->last_login_at?->format('d/m/Y H:i') ?? '—' }}</dd>
+                    </div>
+                </dl>
+                <form
+                    method="POST"
+                    action="{{ route('customers.portal-account.reset', $customer) }}"
+                    class="form-stack"
+                    novalidate
+                >
+                    @csrf
+                    <h3>{{ __('admin.customers.portal.reset') }}</h3>
+                    <p class="field-hint">{{ __('admin.customers.portal.reset_hint') }}</p>
+                    <div class="form-grid">
+                        <div class="field">
+                            <label for="portal-reset-password">{{ __('admin.customers.portal.fields.password') }}</label>
+                            <input
+                                id="portal-reset-password"
+                                type="password"
+                                name="password"
+                                class="input"
+                                autocomplete="new-password"
+                                minlength="8"
+                                required
+                            >
+                            @include('partials.errors', ['name' => 'password'])
+                        </div>
+                        <div class="field">
+                            <label for="portal-reset-password-confirmation">
+                                {{ __('admin.customers.portal.fields.password_confirmation') }}
+                            </label>
+                            <input
+                                id="portal-reset-password-confirmation"
+                                type="password"
+                                name="password_confirmation"
+                                class="input"
+                                autocomplete="new-password"
+                                minlength="8"
+                                required
+                            >
+                            @include('partials.errors', ['name' => 'password_confirmation'])
+                        </div>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">{{ __('admin.customers.portal.reset') }}</button>
+                    </div>
+                </form>
+            @else
+                <p class="muted">{{ __('admin.customers.portal.no_account') }}</p>
+                <form
+                    method="POST"
+                    action="{{ route('customers.portal-account.store', $customer) }}"
+                    class="form-stack"
+                    novalidate
+                >
+                    @csrf
+                    <div class="form-grid">
+                        <div class="field">
+                            <label for="portal-phone">{{ __('admin.customers.portal.fields.phone') }}</label>
+                            <input
+                                id="portal-phone"
+                                type="tel"
+                                name="phone"
+                                value="{{ old('phone', $customer->phone) }}"
+                                class="input"
+                                maxlength="30"
+                                inputmode="tel"
+                                required
+                            >
+                            @include('partials.errors', ['name' => 'phone'])
+                        </div>
+                        <div class="field">
+                            <label for="portal-password">{{ __('admin.customers.portal.fields.password') }}</label>
+                            <input
+                                id="portal-password"
+                                type="password"
+                                name="password"
+                                class="input"
+                                autocomplete="new-password"
+                                minlength="8"
+                                required
+                            >
+                            @include('partials.errors', ['name' => 'password'])
+                        </div>
+                        <div class="field">
+                            <label for="portal-password-confirmation">
+                                {{ __('admin.customers.portal.fields.password_confirmation') }}
+                            </label>
+                            <input
+                                id="portal-password-confirmation"
+                                type="password"
+                                name="password_confirmation"
+                                class="input"
+                                autocomplete="new-password"
+                                minlength="8"
+                                required
+                            >
+                            @include('partials.errors', ['name' => 'password_confirmation'])
+                        </div>
+                    </div>
+                    @include('partials.errors', ['name' => 'account'])
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">{{ __('admin.customers.portal.create') }}</button>
+                    </div>
+                </form>
+            @endif
+        </section>
+    @endif
+
     @if ($canCollectDue)
         <section class="card">
             <h2>{{ __('admin.customers.due_collection') }}</h2>
