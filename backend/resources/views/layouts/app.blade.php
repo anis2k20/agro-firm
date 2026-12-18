@@ -245,6 +245,7 @@
                 </main>
             </div>
         </div>
+        @stack('scripts')
         <script src="{{ asset('js/admin.js') }}" defer></script>
     </body>
 </html>

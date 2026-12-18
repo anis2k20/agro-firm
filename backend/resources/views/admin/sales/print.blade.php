@@ -9,6 +9,9 @@
     <body class="print-body">
         <div class="print-toolbar no-print">
             <button type="button" class="btn btn-primary" data-print>{{ __('admin.sales.print_action') }}</button>
+            <a href="{{ route('sales.receipt.pdf', ['sale' => $sale, 'format' => $format]) }}" class="btn btn-secondary">
+                {{ __('admin.sales.download_pdf') }}
+            </a>
             <a href="{{ route('sales.show', $sale) }}" class="btn btn-secondary">{{ __('admin.common.back') }}</a>
         </div>
 

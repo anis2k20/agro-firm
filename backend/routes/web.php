@@ -345,6 +345,9 @@ Route::middleware(['auth', 'active'])->group(function () {
         Route::get('/{sale}/print', [SaleController::class, 'print'])
             ->middleware('permission:sales.print')
             ->name('print');
+        Route::get('/{sale}/receipt.pdf', [SaleController::class, 'receiptPdf'])
+            ->middleware('permission:sales.print')
+            ->name('receipt.pdf');
         Route::post('/{sale}/cancel', [SaleController::class, 'cancel'])
             ->middleware('permission:sales.cancel')
             ->name('cancel');
@@ -371,6 +374,9 @@ Route::middleware(['auth', 'active'])->group(function () {
     });
 
     Route::prefix('reports')->name('reports.')->group(function () {
+        Route::get('/export/{type}', [ReportController::class, 'export'])
+            ->where('type', 'units|sectors|farm|usage|fcr|mortality|dues|sales|stock')
+            ->name('export');
         Route::middleware('permission:reports.profit')->group(function () {
             Route::get('/units', [ReportController::class, 'units'])->name('units');
             Route::get('/sectors', [ReportController::class, 'sectors'])->name('sectors');

@@ -35,6 +35,12 @@
                 <a href="{{ route('sales.print', ['sale' => $sale, 'format' => 'thermal']) }}" class="btn btn-secondary" target="_blank" rel="noopener">
                     {{ __('admin.sales.print_thermal') }}
                 </a>
+                <a href="{{ route('sales.receipt.pdf', ['sale' => $sale, 'format' => 'a4']) }}" class="btn btn-secondary">
+                    {{ __('admin.sales.download_pdf_a4') }}
+                </a>
+                <a href="{{ route('sales.receipt.pdf', ['sale' => $sale, 'format' => 'thermal']) }}" class="btn btn-secondary">
+                    {{ __('admin.sales.download_pdf_thermal') }}
+                </a>
             @endif
             <a href="{{ route('sales.index') }}" class="btn btn-secondary">{{ __('admin.common.back') }}</a>
         </div>

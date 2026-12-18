@@ -248,4 +248,258 @@
             }
         });
     }
+
+    initDashboardCharts();
+
+    function initDashboardCharts() {
+        var dataElement = document.getElementById('dashboard-chart-data');
+        var canvases = document.querySelectorAll('canvas[data-chart]');
+
+        if (!dataElement || !canvases.length || typeof window.Chart === 'undefined') {
+            return;
+        }
+
+        var chartData;
+        try {
+            chartData = JSON.parse(dataElement.textContent || '{}');
+        } catch (error) {
+            return;
+        }
+
+        var rootStyles = getComputedStyle(document.documentElement);
+        var bodyStyles = getComputedStyle(document.body);
+        var lang = (document.documentElement.lang || 'en').toLowerCase();
+        var numberLocale = lang.indexOf('bn') === 0 ? 'bn-BD' : 'en-US';
+        var moneyFormatter = new Intl.NumberFormat(numberLocale, {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2,
+        });
+        var quantityFormatter = new Intl.NumberFormat(numberLocale, {
+            minimumFractionDigits: 0,
+            maximumFractionDigits: 3,
+        });
+
+        function formatMoney(value) {
+            return moneyFormatter.format(value);
+        }
+
+        function formatQuantity(value) {
+            return quantityFormatter.format(value);
+        }
+
+        function cssVar(name, fallback) {
+            var value = rootStyles.getPropertyValue(name).trim();
+            return value || fallback;
+        }
+
+        function palette() {
+            return [
+                cssVar('--chart-1', '#2E7D32'),
+                cssVar('--chart-2', '#B45309'),
+                cssVar('--chart-3', '#1D4ED8'),
+                cssVar('--chart-4', '#C62828'),
+                cssVar('--chart-5', '#7E22CE'),
+                cssVar('--chart-6', '#0F766E'),
+            ];
+        }
+
+        window.Chart.defaults.font.family = bodyStyles.fontFamily;
+        window.Chart.defaults.color = cssVar('--muted-foreground', '#566657');
+        window.Chart.defaults.borderColor = cssVar('--border', '#D5DFD0');
+
+        var colors = palette();
+        var gridColor = cssVar('--border', '#D5DFD0');
+
+        function moneyScales() {
+            return {
+                x: {
+                    grid: { display: false },
+                },
+                y: {
+                    beginAtZero: true,
+                    grid: { color: gridColor },
+                    ticks: {
+                        callback: function (value) {
+                            return formatMoney(value);
+                        },
+                    },
+                },
+            };
+        }
+
+        function baseOptions(extra) {
+            return Object.assign({
+                responsive: true,
+                maintainAspectRatio: false,
+                animation: false,
+            }, extra || {});
+        }
+
+        canvases.forEach(function (canvas) {
+            var key = canvas.getAttribute('data-chart');
+            var payload = key ? chartData[key] : null;
+
+            if (!payload || typeof payload !== 'object') {
+                return;
+            }
+
+            if (key === 'monthly_income_expense') {
+                new window.Chart(canvas, {
+                    type: 'line',
+                    data: {
+                        labels: payload.labels || [],
+                        datasets: [
+                            {
+                                label: canvas.getAttribute('data-series-income') || '',
+                                data: payload.income || [],
+                                borderColor: colors[0],
+                                backgroundColor: colors[0],
+                                tension: 0.25,
+                                fill: false,
+                            },
+                            {
+                                label: canvas.getAttribute('data-series-expense') || '',
+                                data: payload.expense || [],
+                                borderColor: colors[3],
+                                backgroundColor: colors[3],
+                                tension: 0.25,
+                                fill: false,
+                            },
+                        ],
+                    },
+                    options: baseOptions({
+                        interaction: { mode: 'index', intersect: false },
+                        scales: moneyScales(),
+                        plugins: {
+                            legend: { position: 'bottom' },
+                            tooltip: {
+                                callbacks: {
+                                    label: function (context) {
+                                        return context.dataset.label + ': ' + formatMoney(context.raw);
+                                    },
+                                },
+                            },
+                        },
+                    }),
+                });
+
+                return;
+            }
+
+            if (key === 'profit_by_sector') {
+                var sectorLabels = payload.labels || [];
+                new window.Chart(canvas, {
+                    type: 'bar',
+                    data: {
+                        labels: sectorLabels,
+                        datasets: [{
+                            label: canvas.getAttribute('data-dataset-label') || '',
+                            data: payload.values || [],
+                            backgroundColor: sectorLabels.map(function (_, index) {
+                                return colors[index % colors.length];
+                            }),
+                            borderRadius: 4,
+                        }],
+                    },
+                    options: baseOptions({
+                        scales: moneyScales(),
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: {
+                                callbacks: {
+                                    label: function (context) {
+                                        return formatMoney(context.raw);
+                                    },
+                                },
+                            },
+                        },
+                    }),
+                });
+
+                return;
+            }
+
+            if (key === 'expense_categories') {
+                var categoryLabels = payload.labels || [];
+                new window.Chart(canvas, {
+                    type: 'doughnut',
+                    data: {
+                        labels: categoryLabels,
+                        datasets: [{
+                            label: canvas.getAttribute('data-dataset-label') || '',
+                            data: payload.values || [],
+                            backgroundColor: categoryLabels.map(function (_, index) {
+                                return colors[index % colors.length];
+                            }),
+                            borderColor: cssVar('--card', '#FFFFFF'),
+                            borderWidth: 1,
+                        }],
+                    },
+                    options: baseOptions({
+                        cutout: '55%',
+                        plugins: {
+                            legend: { position: 'bottom' },
+                            tooltip: {
+                                callbacks: {
+                                    label: function (context) {
+                                        return context.label + ': ' + formatMoney(context.raw);
+                                    },
+                                },
+                            },
+                        },
+                    }),
+                });
+
+                return;
+            }
+
+            if (key === 'production_trend') {
+                var trendDatasets = (payload.datasets || []).map(function (series, index) {
+                    var color = colors[index % colors.length];
+
+                    return {
+                        label: series.label,
+                        data: series.data || [],
+                        borderColor: color,
+                        backgroundColor: color,
+                        tension: 0.25,
+                        fill: false,
+                    };
+                });
+
+                new window.Chart(canvas, {
+                    type: 'line',
+                    data: {
+                        labels: payload.labels || [],
+                        datasets: trendDatasets,
+                    },
+                    options: baseOptions({
+                        interaction: { mode: 'index', intersect: false },
+                        scales: {
+                            x: { grid: { display: false } },
+                            y: {
+                                beginAtZero: true,
+                                grid: { color: gridColor },
+                                ticks: {
+                                    callback: function (value) {
+                                        return formatQuantity(value);
+                                    },
+                                },
+                            },
+                        },
+                        plugins: {
+                            legend: { position: 'bottom' },
+                            tooltip: {
+                                callbacks: {
+                                    label: function (context) {
+                                        return context.dataset.label + ': ' + formatQuantity(context.raw);
+                                    },
+                                },
+                            },
+                        },
+                    }),
+                });
+            }
+        });
+    }
 })();

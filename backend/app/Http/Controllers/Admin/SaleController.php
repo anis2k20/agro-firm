@@ -18,8 +18,10 @@ use App\Models\Sale;
 use App\Models\Setting;
 use App\Services\Accounting\MoneyMath;
 use App\Services\Accounting\ProductUnitConverter;
+use App\Services\Sales\ReceiptPdfService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\View\View;
 
 class SaleController extends Controller
@@ -114,6 +116,22 @@ class SaleController extends Controller
             'farmAddress' => $settings['address'] ?? null,
             'farmPhone' => $settings['phone'] ?? null,
             'receiptFooter' => $settings['receipt_footer'] ?? null,
+        ]);
+    }
+
+    public function receiptPdf(Request $request, Sale $sale, ReceiptPdfService $pdf): Response
+    {
+        $this->authorize('print', $sale);
+
+        $format = $request->query('format') === 'thermal' ? 'thermal' : 'a4';
+        $contents = $pdf->render($this->loadSale($sale), $format);
+        $invoice = preg_replace('/[^A-Za-z0-9._-]+/', '-', (string) $sale->invoice_no) ?: 'sale';
+
+        return response()->make($contents, 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'attachment; filename="receipt-'.$invoice.'.pdf"',
+            'Cache-Control' => 'private, no-store, max-age=0',
+            'X-Content-Type-Options' => 'nosniff',
         ]);
     }
 

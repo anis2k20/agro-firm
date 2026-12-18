@@ -13,6 +13,7 @@ use App\Services\Reports\FcrReportService;
 use App\Services\Reports\FeedMedicineUsageReportService;
 use App\Services\Reports\MortalityReportService;
 use App\Services\Reports\ReportFilters;
+use App\Services\Reports\ReportExportService;
 use App\Services\Reports\SalesReportService;
 use App\Services\Reports\SectorReportService;
 use App\Services\Reports\StockReportService;
@@ -32,6 +33,7 @@ class ReportController extends Controller
         private readonly DuesReportService $dues,
         private readonly SalesReportService $sales,
         private readonly StockReportService $stock,
+        private readonly ReportExportService $export,
     ) {}
 
     public function units(Request $request): View
@@ -143,6 +145,33 @@ class ReportController extends Controller
             'report' => $this->stock->report($filters, $canSeeCosts),
             'canSeeCosts' => $canSeeCosts,
         ]));
+    }
+
+    public function export(Request $request, string $type): \Illuminate\Http\Response
+    {
+        $permission = $this->export->permissionFor($type);
+
+        if ($permission === null) {
+            abort(404);
+        }
+
+        $this->ensureCan($request, $permission);
+
+        $user = $request->user();
+        $filters = ReportFilters::fromRequest($request);
+        $result = $this->export->export(
+            $type,
+            $filters,
+            $user->can('reports.profit'),
+            $user->can('customers.credit_limit'),
+        );
+
+        return response()->make($result['contents'], 200, [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            'Content-Disposition' => 'attachment; filename="'.$result['filename'].'"',
+            'Cache-Control' => 'private, no-store, max-age=0',
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
     }
 
     private function ensureCan(Request $request, string $permission): void
