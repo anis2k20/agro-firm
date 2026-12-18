@@ -267,9 +267,9 @@ Each milestone: read sections 0, 1, 4 + the listed sections; list files before c
 - [x] **Security gate:** run `security-audit` skill; all CRITICAL/HIGH findings must be fixed before proceeding
 
 ### M10 — Dashboard, charts, export, PDF (read: 9, 10)
-- [ ] Dashboard cards + Chart.js charts; Excel export for reports; PDF spike: render a Bangla receipt with conjunct characters (e.g. "ক্ষ", "শ্রমিক"), compare 2 options, report to owner, then implement the chosen one
-- [ ] Tests: export totals equal on-screen totals
-- [ ] **Security gate:** run `security-audit` skill; all CRITICAL/HIGH findings must be fixed before proceeding
+- [x] Dashboard cards + Chart.js charts; Excel export for reports; PDF spike: render a Bangla receipt with conjunct characters (e.g. "ক্ষ", "শ্রমিক"), compare 2 options, report to owner, then implement the chosen one
+- [x] Tests: export totals equal on-screen totals
+- [x] **Security gate:** run `security-audit` skill; all CRITICAL/HIGH findings must be fixed before proceeding
 
 ### M11 — Customer accounts & portal API (read: 4 R19, 8)
 - [ ] `customer_accounts`, Owner/Manager create/reset from customer page, Sanctum abilities, `EnsurePortalCustomer`, Resources (whitelists), all endpoints in section 8, throttles
