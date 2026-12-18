@@ -7,6 +7,123 @@
 <a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
 </p>
 
+## AFMS setup
+
+### Local development
+
+Requirements:
+
+- PHP 8.5 with BCMath
+- Composer
+- Node.js 20+ and npm
+- MySQL 9.7 LTS (or SQLite for isolated tests)
+- Nginx or Laravel's local development server
+
+From the repository root:
+
+```bash
+cd backend
+cp .env.example .env
+composer install
+npm install
+php artisan key:generate
+php artisan migrate:fresh --seed
+npm run build
+php artisan serve
+```
+
+Admin: `http://localhost:8000`
+
+Portal:
+
+```bash
+cd portal
+cp .env.example .env
+npm install
+npm run build
+npm run dev -- --host 0.0.0.0 --port 5174
+```
+
+Portal: `http://localhost:5174`; API: `http://localhost:8000/api/v1`.
+
+Configure the shared Laravel `.env` with `APP_URL`, `APP_TIMEZONE=Asia/Dhaka`,
+`APP_LOCALE=bn`, `APP_FALLBACK_LOCALE=en`, MySQL credentials, and
+`PORTAL_URL=http://localhost:5174`. Set the portal `VITE_API_BASE_URL` to
+`http://localhost:8000/api/v1`. Never commit `.env` or production secrets.
+
+### Demo users and data
+
+The default seeder creates demo admin roles and users with password `password`.
+The password is for local QA only:
+
+| Role | Email |
+|---|---|
+| Owner | `owner@example.com` |
+| Manager | `manager@example.com` |
+| Cashier | `cashier@example.com` |
+| Worker | `worker@example.com` |
+
+For a realistic month and end-to-end rehearsal, run only outside production:
+
+```bash
+cd backend
+php artisan db:seed --class=DatabaseSeeder
+php artisan db:seed --class=DemoMonthSeeder
+```
+
+The demo seeder is idempotent and exercises purchases, feedings, production,
+sales, due collection, voucher redemption, and a partial return through the
+production actions.
+
+### VPS deployment
+
+1. Provision Ubuntu/Debian with PHP 8.5-FPM, BCMath, required PHP extensions,
+   Composer, MySQL 9.7, Node/npm, Nginx, Certbot, cron, and a queue supervisor.
+2. Create a non-root deploy user and a private application directory under
+   `/var/www/agro-firm`; set `storage/` and `bootstrap/cache/` ownership to the
+   PHP-FPM/Nginx group.
+3. Deploy the repository, copy a production `.env`, set
+   `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL=https://app.example.com`,
+   and configure `PORTAL_URL=https://portal.example.com`.
+4. Install dependencies and build assets:
+   ```bash
+   composer install --no-dev --optimize-autoloader
+   npm ci
+   npm run build
+   php artisan migrate --force
+   php artisan storage:link
+   php artisan config:cache
+   php artisan route:cache
+   php artisan view:cache
+   ```
+5. Configure Nginx for Laravel on `app.example.com` and the portal static build
+   on `portal.example.com`. Add HTTPS redirect, CSP, `X-Frame-Options: DENY`,
+   `X-Content-Type-Options: nosniff`, and `Referrer-Policy` headers.
+6. Configure Certbot/ACME and verify HTTP-to-HTTPS redirect plus certificate renewal.
+7. Run `php artisan queue:work --tries=3 --timeout=90` under Supervisor or
+   systemd. Restart workers after deployments.
+8. Register `php artisan schedule:run` in cron every minute in the Asia/Dhaka timezone.
+9. Configure private backup storage and `BACKUP_ARCHIVE_PASSWORD`; restrict
+   `.env`, private storage, logs, and database credentials to the application
+   user.
+
+### Data-entry rehearsal
+
+Before launch, use the real staff to rehearse this sequence:
+
+1. Buy feed and veterinary items.
+2. Feed a unit and record a treatment/vaccine.
+3. Record production.
+4. Create a customer sale and collect a due payment.
+5. Issue and redeem a voucher.
+6. Record a partial restock return.
+7. Review unit, sector, and farm reports.
+8. Verify Owner/Manager can see cost and profit, while Worker/Cashier cannot
+   see cost/profit pages or exports.
+
+Record the staff's corrections, permissions, and unresolved workflows before
+production data entry begins.
+
 ## AFMS operations: scheduler, queue, backups & restore
 
 ### Scheduler (cron)
