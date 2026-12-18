@@ -140,6 +140,28 @@ class LivestockUnitController extends Controller
     {
         $this->authorize('view', $livestockUnit);
 
+        $user = $request->user();
+        $allowedEventTypes = $this->allowedEventTypes($user);
+        $canManage = $user->can('livestock_units.manage');
+        $canSeeCosts = $user->can('reports.profit');
+        $canSeeFeedings = $user->can('feedings.view');
+        $canSeeTreatments = $user->can('treatments.view');
+        $canSeeProductions = $user->can('productions.view');
+
+        $eventColumns = [
+            'id', 'livestock_unit_id', 'type', 'occurred_on', 'quantity', 'weight_kg',
+            'from_shed_id', 'to_shed_id', 'from_pond_id', 'to_pond_id', 'cause',
+            'sale_item_id', 'notes', 'voided_at', 'void_reason', 'voided_by', 'created_by',
+        ];
+        $eventRelations = ['fromShed', 'toShed', 'fromPond', 'toPond', 'voider'];
+
+        if ($canSeeCosts) {
+            $eventColumns[] = 'amount';
+            $eventColumns[] = 'transport_cost';
+            $eventColumns[] = 'supplier_id';
+            $eventRelations[] = 'supplier';
+        }
+
         $livestockUnit->load([
             'species',
             'breed',
@@ -149,18 +171,11 @@ class LivestockUnitController extends Controller
             'stockings.species',
             'offspring',
             'events' => fn ($query) => $query
-                ->with(['supplier', 'fromShed', 'toShed', 'fromPond', 'toPond', 'voider'])
+                ->select($eventColumns)
+                ->with($eventRelations)
                 ->orderByDesc('occurred_on')
                 ->orderByDesc('id'),
         ]);
-
-        $user = $request->user();
-        $allowedEventTypes = $this->allowedEventTypes($user);
-        $canManage = $user->can('livestock_units.manage');
-        $canSeeCosts = $user->can('reports.profit');
-        $canSeeFeedings = $user->can('feedings.view');
-        $canSeeTreatments = $user->can('treatments.view');
-        $canSeeProductions = $user->can('productions.view');
 
         $feedings = collect();
         if ($canSeeFeedings) {

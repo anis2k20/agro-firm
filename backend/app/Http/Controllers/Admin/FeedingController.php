@@ -22,8 +22,27 @@ class FeedingController extends Controller
 
         $selectedUnitId = filter_var($request->query('livestock_unit_id'), FILTER_VALIDATE_INT);
         $selectedUnitId = $selectedUnitId === false ? null : $selectedUnitId;
+        $canSeeCosts = $request->user()->can('reports.profit');
+        $columns = [
+            'id',
+            'livestock_unit_id',
+            'item_id',
+            'fed_on',
+            'quantity',
+            'notes',
+            'voided_at',
+            'void_reason',
+            'voided_by',
+            'created_by',
+        ];
+
+        if ($canSeeCosts) {
+            $columns[] = 'unit_cost';
+            $columns[] = 'total_cost';
+        }
 
         $feedings = Feeding::query()
+            ->select($columns)
             ->with(['livestockUnit', 'item', 'voider'])
             ->when($selectedUnitId !== null && $selectedUnitId > 0, function ($query) use ($selectedUnitId): void {
                 $query->where('livestock_unit_id', $selectedUnitId);
@@ -41,7 +60,7 @@ class FeedingController extends Controller
             'selectedUnitId' => $selectedUnitId,
             'canManage' => $request->user()->can('feedings.manage'),
             'canVoid' => $request->user()->can('rows.void'),
-            'canSeeCosts' => $request->user()->can('reports.profit'),
+            'canSeeCosts' => $canSeeCosts,
         ]);
     }
 

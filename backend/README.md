@@ -7,6 +7,74 @@
 <a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
 </p>
 
+## AFMS operations: scheduler, queue, backups & restore
+
+### Scheduler (cron)
+
+Register Laravel's scheduler once on the server (Asia/Dhaka timezone):
+
+```bash
+* * * * * cd /path/to/agro/backend && php artisan schedule:run >> /dev/null 2>&1
+```
+
+Scheduled entries in `routes/console.php`:
+
+- `reminders:run` daily at 06:00 — vaccine due/overdue and low-stock in-app alerts (R18).
+- `backup:run` daily at 02:00 — database dump + `storage/app/private` and `storage/app/public` uploads.
+- `backup:clean` daily at 02:30 — removes old backups using `config/backup.php` retention.
+
+Check the schedule with `php artisan schedule:list`.
+
+### Queue
+
+The queue uses Laravel's `database` driver (`QUEUE_CONNECTION=database`; tables `jobs`, `job_batches`, `failed_jobs`). Run a worker:
+
+```bash
+php artisan queue:work --tries=3 --timeout=90
+```
+
+Keep it running with Supervisor or systemd (restart after deployments with `php artisan queue:restart`). Failed jobs can be inspected with `php artisan queue:failed`.
+
+### Backups
+
+`spatie/laravel-backup` is configured in `config/backup.php`:
+
+- **Database:** the connection in `DB_CONNECTION` (MySQL) is dumped with `mysqldump` (must be installed on the server).
+- **Uploads:** `storage/app/private` and `storage/app/public` (temporary receipt files and backup-temp are excluded).
+- **Destination:** the `local` disk → `storage/app/private/{APP_NAME}/` (default folder `Laravel/` when `APP_NAME=Laravel`).
+- **Retention:** 7 days all, 16 daily, 8 weekly, 4 monthly, 2 yearly (max 5 GB).
+- **Encryption:** set `BACKUP_ARCHIVE_PASSWORD` in `.env` to encrypt backup archives (recommended in production; keep the password somewhere safe — it is required for restore).
+- **Failure alerts:** set `BACKUP_NOTIFICATION_EMAIL` in `.env`. Success notifications are disabled.
+
+Useful commands:
+
+```bash
+php artisan backup:run
+php artisan backup:list
+php artisan backup:monitor
+php artisan backup:clean
+```
+
+### Restore instructions
+
+1. Stop the app and queue worker so no writes happen during restore.
+2. Locate the latest backup in `storage/app/private/{APP_NAME}/` (or download it from off-site storage).
+3. Extract the archive into a temporary directory:
+   - Unencrypted: `unzip YYYY-MM-DD-HH-II-SS.zip -d /tmp/afms-restore`
+   - Encrypted: `7z x -p"$BACKUP_ARCHIVE_PASSWORD" YYYY-MM-DD-HH-II-SS.zip -o/tmp/afms-restore`
+4. Restore the database from `/tmp/afms-restore/db-dumps/mysql-<database>.sql`:
+   ```bash
+   mysql -u <user> -p <database> < /tmp/afms-restore/db-dumps/mysql-<database>.sql
+   ```
+5. Restore uploads by copying the extracted `storage/app/private` and `storage/app/public` directories back into the app's `storage/app/` (preserve `storage/app/private/.gitignore` if needed). Fix ownership, e.g. `chown -R www-data:www-data storage`.
+6. Clear cached config/state and restart workers:
+   ```bash
+   php artisan config:clear
+   php artisan cache:clear
+   php artisan queue:restart
+   ```
+7. Verify login, customers/sales, vouchers, and a receipt download. Take a fresh backup after verification.
+
 ## About Laravel
 
 Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:

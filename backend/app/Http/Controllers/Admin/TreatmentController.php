@@ -24,8 +24,32 @@ class TreatmentController extends Controller
 
         $selectedUnitId = filter_var($request->query('livestock_unit_id'), FILTER_VALIDATE_INT);
         $selectedUnitId = $selectedUnitId === false ? null : $selectedUnitId;
+        $canSeeCosts = $request->user()->can('reports.profit');
+        $columns = [
+            'id',
+            'livestock_unit_id',
+            'item_id',
+            'kind',
+            'given_on',
+            'dose_text',
+            'quantity',
+            'withdrawal_until',
+            'withdrawal_applies_to',
+            'next_due_on',
+            'notes',
+            'voided_at',
+            'void_reason',
+            'voided_by',
+            'created_by',
+        ];
+
+        if ($canSeeCosts) {
+            $columns[] = 'unit_cost';
+            $columns[] = 'total_cost';
+        }
 
         $treatments = Treatment::query()
+            ->select($columns)
             ->with(['livestockUnit', 'item', 'voider'])
             ->when($selectedUnitId !== null && $selectedUnitId > 0, function ($query) use ($selectedUnitId): void {
                 $query->where('livestock_unit_id', $selectedUnitId);
@@ -45,7 +69,7 @@ class TreatmentController extends Controller
             'selectedUnitId' => $selectedUnitId,
             'canManage' => $request->user()->can('treatments.manage'),
             'canVoid' => $request->user()->can('rows.void'),
-            'canSeeCosts' => $request->user()->can('reports.profit'),
+            'canSeeCosts' => $canSeeCosts,
         ]);
     }
 

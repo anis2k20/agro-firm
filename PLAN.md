@@ -282,9 +282,9 @@ Each milestone: read sections 0, 1, 4 + the listed sections; list files before c
 - [x] **Security gate:** run `security-audit` skill; all CRITICAL/HIGH findings must be fixed before proceeding
 
 ### M13 — Scheduler, queue, backups (read: 4 R18, 2)
-- [ ] Scheduler entries (reminders daily, backup daily), queue config, `spatie/laravel-backup` config (DB + uploads), restore instructions in README
-- [ ] Test: scheduled commands registered; backup command runs locally
-- [ ] **Security gate:** run `security-audit` skill; all CRITICAL/HIGH findings must be fixed before proceeding
+- [x] Scheduler entries (reminders daily, backup daily), queue config, `spatie/laravel-backup` config (DB + uploads), restore instructions in README
+- [x] Test: scheduled commands registered; backup command runs locally
+- [x] **Security gate:** run `security-audit` skill; all CRITICAL/HIGH findings must be fixed before proceeding
 
 ### M14 — Final QA & deploy (read: 2)
 - [ ] Full suite green; seed realistic month of data and run the whole flow by hand (buy → feed → produce → sell → collect due → voucher → return → report)

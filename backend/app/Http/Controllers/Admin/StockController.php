@@ -21,10 +21,19 @@ class StockController extends Controller
             ->paginate(25)
             ->withQueryString();
 
+        $canSeeCosts = $request->user()->can('reports.profit');
+        $snapshots = $this->stock->snapshots($items->getCollection());
+
+        if (! $canSeeCosts) {
+            foreach ($snapshots as $itemId => $snapshot) {
+                unset($snapshots[$itemId]['average_cost']);
+            }
+        }
+
         return view('admin.stock.index', [
             'items' => $items,
-            'snapshots' => $this->stock->snapshots($items->getCollection()),
-            'canSeeCosts' => $request->user()->can('reports.profit'),
+            'snapshots' => $snapshots,
+            'canSeeCosts' => $canSeeCosts,
         ]);
     }
 }
