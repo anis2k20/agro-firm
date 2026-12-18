@@ -28,6 +28,42 @@
         });
     });
 
+    var sidebarNav = document.querySelector('.sidebar-nav');
+    if (sidebarNav) {
+        var sidebarScrollKey = 'afms-admin-sidebar-scroll';
+
+        sidebarNav.addEventListener('scroll', function () {
+            try {
+                window.sessionStorage.setItem(sidebarScrollKey, String(sidebarNav.scrollTop));
+            } catch (error) {
+                console.warn('Sidebar scroll position could not be saved.', error);
+            }
+        });
+
+        requestAnimationFrame(function () {
+            try {
+                var savedScrollTop = Number(window.sessionStorage.getItem(sidebarScrollKey));
+                if (Number.isFinite(savedScrollTop)) {
+                    sidebarNav.scrollTop = savedScrollTop;
+                }
+            } catch (error) {
+                console.warn('Sidebar scroll position could not be restored.', error);
+            }
+
+            var activeLink = sidebarNav.querySelector('.nav-link.is-active');
+            if (activeLink) {
+                var navBounds = sidebarNav.getBoundingClientRect();
+                var activeBounds = activeLink.getBoundingClientRect();
+
+                if (activeBounds.top < navBounds.top) {
+                    sidebarNav.scrollTop -= navBounds.top - activeBounds.top;
+                } else if (activeBounds.bottom > navBounds.bottom) {
+                    sidebarNav.scrollTop += activeBounds.bottom - navBounds.bottom;
+                }
+            }
+        });
+    }
+
     document.querySelectorAll('form[data-confirm]').forEach(function (form) {
         form.addEventListener('submit', function (event) {
             if (!window.confirm(form.getAttribute('data-confirm') || '')) {

@@ -15,39 +15,27 @@
     </div>
 
     <form method="GET" action="{{ route('livestock-units.index') }}" class="filter-bar filter-bar-grid" role="search">
-        <div class="field">
-            <label for="filter-sector">{{ __('admin.livestock.filters.sector') }}</label>
-            <select id="filter-sector" name="sector" class="input">
-                <option value="">{{ __('admin.common.none') }}</option>
-                @foreach ($sectorOptions as $value => $label)
-                    <option value="{{ $value }}" @selected((string) $filters['sector'] === (string) $value)>
-                        {{ $label }}
-                    </option>
-                @endforeach
-            </select>
-        </div>
-        <div class="field">
-            <label for="filter-status">{{ __('admin.livestock.filters.status') }}</label>
-            <select id="filter-status" name="status" class="input">
-                <option value="">{{ __('admin.common.none') }}</option>
-                @foreach ($statusOptions as $value => $label)
-                    <option value="{{ $value }}" @selected((string) $filters['status'] === (string) $value)>
-                        {{ $label }}
-                    </option>
-                @endforeach
-            </select>
-        </div>
-        <div class="field">
-            <label for="filter-species">{{ __('admin.livestock.filters.species') }}</label>
-            <select id="filter-species" name="species_id" class="input">
-                <option value="">{{ __('admin.common.none') }}</option>
-                @foreach ($speciesOptions as $value => $label)
-                    <option value="{{ $value }}" @selected((string) $filters['species_id'] === (string) $value)>
-                        {{ $label }}
-                    </option>
-                @endforeach
-            </select>
-        </div>
+        <x-admin.select
+            id="filter-sector"
+            name="sector"
+            :label="__('admin.livestock.filters.sector')"
+            :options="$sectorOptions"
+            :value="$filters['sector']"
+        />
+        <x-admin.select
+            id="filter-status"
+            name="status"
+            :label="__('admin.livestock.filters.status')"
+            :options="$statusOptions"
+            :value="$filters['status']"
+        />
+        <x-admin.select
+            id="filter-species"
+            name="species_id"
+            :label="__('admin.livestock.filters.species')"
+            :options="$speciesOptions"
+            :value="$filters['species_id']"
+        />
         <div class="filter-actions">
             <button type="submit" class="btn btn-secondary">{{ __('admin.common.filter') }}</button>
             <a href="{{ route('livestock-units.index') }}" class="btn btn-secondary">{{ __('admin.common.reset') }}</a>

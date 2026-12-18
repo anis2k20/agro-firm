@@ -14,78 +14,54 @@
 
 <form method="GET" action="{{ $action }}" class="filter-bar filter-bar-grid" role="search">
     @if ($showDates)
-        <div class="field">
-            <label for="report-date-from">{{ __('admin.reports.filters.date_from') }}</label>
-            <input
-                id="report-date-from"
-                type="date"
-                name="date_from"
-                value="{{ $filters->dateFrom }}"
-                class="input"
-            >
-        </div>
-        <div class="field">
-            <label for="report-date-to">{{ __('admin.reports.filters.date_to') }}</label>
-            <input
-                id="report-date-to"
-                type="date"
-                name="date_to"
-                value="{{ $filters->dateTo }}"
-                class="input"
-            >
-        </div>
+    <x-admin.date-picker
+        id="report-date-from"
+        name="date_from"
+        :label="__('admin.reports.filters.date_from')"
+        :value="$filters->dateFrom"
+    />
+    <x-admin.date-picker
+        id="report-date-to"
+        name="date_to"
+        :label="__('admin.reports.filters.date_to')"
+        :value="$filters->dateTo"
+    />
     @endif
     @if ($showSector ?? false)
-        <div class="field">
-            <label for="report-sector">{{ __('admin.reports.filters.sector') }}</label>
-            <select id="report-sector" name="sector" class="input">
-                <option value="">{{ __('admin.common.none') }}</option>
-                @foreach ($sectorOptions as $value => $label)
-                    <option value="{{ $value }}" @selected($filters->sector?->value === (string) $value)>
-                        {{ $label }}
-                    </option>
-                @endforeach
-            </select>
-        </div>
+    <x-admin.select
+        id="report-sector"
+        name="sector"
+        :label="__('admin.reports.filters.sector')"
+        :options="$sectorOptions"
+        :value="$filters->sector?->value"
+    />
     @endif
     @if ($showUnit ?? false)
-        <div class="field">
-            <label for="report-unit">{{ __('admin.reports.filters.unit') }}</label>
-            <select id="report-unit" name="unit_id" class="input">
-                <option value="">{{ __('admin.common.none') }}</option>
-                @foreach ($unitOptions as $value => $label)
-                    <option value="{{ $value }}" @selected((string) $filters->unitId === (string) $value)>
-                        {{ $label }}
-                    </option>
-                @endforeach
-            </select>
-        </div>
+    <x-admin.select
+        id="report-unit"
+        name="unit_id"
+        :label="__('admin.reports.filters.unit')"
+        :options="$unitOptions"
+        :value="$filters->unitId"
+    />
     @endif
     @if ($showProduct ?? false)
-        <div class="field">
-            <label for="report-product">{{ __('admin.reports.filters.product') }}</label>
-            <select id="report-product" name="product_id" class="input">
-                <option value="">{{ __('admin.common.none') }}</option>
-                @foreach ($productOptions as $value => $label)
-                    <option value="{{ $value }}" @selected((string) $filters->productId === (string) $value)>
-                        {{ $label }}
-                    </option>
-                @endforeach
-            </select>
-        </div>
+    <x-admin.select
+        id="report-product"
+        name="product_id"
+        :label="__('admin.reports.filters.product')"
+        :options="$productOptions"
+        :value="$filters->productId"
+    />
     @endif
     @if ($showItemType ?? false)
-        <div class="field">
-            <label for="report-item-type">{{ __('admin.reports.filters.item_type') }}</label>
-            <select id="report-item-type" name="item_type" class="input">
-                <option value="">{{ __('admin.common.none') }}</option>
-                @foreach ($itemTypeOptions as $value => $label)
-                    <option value="{{ $value }}" @selected($filters->itemType?->value === (string) $value)>
-                        {{ $label }}
-                    </option>
-                @endforeach
-            </select>
-        </div>
+    <x-admin.select
+        id="report-item-type"
+        name="item_type"
+        :label="__('admin.reports.filters.item_type')"
+        :options="$itemTypeOptions"
+        :value="$filters->itemType?->value"
+    />
     @endif
     <div class="filter-actions">
         <button type="submit" class="btn btn-secondary">{{ __('admin.common.filter') }}</button>

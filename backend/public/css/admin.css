@@ -103,7 +103,7 @@ a { color: inherit; }
     border-right: 1px solid var(--sidebar-border);
     transform: translateX(-100%);
     transition: transform 0.2s ease;
-    overflow-y: auto;
+    overflow: hidden;
 }
 
 body.sidebar-open .sidebar { transform: translateX(0); }
@@ -126,21 +126,41 @@ body.sidebar-open .sidebar { transform: translateX(0); }
     font-size: 1.05rem;
 }
 
-.sidebar-nav { display: flex; flex-direction: column; gap: 0.25rem; flex: 1; }
+.sidebar-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-color: var(--sidebar-border) transparent;
+    scrollbar-width: thin;
+}
+.sidebar-nav::-webkit-scrollbar { width: 6px; }
+.sidebar-nav::-webkit-scrollbar-track { background: transparent; }
+.sidebar-nav::-webkit-scrollbar-thumb { background: var(--sidebar-border); border-radius: 999px; }
 
-.nav-heading { margin: 0.75rem 0.75rem 0.125rem; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted-foreground); }
+.nav-heading { margin: 0.75rem 0.5rem 0.125rem; font-size: 0.6875rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted-foreground); }
 
 .nav-link {
     display: flex;
     align-items: center;
     min-height: 44px;
-    padding: 0.5rem 0.75rem;
-    border-radius: var(--radius);
+    margin-inline: 0.1rem;
+    padding: 0.5rem 0.875rem;
+    /* border-radius: var(--radius); */
     text-decoration: none;
     font-weight: 500;
 }
 
-.nav-link:hover, .nav-link.is-active { background: var(--sidebar-accent); }
+.nav-link:hover { background: var(--sidebar-accent); }
+.nav-link.is-active {
+    background: var(--sidebar-accent);
+    color: var(--primary);
+    font-weight: 700;
+    box-shadow: inset 3px 0 var(--primary);
+}
 
 .sidebar-footer { display: flex; flex-direction: column; gap: 0.75rem; border-top: 1px solid var(--sidebar-border); padding-top: 0.75rem; }
 .user-meta { display: flex; flex-direction: column; font-size: 0.875rem; }
@@ -183,7 +203,7 @@ body.sidebar-open .sidebar { transform: translateX(0); }
     cursor: pointer;
 }
 
-.page-content { width: 100%; max-width: 75rem; margin: 0 auto; padding: 1rem; display: flex; flex-direction: column; gap: 1rem; }
+.page-content { width: 100%; max-width: none; margin: 0; padding: 1rem; display: flex; flex-direction: column; gap: 1rem; }
 
 .page-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; }
 .page-header h1 { margin: 0; font-size: 1.5rem; }
@@ -237,6 +257,21 @@ body.sidebar-open .sidebar { transform: translateX(0); }
     font-size: 16px;
 }
 .input:focus { outline: 2px solid var(--ring); outline-offset: 1px; }
+.select-control, .date-picker-control { position: relative; }
+.select-input { appearance: none; padding-right: 2.5rem; cursor: pointer; }
+.select-chevron, .date-picker-icon {
+    position: absolute;
+    top: 50%;
+    right: 0.875rem;
+    width: 1.125rem;
+    height: 1.125rem;
+    color: var(--muted-foreground);
+    pointer-events: none;
+    transform: translateY(-50%);
+}
+.date-picker-input { padding-right: 2.75rem; }
+.date-picker-input::-webkit-calendar-picker-indicator { cursor: pointer; opacity: 0; }
+.date-picker-input::-webkit-datetime-edit { padding: 0; }
 textarea.input { min-height: 6rem; resize: vertical; }
 .field-error { margin: 0; color: var(--destructive); font-size: 0.875rem; }
 .checkbox { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 44px; }
@@ -311,7 +346,7 @@ details summary { cursor: pointer; font-weight: 600; }
     .chart-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .module-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .form-actions .btn { flex: 0 0 auto; }
-    .page-content { padding: 1.5rem; }
+    .page-content { padding: 1.5rem 1rem; }
     .form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .detail-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .stocking-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
