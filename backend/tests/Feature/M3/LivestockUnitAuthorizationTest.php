@@ -7,6 +7,7 @@ use App\Models\LivestockUnit;
 use App\Models\Species;
 use App\Models\UnitEvent;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Inertia\Testing\AssertableInertia as Assert;
 use Tests\Support\CreatesM1Users;
 use Tests\TestCase;
 
@@ -65,7 +66,10 @@ class LivestockUnitAuthorizationTest extends TestCase
             $this->actingAs($user)
                 ->get('/dashboard')
                 ->assertOk()
-                ->assertSee(route('livestock-units.index'));
+                ->assertInertia(fn (Assert $page) => $page
+                    ->component('Dashboard/Index')
+                    ->where('moduleLinks', fn ($links): bool => collect($links)->pluck('href')->contains(route('livestock-units.index')))
+                );
         }
     }
 
@@ -84,8 +88,14 @@ class LivestockUnitAuthorizationTest extends TestCase
         $this->actingAs($owner)
             ->get(route('livestock-units.show', $unit))
             ->assertOk()
-            ->assertSee('4321.00')
-            ->assertSee('987.00');
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('LivestockUnits/Show')
+                ->where('can.see_costs', true)
+                ->where('costs.purchase', '4321.00')
+                ->where('costs.transport', '987.00')
+                ->where('events.0.amount', '4321.00')
+                ->where('events.0.transport_cost', '987.00')
+            );
 
         foreach (['worker', 'cashier'] as $role) {
             $user = $this->userWithRole($role);
@@ -93,6 +103,15 @@ class LivestockUnitAuthorizationTest extends TestCase
             $this->actingAs($user)
                 ->get(route('livestock-units.show', $unit))
                 ->assertOk()
+                ->assertInertia(fn (Assert $page) => $page
+                    ->component('LivestockUnits/Show')
+                    ->where('can.see_costs', false)
+                    ->missing('costs')
+                    ->missing('events.0.amount')
+                    ->missing('events.0.transport_cost')
+                    ->missing('events.0.supplier_name')
+                    ->where('options.suppliers', [])
+                )
                 ->assertDontSee('4321.00')
                 ->assertDontSee('987.00');
         }
@@ -107,6 +126,11 @@ class LivestockUnitAuthorizationTest extends TestCase
         $this->actingAs($owner)
             ->get('/livestock-units?sector=invalid&status=invalid&species_id=abc')
             ->assertOk()
-            ->assertSee($unit->code);
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('LivestockUnits/Index')
+                ->where('filters', ['sector' => '', 'status' => '', 'species_id' => null])
+                ->has('records.data', 1)
+                ->where('records.data.0.code', $unit->code)
+            );
     }
 }

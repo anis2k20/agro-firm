@@ -2,7 +2,6 @@
 
 namespace Tests\Feature\M14;
 
-use App\Enums\UnitEventType;
 use App\Models\Customer;
 use App\Models\LivestockUnit;
 use App\Models\Sale;
@@ -121,29 +120,21 @@ class RoleVisibilityTest extends TestCase
             ->assertSee('118.000')
             ->assertDontSee(__('admin.livestock.fields.amount'));
         $this->assertNoCostOrProfitLeak($unitResponse, route('livestock-units.show', $poultry));
-        $this->assertFalse($unitResponse->viewData('canSeeCosts'));
-        $this->assertNull($unitResponse->viewData('unitCostSummary'));
-        $this->assertSame([], $unitResponse->viewData('supplierOptions'));
-        /** @var LivestockUnit $unit */
-        $unit = $unitResponse->viewData('unit');
-        $this->assertNotEmpty($unit->events);
-        foreach ($unit->events as $event) {
-            $attributes = $event->getAttributes();
-            $this->assertArrayNotHasKey('amount', $attributes);
-            $this->assertArrayNotHasKey('transport_cost', $attributes);
-            $this->assertArrayNotHasKey('supplier_id', $attributes);
-            $this->assertFalse($event->relationLoaded('supplier'));
-        }
-        foreach ($unitResponse->viewData('feedings') as $feeding) {
-            $attributes = $feeding->getAttributes();
-            $this->assertArrayNotHasKey('unit_cost', $attributes);
-            $this->assertArrayNotHasKey('total_cost', $attributes);
-        }
-        foreach ($unitResponse->viewData('treatments') as $treatment) {
-            $attributes = $treatment->getAttributes();
-            $this->assertArrayNotHasKey('unit_cost', $attributes);
-            $this->assertArrayNotHasKey('total_cost', $attributes);
-        }
+        $unitResponse->assertInertia(fn (Assert $page) => $page
+            ->component('LivestockUnits/Show')
+            ->where('can.see_costs', false)
+            ->missing('costs')
+            ->where('options.suppliers', [])
+            ->where('events', fn ($events): bool => collect($events)->isNotEmpty()
+                && collect($events)->every(fn (array $event): bool => ! array_key_exists('amount', $event)
+                    && ! array_key_exists('transport_cost', $event)
+                    && ! array_key_exists('supplier_name', $event)))
+            ->where('feedings', fn ($feedings): bool => collect($feedings)->every(fn (array $feeding): bool => ! array_key_exists('unit_cost', $feeding)
+                && ! array_key_exists('total_cost', $feeding)))
+            ->where('treatments', fn ($treatments): bool => collect($treatments)->every(fn (array $treatment): bool => ! array_key_exists('unit_cost', $treatment)
+                && ! array_key_exists('total_cost', $treatment)))
+        );
+        $unitResponse->assertDontSee('18000.00')->assertDontSee('793.75');
     }
 
     public function test_cashier_pages_show_sales_data_without_cost_or_profit(): void
@@ -213,21 +204,20 @@ class RoleVisibilityTest extends TestCase
             ->assertSee('118.000')
             ->assertDontSee(__('admin.livestock.fields.amount'));
         $this->assertNoCostOrProfitLeak($unitResponse, route('livestock-units.show', $poultry));
-        $this->assertFalse($unitResponse->viewData('canSeeCosts'));
-        $this->assertNull($unitResponse->viewData('unitCostSummary'));
-        $this->assertFalse($unitResponse->viewData('canSeeFeedings'));
-        $this->assertFalse($unitResponse->viewData('canSeeTreatments'));
-        /** @var LivestockUnit $unit */
-        $unit = $unitResponse->viewData('unit');
-        foreach ($unit->events as $event) {
-            $attributes = $event->getAttributes();
-            $this->assertArrayNotHasKey('amount', $attributes);
-            $this->assertArrayNotHasKey('transport_cost', $attributes);
-            $this->assertArrayNotHasKey('supplier_id', $attributes);
-            $this->assertFalse($event->relationLoaded('supplier'));
-        }
-        $this->assertCount(0, $unitResponse->viewData('feedings'));
-        $this->assertCount(0, $unitResponse->viewData('treatments'));
+        $unitResponse->assertInertia(fn (Assert $page) => $page
+            ->component('LivestockUnits/Show')
+            ->where('can.see_costs', false)
+            ->where('can.seeFeedings', false)
+            ->where('can.seeTreatments', false)
+            ->missing('costs')
+            ->missing('feedings')
+            ->missing('treatments')
+            ->missing('events.0.amount')
+            ->missing('events.0.transport_cost')
+            ->missing('events.0.supplier_name')
+            ->where('options.suppliers', [])
+        );
+        $unitResponse->assertDontSee('18000.00')->assertDontSee('793.75');
 
         $customerResponse = $this->actingAs($cashier)->get(route('customers.show', $customer))
             ->assertOk()
@@ -437,22 +427,26 @@ class RoleVisibilityTest extends TestCase
 
         $unitResponse = $this->actingAs($owner)->get(route('livestock-units.show', $poultry))
             ->assertOk()
-            ->assertSee(__('admin.livestock.fields.amount'))
-            ->assertSee(__('admin.livestock.fields.transport_cost'))
-            ->assertSee(__('admin.costs.title'))
-            ->assertSee(__('admin.costs.fields.total'))
             ->assertSee('18000.00');
-        $this->assertTrue($unitResponse->viewData('canSeeCosts'));
-        $this->assertNotNull($unitResponse->viewData('unitCostSummary'));
-        $this->assertNotEmpty($unitResponse->viewData('supplierOptions'));
-        /** @var LivestockUnit $unit */
-        $unit = $unitResponse->viewData('unit');
-        $purchaseEvent = $unit->events->firstWhere('type', UnitEventType::Purchase);
-        $this->assertNotNull($purchaseEvent);
-        $this->assertSame('18000.00', $purchaseEvent->amount);
-        $this->assertSame('1200.00', $purchaseEvent->transport_cost);
-        $this->assertNotNull($purchaseEvent->supplier_id);
-        $this->assertTrue($purchaseEvent->relationLoaded('supplier'));
+        $unitResponse->assertInertia(fn (Assert $page) => $page
+            ->component('LivestockUnits/Show')
+            ->where('can.see_costs', true)
+            ->where('labels.amount', __('admin.livestock.fields.amount'))
+            ->where('labels.transport_cost', __('admin.livestock.fields.transport_cost'))
+            ->where('labels.costs_title', __('admin.costs.title'))
+            ->where('labels.costs_total', __('admin.costs.fields.total'))
+            ->where('costs.purchase', '18000.00')
+            ->where('costs.transport', '1200.00')
+            ->where('options.suppliers', fn ($suppliers): bool => count($suppliers) > 0)
+            ->where('events', function ($events): bool {
+                $purchaseEvent = collect($events)->firstWhere('type', 'purchase');
+
+                return $purchaseEvent !== null
+                    && $purchaseEvent['amount'] === '18000.00'
+                    && $purchaseEvent['transport_cost'] === '1200.00'
+                    && $purchaseEvent['supplier_name'] !== null;
+            })
+        );
 
         foreach ([
             route('reports.units'),

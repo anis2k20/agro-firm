@@ -21,6 +21,7 @@ export interface FlashMessages {
 export interface AppPageProps {
     auth: AuthProps;
     flash: FlashMessages;
+    errors?: Record<string, string | undefined>;
     locale: string;
     appName: string;
     [key: string]: unknown;

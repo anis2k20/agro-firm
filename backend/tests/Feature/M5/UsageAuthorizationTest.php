@@ -14,6 +14,7 @@ use App\Models\WaterLog;
 use App\Services\Accounting\ItemStockService;
 use App\Services\Accounting\UnitCostService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Inertia\Testing\AssertableInertia as Assert;
 use Tests\Support\CreatesM1Users;
 use Tests\TestCase;
 
@@ -162,9 +163,15 @@ class UsageAuthorizationTest extends TestCase
 
         $ownerUnit = $this->actingAs($owner)->get(route('livestock-units.show', $unit));
         $ownerUnit->assertOk();
-        $ownerUnit->assertSee('id="feedings"', false);
-        $ownerUnit->assertSee('id="treatments"', false);
-        $ownerUnit->assertSee('id="costs"', false);
+        $ownerUnit->assertInertia(fn (Assert $page) => $page
+            ->component('LivestockUnits/Show')
+            ->where('can.seeFeedings', true)
+            ->where('can.seeTreatments', true)
+            ->where('can.see_costs', true)
+            ->has('feedings', 1)
+            ->has('treatments', 1)
+            ->where('costs.total', '150.00')
+        );
         $ownerUnit->assertSee('150.00');
 
         // Worker sees the feedings/treatments lists and tabs but no cost data or Costs tab.
@@ -181,9 +188,17 @@ class UsageAuthorizationTest extends TestCase
 
         $workerUnit = $this->actingAs($worker)->get(route('livestock-units.show', $unit));
         $workerUnit->assertOk();
-        $workerUnit->assertSee('id="feedings"', false);
-        $workerUnit->assertSee('id="treatments"', false);
-        $workerUnit->assertDontSee('id="costs"', false);
+        $workerUnit->assertInertia(fn (Assert $page) => $page
+            ->component('LivestockUnits/Show')
+            ->where('can.seeFeedings', true)
+            ->where('can.seeTreatments', true)
+            ->where('can.see_costs', false)
+            ->missing('costs')
+            ->missing('feedings.0.unit_cost')
+            ->missing('feedings.0.total_cost')
+            ->missing('treatments.0.unit_cost')
+            ->missing('treatments.0.total_cost')
+        );
         $workerUnit->assertDontSee('50.0000');
         $workerUnit->assertDontSee('150.00');
         $workerUnit->assertDontSee(__('admin.costs.fields.total'));
@@ -231,6 +246,10 @@ class UsageAuthorizationTest extends TestCase
 
         $response = $this->actingAs($owner)->get(route('livestock-units.show', $unit));
         $response->assertOk();
+        $response->assertInertia(fn (Assert $page) => $page
+            ->component('LivestockUnits/Show')
+            ->where('costs.total', '90.50')
+        );
         $response->assertSee('90.50');
         $response->assertDontSee('999.00');
     }
@@ -244,27 +263,39 @@ class UsageAuthorizationTest extends TestCase
         $this->actingAs($owner)
             ->get('/dashboard')
             ->assertOk()
-            ->assertSee(route('feedings.index'))
-            ->assertSee(route('treatments.index'))
-            ->assertSee(route('vaccine-schedules.index'))
-            ->assertSee(route('expenses.index'))
-            ->assertSee(route('water-logs.index'));
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Dashboard/Index')
+                ->where('moduleLinks', fn ($links): bool => collect($links)->pluck('href')
+                    ->contains(route('feedings.index'))
+                    && collect($links)->pluck('href')->contains(route('treatments.index'))
+                    && collect($links)->pluck('href')->contains(route('vaccine-schedules.index'))
+                    && collect($links)->pluck('href')->contains(route('expenses.index'))
+                    && collect($links)->pluck('href')->contains(route('water-logs.index')))
+            );
 
         $this->actingAs($worker)
             ->get('/dashboard')
             ->assertOk()
-            ->assertSee(route('feedings.index'))
-            ->assertSee(route('treatments.index'))
-            ->assertSee(route('vaccine-schedules.index'))
-            ->assertSee(route('water-logs.index'))
-            ->assertDontSee(route('expenses.index'));
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Dashboard/Index')
+                ->where('moduleLinks', fn ($links): bool => collect($links)->pluck('href')
+                    ->contains(route('feedings.index'))
+                    && collect($links)->pluck('href')->contains(route('treatments.index'))
+                    && collect($links)->pluck('href')->contains(route('vaccine-schedules.index'))
+                    && ! collect($links)->pluck('href')->contains(route('expenses.index'))
+                    && collect($links)->pluck('href')->contains(route('water-logs.index')))
+            );
 
         $this->actingAs($cashier)
             ->get('/dashboard')
             ->assertOk()
-            ->assertDontSee(route('feedings.index'))
-            ->assertDontSee(route('treatments.index'))
-            ->assertDontSee(route('expenses.index'))
-            ->assertDontSee(route('water-logs.index'));
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Dashboard/Index')
+                ->where('moduleLinks', fn ($links): bool => ! collect($links)->pluck('href')
+                    ->contains(route('feedings.index'))
+                    && ! collect($links)->pluck('href')->contains(route('treatments.index'))
+                    && ! collect($links)->pluck('href')->contains(route('expenses.index'))
+                    && ! collect($links)->pluck('href')->contains(route('water-logs.index')))
+            );
     }
 }

@@ -10,6 +10,7 @@ use App\Models\Product;
 use App\Models\Production;
 use App\Models\ProductLot;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Inertia\Testing\AssertableInertia as Assert;
 use Tests\Support\CreatesM1Users;
 use Tests\TestCase;
 
@@ -53,7 +54,12 @@ class ProductionAuthorizationTest extends TestCase
         $this->actingAs($cashier)
             ->get(route('livestock-units.show', $unit))
             ->assertOk()
-            ->assertDontSee('id="productions"', false);
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('LivestockUnits/Show')
+                ->where('can.seeProductions', false)
+                ->missing('productions')
+                ->missing('urls.productions')
+            );
     }
 
     public function test_worker_can_record_production_but_cannot_void(): void
@@ -85,7 +91,12 @@ class ProductionAuthorizationTest extends TestCase
         $this->actingAs($worker)
             ->get(route('livestock-units.show', $unit))
             ->assertOk()
-            ->assertSee('id="productions"', false)
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('LivestockUnits/Show')
+                ->where('can.seeProductions', true)
+                ->has('productions', 1)
+                ->where('productions.0.quantity', '48.000')
+            )
             ->assertSee('48.000');
     }
 
@@ -130,9 +141,18 @@ class ProductionAuthorizationTest extends TestCase
         $worker = $this->userWithRole('worker');
         $cashier = $this->userWithRole('cashier');
 
-        $this->actingAs($owner)->get('/dashboard')->assertOk()->assertSee(route('productions.index'));
-        $this->actingAs($worker)->get('/dashboard')->assertOk()->assertSee(route('productions.index'));
-        $this->actingAs($cashier)->get('/dashboard')->assertOk()->assertDontSee(route('productions.index'));
+        $this->actingAs($owner)->get('/dashboard')->assertOk()->assertInertia(fn (Assert $page) => $page
+            ->component('Dashboard/Index')
+            ->where('auth.permissions', fn ($permissions): bool => collect($permissions)->contains('productions.view'))
+        );
+        $this->actingAs($worker)->get('/dashboard')->assertOk()->assertInertia(fn (Assert $page) => $page
+            ->component('Dashboard/Index')
+            ->where('auth.permissions', fn ($permissions): bool => collect($permissions)->contains('productions.view'))
+        );
+        $this->actingAs($cashier)->get('/dashboard')->assertOk()->assertInertia(fn (Assert $page) => $page
+            ->component('Dashboard/Index')
+            ->where('auth.permissions', fn ($permissions): bool => ! collect($permissions)->contains('productions.view'))
+        );
     }
 
     private function lotProduct(): Product

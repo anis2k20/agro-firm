@@ -8,6 +8,7 @@ use App\Models\Pond;
 use App\Models\Species;
 use App\Models\UnitStocking;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Inertia\Testing\AssertableInertia as Assert;
 use Tests\Support\CreatesM1Users;
 use Tests\TestCase;
 
@@ -47,7 +48,11 @@ class LivestockUnitCreationTest extends TestCase
         $this->actingAs($owner)
             ->get(route('livestock-units.show', $unit))
             ->assertOk()
-            ->assertSee('BAT-2026-001');
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('LivestockUnits/Show')
+                ->where('unit.code', 'BAT-2026-001')
+                ->where('unit.notes', 'First batch')
+            );
     }
 
     public function test_manager_can_create_an_individual_unit(): void
@@ -211,19 +216,28 @@ class LivestockUnitCreationTest extends TestCase
         $this->actingAs($owner)
             ->get('/livestock-units?sector=fish')
             ->assertOk()
-            ->assertSee($fishUnit->code)
-            ->assertDontSee($poultryUnit->code);
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('LivestockUnits/Index')
+                ->has('records.data', 1)
+                ->where('records.data.0.code', $fishUnit->code)
+            );
 
         $this->actingAs($owner)
             ->get('/livestock-units?status=sold_out')
             ->assertOk()
-            ->assertSee($poultryUnit->code)
-            ->assertDontSee($fishUnit->code);
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('LivestockUnits/Index')
+                ->has('records.data', 1)
+                ->where('records.data.0.code', $poultryUnit->code)
+            );
 
         $this->actingAs($owner)
             ->get('/livestock-units?species_id='.$fish->id)
             ->assertOk()
-            ->assertSee($fishUnit->code)
-            ->assertDontSee($poultryUnit->code);
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('LivestockUnits/Index')
+                ->has('records.data', 1)
+                ->where('records.data.0.code', $fishUnit->code)
+            );
     }
 }
