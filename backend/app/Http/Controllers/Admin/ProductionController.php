@@ -13,11 +13,13 @@ use App\Models\Product;
 use App\Models\Production;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\View\View;
+use Illuminate\Support\Carbon;
+use Inertia\Inertia;
+use Inertia\Response as InertiaResponse;
 
 class ProductionController extends Controller
 {
-    public function index(Request $request): View
+    public function index(Request $request): InertiaResponse
     {
         $this->authorize('viewAny', Production::class);
 
@@ -28,13 +30,20 @@ class ProductionController extends Controller
 
         $selectedUnitId = filter_var($request->query('livestock_unit_id'), FILTER_VALIDATE_INT);
         $selectedUnitId = $selectedUnitId === false ? null : $selectedUnitId;
+        if ($selectedUnitId !== null && $selectedUnitId <= 0) {
+            $selectedUnitId = null;
+        }
+
+        $user = $request->user();
+        $canVoid = $user->can('rows.void');
+        $isBn = app()->getLocale() === 'bn';
 
         $productions = Production::query()
-            ->with(['livestockUnit', 'product', 'lot', 'creator', 'voider'])
+            ->with(['livestockUnit:id,code', 'product:id,name_bn,name_en,base_unit', 'lot:id,production_id,quantity_remaining'])
             ->when(! $allDates, function ($query) use ($date): void {
                 $query->where('produced_on', $date);
             })
-            ->when($selectedUnitId !== null && $selectedUnitId > 0, function ($query) use ($selectedUnitId): void {
+            ->when($selectedUnitId !== null, function ($query) use ($selectedUnitId): void {
                 $query->where('livestock_unit_id', $selectedUnitId);
             })
             ->orderByDesc('produced_on')
@@ -42,15 +51,84 @@ class ProductionController extends Controller
             ->paginate(20)
             ->withQueryString();
 
-        return view('admin.productions.index', [
-            'productions' => $productions,
-            'unitOptions' => $this->unitOptions(),
-            'productOptions' => $this->productOptions(),
+        $listTitle = $allDates
+            ? __('admin.productions.all_dates_title')
+            : __('admin.productions.list_title', ['date' => Carbon::parse($date)->format('d/m/Y')]);
+
+        return Inertia::render('Productions/Index', [
+            'title' => __('admin.productions.title'),
+            'hint' => __('admin.productions.quick_hint'),
+            'filters' => [
+                'date' => $allDates ? 'all' : $date,
+                'livestock_unit_id' => $selectedUnitId,
+            ],
+            'options' => [
+                'units' => $this->unitOptions(),
+                'products' => $this->productOptions(),
+            ],
+            'records' => $productions->through(function (Production $production) use ($canVoid, $isBn): array {
+                $unit = $production->livestockUnit;
+                $product = $production->product;
+                $isVoided = $production->isVoided();
+
+                $row = [
+                    'id' => $production->getKey(),
+                    'produced_on' => $production->produced_on?->format('d/m/Y'),
+                    'livestock_unit_code' => $unit?->code,
+                    'unit_show_url' => $unit !== null ? route('livestock-units.show', $unit) : null,
+                    'product_name' => $product !== null
+                        ? ($isBn ? $product->name_bn : $product->name_en)
+                        : null,
+                    'base_unit_label' => $product?->base_unit?->label(),
+                    'quantity' => $production->quantity,
+                    'lot_remaining' => $production->lot?->quantity_remaining,
+                    'notes' => $production->notes,
+                    'is_voided' => $isVoided,
+                    'void_reason' => $production->void_reason,
+                    'voided_at' => $production->voided_at?->format('d/m/Y H:i'),
+                ];
+
+                if ($canVoid && ! $isVoided) {
+                    $row['void_url'] = route('productions.void', $production);
+                }
+
+                return $row;
+            }),
             'today' => $today,
-            'date' => $allDates ? 'all' : $date,
-            'selectedUnitId' => $selectedUnitId,
-            'canManage' => $request->user()->can('productions.manage'),
-            'canVoid' => $request->user()->can('rows.void'),
+            'can' => [
+                'manage' => $user->can('productions.manage'),
+                'void' => $canVoid,
+            ],
+            'urls' => [
+                'index' => route('productions.index'),
+                'store' => route('productions.store'),
+            ],
+            'labels' => [
+                'quick_entry' => __('admin.productions.quick_entry'),
+                'record' => __('admin.productions.record'),
+                'list_title' => $listTitle,
+                'all_dates' => __('admin.productions.all_dates'),
+                'empty' => __('admin.productions.empty'),
+                'no_lot_products' => __('admin.productions.no_lot_products'),
+                'filter' => __('admin.common.filter'),
+                'reset' => __('admin.common.reset'),
+                'none' => __('admin.common.none'),
+                'active' => __('admin.common.active'),
+                'actions' => __('admin.common.actions'),
+                'cancel' => __('admin.common.cancel'),
+                'previous' => __('admin.common.previous'),
+                'next' => __('admin.common.next'),
+                'date' => __('admin.productions.fields.date'),
+                'unit' => __('admin.productions.fields.unit'),
+                'product' => __('admin.productions.fields.product'),
+                'quantity' => __('admin.productions.fields.quantity'),
+                'lot_remaining' => __('admin.productions.fields.lot_remaining'),
+                'notes' => __('admin.productions.fields.notes'),
+                'status' => __('admin.productions.fields.status'),
+                'voided' => __('admin.productions.fields.voided'),
+                'void_reason' => __('admin.productions.fields.void_reason'),
+                'void_action' => __('admin.productions.fields.void_action'),
+            ],
         ]);
     }
 

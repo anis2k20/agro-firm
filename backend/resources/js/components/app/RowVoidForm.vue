@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useId, ref } from 'vue';
+import { computed, useId, ref } from 'vue';
 import { useForm } from '@inertiajs/vue3';
 import ConfirmDialog from '@/components/app/ConfirmDialog.vue';
 
@@ -13,16 +13,24 @@ const props = withDefaults(
         cancelLabel: string;
         minlength?: number;
         maxlength?: number;
+        errorField?: string;
     }>(),
     {
         minlength: 1,
         maxlength: 200,
+        errorField: 'void_reason',
     },
 );
 
 const inputId = useId();
 const form = useForm({ void_reason: '' });
 const confirming = ref(false);
+
+const errors = computed<Record<string, string | undefined>>(
+    () => form.errors as unknown as Record<string, string | undefined>,
+);
+
+const errorMessage = computed(() => errors.value[props.errorField] ?? errors.value.void_reason);
 
 function ask(): void {
     confirming.value = true;
@@ -52,12 +60,12 @@ function confirm(): void {
             type="text"
             name="void_reason"
             class="block w-44 rounded-lg border bg-card px-2 py-1 text-sm text-foreground shadow-sm outline-none transition-colors focus:border-ring focus:ring-2 focus:ring-ring/30"
-            :class="form.errors.void_reason ? 'border-destructive' : 'border-input'"
+            :class="errorMessage ? 'border-destructive' : 'border-input'"
             :minlength="minlength"
             :maxlength="maxlength"
             required
             :placeholder="placeholder"
-            :aria-invalid="form.errors.void_reason ? 'true' : 'false'"
+            :aria-invalid="errorMessage ? 'true' : 'false'"
         />
         <button
             type="submit"
@@ -66,8 +74,8 @@ function confirm(): void {
         >
             {{ actionLabel }}
         </button>
-        <p v-if="form.errors.void_reason" class="w-full text-xs font-medium text-destructive" role="alert">
-            {{ form.errors.void_reason }}
+        <p v-if="errorMessage" class="w-full text-xs font-medium text-destructive" role="alert">
+            {{ errorMessage }}
         </p>
 
         <ConfirmDialog

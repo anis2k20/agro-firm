@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Inertia;
 
+use App\Enums\ItemType;
 use App\Enums\ItemUnit;
 use App\Models\Item;
 use App\Models\Purchase;
@@ -24,6 +25,7 @@ class StockInertiaTest extends TestCase
         $item = Item::factory()->create([
             'name_en' => 'Layer feed',
             'name_bn' => 'লেয়ার ফিড',
+            'type' => ItemType::Feed->value,
             'unit' => ItemUnit::Kg->value,
             'reorder_level' => '50.000',
         ]);
