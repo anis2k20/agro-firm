@@ -83,7 +83,7 @@ Reconciled against actual codebase modules (no separate Orders/Payment Receipts 
 | Batch | Scope | Status |
 |---|---|---|
 | 0 | Foundation: Inertia config, root view, Vite Vue, `app.ts`, `share()` allowlist, `AdminLayout`/`GuestLayout`, `Auth/Login` + controller, shared components, foundation tests | IN PROGRESS (pre-existing WIP from earlier session; verify/finish/commit) |
-| 1 | Dashboard (`Dashboard/Index`, charts, role-specific cards) | PENDING |
+| 1 | Dashboard (`Dashboard/Index`, charts, role-specific cards) | DONE |
 | 2 | Users & Roles (`Users/{Index,Create,Edit}`, role options, last-super_admin guard preserved) | PENDING |
 | 3 | Settings (`Settings/Edit`, super_admin/owner only) | PENDING |
 | 4 | Audit/Activity Logs (`ActivityLog/Index`, read-only, redacted values) | PENDING |
@@ -113,3 +113,4 @@ Reconciled against actual codebase modules (no separate Orders/Payment Receipts 
 | Batch | Status | Files changed | Tests / gates | Commit |
 |---|---|---|---|---|
 | 0 | DONE | `backend/tests/Feature/Inertia/SharedPropsTest.php`, `docs/INERTIA-PROGRESS.md` (foundation code + Auth/Login already in commit `dee1385`) | `php artisan test tests/Feature/Inertia tests/Feature/M1/AuthenticationTest.php tests/Feature/M1/AuthorizationTest.php` PASS (25 tests); `pint --test` PASS; `npm run type-check` PASS; `npm run lint` PASS; `npm run build` PASS; `npm audit --omit=dev` 0 vulnerabilities; `composer audit` reports pre-existing framework advisories (documented open question) | see commit `refactor(admin-inertia): batch 0 foundation` |
+| 1 | DONE | `backend/app/Http/Controllers/Admin/DashboardController.php`, `backend/resources/js/Pages/Dashboard/Index.vue`, `backend/resources/js/components/app/DashboardCharts.vue`, `backend/tests/Feature/M10/DashboardTest.php`, `backend/tests/Feature/M14/RoleVisibilityTest.php`, `docs/INERTIA-PROGRESS.md` | `php artisan test tests/Feature/M10/DashboardTest.php tests/Feature/M14/RoleVisibilityTest.php` PASS (7 tests); `pint --test` PASS; `npm run type-check`/`lint`/`build` PASS; money cards/charts/labels omitted for worker/cashier; no raw user model/email in props | commit `refactor(admin-inertia): batch 1 dashboard` |

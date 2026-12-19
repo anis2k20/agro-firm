@@ -31,6 +31,7 @@ use App\Services\Accounting\ItemStockService;
 use App\Services\Reports\DashboardService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
+use Inertia\Testing\AssertableInertia as Assert;
 use Tests\Support\CreatesM1Users;
 use Tests\TestCase;
 
@@ -383,20 +384,39 @@ class DashboardTest extends TestCase
 
         $response = $this->actingAs($owner)->get(route('dashboard'));
         $response->assertOk()
-            ->assertSee(__('admin.dashboard.cards.today_sales'))
-            ->assertSee('750.00')
-            ->assertSee(__('admin.dashboard.charts.monthly_income_expense'))
-            ->assertSee('dashboard-chart-data', false)
-            ->assertSee('js/chart.umd.min.js', false);
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Dashboard/Index')
+                ->where('canSeeMoney', true)
+                ->where('dashboard.include_money', true)
+                ->where('dashboard.cards.today_sales', '750.00')
+                ->where('dashboard.cards.today_collections', '200.00')
+                ->where('dashboard.cards.total_due', '250.00')
+                ->where('dashboard.cards.today_expenses', '123.50')
+                ->where('dashboard.cards.production_today', ['egg' => '15.000', 'milk' => '8.000'])
+                ->where('dashboard.cards.deaths_7_days', '5.000')
+                ->where('dashboard.cards.low_stock.count', 1)
+                ->where('dashboard.cards.low_stock.items.0.name', 'Layer Feed Low')
+                ->where('dashboard.cards.vaccines', ['overdue' => 1, 'upcoming' => 1])
+                ->has('dashboard.vaccine_reminders', 2)
+                ->where('dashboard.vaccine_reminders.0.unit_code', 'LU-DASH-1')
+                ->where('dashboard.charts.monthly_income_expense.income.11', '1150.00')
+                ->where('dashboard.charts.monthly_income_expense.income.10', '120.00')
+                ->where('dashboard.charts.monthly_income_expense.expense.11', '223.50')
+                ->where('dashboard.charts.monthly_income_expense.expense.10', '40.00')
+                ->has('dashboard.charts.monthly_income_expense.labels', 12)
+                ->where('dashboard.charts.profit_by_sector.labels', ['Poultry'])
+                ->where('dashboard.charts.profit_by_sector.values', ['2900.00'])
+                ->has('dashboard.charts.expense_categories.labels')
+                ->has('dashboard.charts.production_trend.datasets', 3)
+                ->where('labels.cards.today_sales', __('admin.dashboard.cards.today_sales'))
+                ->where('labels.charts.monthly_income_expense', __('admin.dashboard.charts.monthly_income_expense'))
+                ->where('auth.user.role', 'owner')
+                ->missing('auth.user.email')
+                ->missing('user')
+            );
 
-        $embedded = $this->chartData($response->getContent());
-        $this->assertSame('1150.00', $embedded['monthly_income_expense']['income'][11]);
-        $this->assertSame(['2900.00'], $embedded['profit_by_sector']['values']);
-        $this->assertArrayHasKey('expense_categories', $embedded);
-        $this->assertArrayHasKey('production_trend', $embedded);
-
-        // Keep the owner variable meaningful for later role-specific assertions.
-        $this->assertNotNull($owner);
+        $response->assertDontSee('password')
+            ->assertDontSee('remember_token');
     }
 
     public function test_worker_dashboard_omits_money_cards_and_money_charts(): void
@@ -438,22 +458,29 @@ class DashboardTest extends TestCase
 
         $response = $this->actingAs($worker)->get(route('dashboard'));
         $response->assertOk()
-            ->assertSee(__('admin.dashboard.cards.production_today'))
-            ->assertSee('4.000')
-            ->assertDontSee(__('admin.dashboard.cards.today_sales'))
-            ->assertDontSee(__('admin.dashboard.cards.today_collections'))
-            ->assertDontSee(__('admin.dashboard.cards.total_due'))
-            ->assertDontSee(__('admin.dashboard.cards.today_expenses'))
-            ->assertDontSee(__('admin.dashboard.charts.monthly_income_expense'))
-            ->assertDontSee(__('admin.dashboard.charts.profit_by_sector'))
-            ->assertDontSee(__('admin.dashboard.charts.expense_categories'))
-            ->assertDontSee('777.77');
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Dashboard/Index')
+                ->where('canSeeMoney', false)
+                ->where('dashboard.include_money', false)
+                ->where('dashboard.cards.production_today.egg', '4.000')
+                ->has('dashboard.cards.production_today')
+                ->missing('dashboard.cards.today_sales')
+                ->missing('dashboard.cards.today_collections')
+                ->missing('dashboard.cards.total_due')
+                ->missing('dashboard.cards.today_expenses')
+                ->missing('dashboard.charts.monthly_income_expense')
+                ->missing('dashboard.charts.profit_by_sector')
+                ->missing('dashboard.charts.expense_categories')
+                ->has('dashboard.charts.production_trend')
+                ->missing('labels.cards.today_sales')
+                ->missing('labels.charts.monthly_income_expense')
+            );
 
-        $embedded = $this->chartData($response->getContent());
-        $this->assertArrayNotHasKey('monthly_income_expense', $embedded);
-        $this->assertArrayNotHasKey('profit_by_sector', $embedded);
-        $this->assertArrayNotHasKey('expense_categories', $embedded);
-        $this->assertArrayHasKey('production_trend', $embedded);
+        $response->assertDontSee('777.77')
+            ->assertDontSee('today_sales')
+            ->assertDontSee('profit_by_sector')
+            ->assertDontSee('monthly_income_expense')
+            ->assertDontSee('expense_categories');
     }
 
     private function createSale(
@@ -475,21 +502,5 @@ class DashboardTest extends TestCase
             'due_amount' => '0.00',
             'status' => $status->value,
         ]);
-    }
-
-    /**
-     * @return array<string, mixed>
-     */
-    private function chartData(string $html): array
-    {
-        $matched = preg_match(
-            '/<script type="application\/json" id="dashboard-chart-data">(.*?)<\/script>/s',
-            $html,
-            $matches,
-        );
-
-        $this->assertSame(1, $matched, 'Dashboard chart JSON script was not found.');
-
-        return json_decode($matches[1], true, 512, JSON_THROW_ON_ERROR);
     }
 }

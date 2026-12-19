@@ -10,6 +10,7 @@ use App\Models\User;
 use Database\Seeders\DemoMonthSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Testing\TestResponse;
+use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
 class RoleVisibilityTest extends TestCase
@@ -56,15 +57,19 @@ class RoleVisibilityTest extends TestCase
 
         $dashboardResponse = $this->actingAs($worker)->get(route('dashboard'))->assertOk();
         $this->assertNoCostOrProfitLeak($dashboardResponse, route('dashboard'));
-        $dashboard = $dashboardResponse->viewData('dashboard');
-        $this->assertFalse($dashboardResponse->viewData('canSeeMoney'));
-        $this->assertFalse($dashboard['include_money']);
-        foreach (['today_sales', 'today_collections', 'total_due', 'today_expenses'] as $key) {
-            $this->assertArrayNotHasKey($key, $dashboard['cards']);
-        }
-        foreach (['monthly_income_expense', 'profit_by_sector', 'expense_categories'] as $key) {
-            $this->assertArrayNotHasKey($key, $dashboard['charts']);
-        }
+        $dashboardResponse->assertInertia(fn (Assert $page) => $page
+            ->component('Dashboard/Index')
+            ->where('canSeeMoney', false)
+            ->where('dashboard.include_money', false)
+            ->missing('dashboard.cards.today_sales')
+            ->missing('dashboard.cards.today_collections')
+            ->missing('dashboard.cards.total_due')
+            ->missing('dashboard.cards.today_expenses')
+            ->missing('dashboard.charts.monthly_income_expense')
+            ->missing('dashboard.charts.profit_by_sector')
+            ->missing('dashboard.charts.expense_categories')
+            ->has('dashboard.charts.production_trend')
+        );
         $dashboardResponse->assertDontSee('today_sales')
             ->assertDontSee('total_due')
             ->assertDontSee('profit_by_sector')
@@ -180,15 +185,18 @@ class RoleVisibilityTest extends TestCase
 
         $dashboardResponse = $this->actingAs($cashier)->get(route('dashboard'))->assertOk();
         $this->assertNoCostOrProfitLeak($dashboardResponse, route('dashboard'));
-        $dashboard = $dashboardResponse->viewData('dashboard');
-        $this->assertFalse($dashboardResponse->viewData('canSeeMoney'));
-        $this->assertFalse($dashboard['include_money']);
-        foreach (['today_sales', 'today_collections', 'total_due', 'today_expenses'] as $key) {
-            $this->assertArrayNotHasKey($key, $dashboard['cards']);
-        }
-        foreach (['monthly_income_expense', 'profit_by_sector', 'expense_categories'] as $key) {
-            $this->assertArrayNotHasKey($key, $dashboard['charts']);
-        }
+        $dashboardResponse->assertInertia(fn (Assert $page) => $page
+            ->component('Dashboard/Index')
+            ->where('canSeeMoney', false)
+            ->where('dashboard.include_money', false)
+            ->missing('dashboard.cards.today_sales')
+            ->missing('dashboard.cards.today_collections')
+            ->missing('dashboard.cards.total_due')
+            ->missing('dashboard.cards.today_expenses')
+            ->missing('dashboard.charts.monthly_income_expense')
+            ->missing('dashboard.charts.profit_by_sector')
+            ->missing('dashboard.charts.expense_categories')
+        );
 
         $stockResponse = $this->actingAs($cashier)->get(route('stock.index'))
             ->assertOk()
@@ -382,18 +390,21 @@ class RoleVisibilityTest extends TestCase
 
         $dashboard = $this->actingAs($owner)->get(route('dashboard'))
             ->assertOk()
-            ->assertSee(__('admin.dashboard.cards.today_sales'))
-            ->assertSee(__('admin.dashboard.charts.monthly_income_expense'))
-            ->assertSee(__('admin.dashboard.charts.profit_by_sector'));
-        $this->assertTrue($dashboard->viewData('canSeeMoney'));
-        $dashboardData = $dashboard->viewData('dashboard');
-        $this->assertTrue($dashboardData['include_money']);
-        foreach (['today_sales', 'today_collections', 'total_due', 'today_expenses'] as $key) {
-            $this->assertArrayHasKey($key, $dashboardData['cards']);
-        }
-        foreach (['monthly_income_expense', 'profit_by_sector', 'expense_categories'] as $key) {
-            $this->assertArrayHasKey($key, $dashboardData['charts']);
-        }
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Dashboard/Index')
+                ->where('canSeeMoney', true)
+                ->where('dashboard.include_money', true)
+                ->has('dashboard.cards.today_sales')
+                ->has('dashboard.cards.today_collections')
+                ->has('dashboard.cards.total_due')
+                ->has('dashboard.cards.today_expenses')
+                ->has('dashboard.charts.monthly_income_expense')
+                ->has('dashboard.charts.profit_by_sector')
+                ->has('dashboard.charts.expense_categories')
+                ->where('labels.cards.today_sales', __('admin.dashboard.cards.today_sales'))
+                ->where('labels.charts.monthly_income_expense', __('admin.dashboard.charts.monthly_income_expense'))
+                ->where('labels.charts.profit_by_sector', __('admin.dashboard.charts.profit_by_sector'))
+            );
 
         $stock = $this->actingAs($owner)->get(route('stock.index'))
             ->assertOk()
