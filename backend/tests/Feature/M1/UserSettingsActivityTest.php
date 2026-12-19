@@ -7,6 +7,7 @@ use App\Models\Setting;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
+use Inertia\Testing\AssertableInertia as Assert;
 use Tests\Support\CreatesM1Users;
 use Tests\TestCase;
 
@@ -161,7 +162,12 @@ class UserSettingsActivityTest extends TestCase
         $owner = $this->userWithRole('owner');
         $this->actingAs($owner);
 
-        $this->get('/settings')->assertOk();
+        $this->get('/settings')
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Settings/Edit')
+                ->where('values.farm_name', 'Agro Firm')
+            );
 
         $this->put('/settings', [
             'farm_name' => 'Green Valley Farm',

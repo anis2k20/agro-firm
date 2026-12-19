@@ -8,7 +8,8 @@ use App\Models\Setting;
 use App\Support\AuditLogger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
-use Illuminate\View\View;
+use Inertia\Inertia;
+use Inertia\Response as InertiaResponse;
 
 class SettingsController extends Controller
 {
@@ -30,13 +31,36 @@ class SettingsController extends Controller
         'vaccine_reminder_days' => '3',
     ];
 
-    public function edit(): View
+    public function edit(): InertiaResponse
     {
         $this->authorize('settings.view');
 
         $values = array_merge(self::DEFAULTS, array_intersect_key(Setting::allValues(), array_flip(self::KEYS)));
 
-        return view('admin.settings.edit', compact('values'));
+        return Inertia::render('Settings/Edit', [
+            'title' => __('admin.settings.title'),
+            'values' => [
+                'farm_name' => (string) $values['farm_name'],
+                'address' => (string) $values['address'],
+                'phone' => (string) $values['phone'],
+                'receipt_footer' => (string) $values['receipt_footer'],
+                'voucher_default_days' => (string) $values['voucher_default_days'],
+                'vaccine_reminder_days' => (string) $values['vaccine_reminder_days'],
+            ],
+            'urls' => [
+                'update' => route('settings.update'),
+            ],
+            'labels' => [
+                'title' => __('admin.settings.title'),
+                'farm_name' => __('admin.settings.farm_name'),
+                'address' => __('admin.settings.address'),
+                'phone' => __('admin.settings.phone'),
+                'receipt_footer' => __('admin.settings.receipt_footer'),
+                'voucher_default_days' => __('admin.settings.voucher_default_days'),
+                'vaccine_reminder_days' => __('admin.settings.vaccine_reminder_days'),
+                'save' => __('admin.common.save'),
+            ],
+        ]);
     }
 
     public function update(UpdateSettingsRequest $request): RedirectResponse
