@@ -3,6 +3,7 @@
 namespace Tests\Feature\M1;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Inertia\Testing\AssertableInertia as Assert;
 use Tests\Support\CreatesM1Users;
 use Tests\TestCase;
 
@@ -65,17 +66,23 @@ class AuthorizationTest extends TestCase
         $owner = $this->userWithRole('owner');
         $worker = $this->userWithRole('worker');
 
-        $ownerResponse = $this->actingAs($owner)->get('/dashboard');
-        $ownerResponse->assertOk();
-        $ownerResponse->assertSee(route('users.index'));
-        $ownerResponse->assertSee(route('settings.edit'));
-        $ownerResponse->assertSee(route('activity-log.index'));
+        $this->actingAs($owner)->get('/dashboard')
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Dashboard/Index')
+                ->where('moduleLinks', fn ($links): bool => collect($links)->pluck('href')->contains(route('users.index'))
+                    && collect($links)->pluck('href')->contains(route('settings.edit'))
+                    && collect($links)->pluck('href')->contains(route('activity-log.index')))
+            );
 
-        $workerResponse = $this->actingAs($worker)->get('/dashboard');
-        $workerResponse->assertOk();
-        $workerResponse->assertDontSee(route('users.index'));
-        $workerResponse->assertDontSee(route('settings.edit'));
-        $workerResponse->assertDontSee(route('activity-log.index'));
+        $this->actingAs($worker)->get('/dashboard')
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Dashboard/Index')
+                ->where('moduleLinks', fn ($links): bool => ! collect($links)->pluck('href')->contains(route('users.index'))
+                    && ! collect($links)->pluck('href')->contains(route('settings.edit'))
+                    && ! collect($links)->pluck('href')->contains(route('activity-log.index')))
+            );
     }
 
     public function test_unauthenticated_post_routes_require_authentication(): void

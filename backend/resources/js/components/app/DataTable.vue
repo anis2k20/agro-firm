@@ -1,4 +1,4 @@
-<script setup lang="ts" generic="T extends Record<string, unknown>">
+<script setup lang="ts" generic="T extends object">
 import type { TableColumn } from '@/types';
 
 withDefaults(
@@ -29,7 +29,7 @@ function displayValue(value: unknown): string {
 }
 
 function rowKeyValue(row: T, key: string): string | number {
-    const value = row[key];
+    const value = (row as Record<string, unknown>)[key];
 
     if (typeof value === 'string' || typeof value === 'number') {
         return value;
@@ -70,8 +70,8 @@ function rowKeyValue(row: T, key: string): string | number {
                             class="px-4 py-3 text-foreground"
                             :class="column.class"
                         >
-                            <slot :name="`cell-${column.key}`" :row="row" :value="row[column.key]">
-                                {{ displayValue(row[column.key]) }}
+                            <slot :name="`cell-${column.key}`" :row="row" :value="(row as Record<string, unknown>)[column.key]">
+                                {{ displayValue((row as Record<string, unknown>)[column.key]) }}
                             </slot>
                         </td>
                     </tr>
