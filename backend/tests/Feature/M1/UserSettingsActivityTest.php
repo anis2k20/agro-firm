@@ -221,9 +221,12 @@ class UserSettingsActivityTest extends TestCase
 
         $this->get('/activity-log')
             ->assertOk()
-            ->assertSee('user.created')
-            ->assertSee($owner->name)
-            ->assertSee('Audited Worker');
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('ActivityLog/Index')
+                ->where('records.data', fn ($rows): bool => collect($rows)->contains(fn (array $row): bool => $row['event'] === 'user.created'
+                    && $row['actor'] === $owner->name
+                    && ($row['new_values']['name'] ?? null) === 'Audited Worker'))
+            );
     }
 
     public function test_language_switch_persists_on_user_locale_and_applies(): void
