@@ -11,6 +11,7 @@ use App\Models\Species;
 use App\Models\Supplier;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Inertia\Testing\AssertableInertia as Assert;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\CreatesM1Users;
 use Tests\TestCase;
@@ -50,6 +51,29 @@ class MasterDataAuthorizationTest extends TestCase
             $this->actingAs($user)->get('/'.$path.'/create')->assertOk();
             $this->actingAs($user)->get('/'.$path.'/'.$record->getKey().'/edit')->assertOk();
         }
+    }
+
+    public function test_sheds_and_ponds_index_and_edit_render_inertia_components(): void
+    {
+        $owner = $this->userWithRole('owner');
+        $shed = Shed::factory()->create();
+        $pond = Pond::factory()->create();
+
+        $this->actingAs($owner)->get(route('sheds.index'))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page->component('Sheds/Index'));
+
+        $this->actingAs($owner)->get(route('sheds.edit', $shed))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page->component('Sheds/Edit'));
+
+        $this->actingAs($owner)->get(route('ponds.index'))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page->component('Ponds/Index'));
+
+        $this->actingAs($owner)->get(route('ponds.edit', $pond))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page->component('Ponds/Edit'));
     }
 
     /**
@@ -93,9 +117,11 @@ class MasterDataAuthorizationTest extends TestCase
 
         $response = $this->actingAs($cashier)->get('/dashboard');
 
-        $response->assertOk();
-        $response->assertSee(route('species.index'));
-        $response->assertSee(route('products.index'));
-        $response->assertDontSee(route('users.index'));
+        $response->assertOk()->assertInertia(fn (Assert $page) => $page
+            ->component('Dashboard/Index')
+            ->where('moduleLinks', fn ($links): bool => collect($links)->pluck('href')->contains(route('species.index'))
+                && collect($links)->pluck('href')->contains(route('products.index'))
+                && ! collect($links)->pluck('href')->contains(route('users.index')))
+        );
     }
 }

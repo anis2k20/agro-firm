@@ -4,10 +4,13 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Requests\Admin\StoreBreedRequest;
 use App\Http\Requests\Admin\UpdateBreedRequest;
+use App\Http\Resources\Admin\BreedResource;
 use App\Models\Breed;
 use App\Models\Species;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\View\View;
+use Illuminate\Http\Resources\Json\JsonResource;
+use Inertia\Response as InertiaResponse;
 
 class BreedController extends MasterDataController
 {
@@ -16,7 +19,7 @@ class BreedController extends MasterDataController
         return $this->persistRecord($request);
     }
 
-    public function edit(Breed $breed): View
+    public function edit(Breed $breed): InertiaResponse
     {
         return $this->editView($breed);
     }
@@ -39,6 +42,16 @@ class BreedController extends MasterDataController
     protected function routePrefix(): string
     {
         return 'breeds';
+    }
+
+    protected function inertiaPage(): string
+    {
+        return 'Breeds';
+    }
+
+    protected function editResource(Model $record): JsonResource
+    {
+        return new BreedResource($record);
     }
 
     protected function titleKey(): string

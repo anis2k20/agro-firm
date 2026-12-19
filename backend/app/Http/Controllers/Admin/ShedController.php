@@ -5,9 +5,12 @@ namespace App\Http\Controllers\Admin;
 use App\Enums\SpeciesCategory;
 use App\Http\Requests\Admin\StoreShedRequest;
 use App\Http\Requests\Admin\UpdateShedRequest;
+use App\Http\Resources\Admin\ShedResource;
 use App\Models\Shed;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\View\View;
+use Illuminate\Http\Resources\Json\JsonResource;
+use Inertia\Response as InertiaResponse;
 
 class ShedController extends MasterDataController
 {
@@ -16,7 +19,7 @@ class ShedController extends MasterDataController
         return $this->persistRecord($request);
     }
 
-    public function edit(Shed $shed): View
+    public function edit(Shed $shed): InertiaResponse
     {
         return $this->editView($shed);
     }
@@ -39,6 +42,24 @@ class ShedController extends MasterDataController
     protected function routePrefix(): string
     {
         return 'sheds';
+    }
+
+    protected function inertiaPage(): string
+    {
+        return 'Sheds';
+    }
+
+    protected function editResource(Model $record): JsonResource
+    {
+        return new ShedResource($record);
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    protected function indexEnumLabels(): array
+    {
+        return SpeciesCategory::options();
     }
 
     protected function titleKey(): string

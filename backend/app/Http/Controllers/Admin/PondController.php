@@ -4,9 +4,12 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Requests\Admin\StorePondRequest;
 use App\Http\Requests\Admin\UpdatePondRequest;
+use App\Http\Resources\Admin\PondResource;
 use App\Models\Pond;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\View\View;
+use Illuminate\Http\Resources\Json\JsonResource;
+use Inertia\Response as InertiaResponse;
 
 class PondController extends MasterDataController
 {
@@ -15,7 +18,7 @@ class PondController extends MasterDataController
         return $this->persistRecord($request);
     }
 
-    public function edit(Pond $pond): View
+    public function edit(Pond $pond): InertiaResponse
     {
         return $this->editView($pond);
     }
@@ -38,6 +41,16 @@ class PondController extends MasterDataController
     protected function routePrefix(): string
     {
         return 'ponds';
+    }
+
+    protected function inertiaPage(): string
+    {
+        return 'Ponds';
+    }
+
+    protected function editResource(Model $record): JsonResource
+    {
+        return new PondResource($record);
     }
 
     protected function titleKey(): string

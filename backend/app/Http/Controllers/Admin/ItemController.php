@@ -6,9 +6,12 @@ use App\Enums\ItemType;
 use App\Enums\ItemUnit;
 use App\Http\Requests\Admin\StoreItemRequest;
 use App\Http\Requests\Admin\UpdateItemRequest;
+use App\Http\Resources\Admin\ItemResource;
 use App\Models\Item;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\View\View;
+use Illuminate\Http\Resources\Json\JsonResource;
+use Inertia\Response as InertiaResponse;
 
 class ItemController extends MasterDataController
 {
@@ -17,7 +20,7 @@ class ItemController extends MasterDataController
         return $this->persistRecord($request);
     }
 
-    public function edit(Item $item): View
+    public function edit(Item $item): InertiaResponse
     {
         return $this->editView($item);
     }
@@ -40,6 +43,24 @@ class ItemController extends MasterDataController
     protected function routePrefix(): string
     {
         return 'items';
+    }
+
+    protected function inertiaPage(): string
+    {
+        return 'Items';
+    }
+
+    protected function editResource(Model $record): JsonResource
+    {
+        return new ItemResource($record);
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    protected function indexEnumLabels(): array
+    {
+        return array_merge(ItemType::options(), ItemUnit::options());
     }
 
     protected function titleKey(): string

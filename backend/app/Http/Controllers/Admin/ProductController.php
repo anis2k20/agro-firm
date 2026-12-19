@@ -8,9 +8,12 @@ use App\Enums\ProductKind;
 use App\Enums\StockMode;
 use App\Http\Requests\Admin\StoreProductRequest;
 use App\Http\Requests\Admin\UpdateProductRequest;
+use App\Http\Resources\Admin\ProductResource;
 use App\Models\Product;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\View\View;
+use Illuminate\Http\Resources\Json\JsonResource;
+use Inertia\Response as InertiaResponse;
 
 class ProductController extends MasterDataController
 {
@@ -19,7 +22,7 @@ class ProductController extends MasterDataController
         return $this->persistRecord($request);
     }
 
-    public function edit(Product $product): View
+    public function edit(Product $product): InertiaResponse
     {
         return $this->editView($product);
     }
@@ -42,6 +45,29 @@ class ProductController extends MasterDataController
     protected function routePrefix(): string
     {
         return 'products';
+    }
+
+    protected function inertiaPage(): string
+    {
+        return 'Products';
+    }
+
+    protected function editResource(Model $record): JsonResource
+    {
+        return new ProductResource($record);
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    protected function indexEnumLabels(): array
+    {
+        return array_merge(
+            ProductKind::options(),
+            StockMode::options(),
+            BaseUnit::options(),
+            PortalVisibility::options(),
+        );
     }
 
     protected function titleKey(): string
@@ -121,6 +147,7 @@ class ProductController extends MasterDataController
                 'label' => __('admin.master.products.unit_options'),
                 'type' => 'pairs',
                 'required' => false,
+                'placeholder' => __('admin.master.products.unit_options_example'),
                 'hint' => __('admin.master.products.unit_options_hint'),
             ],
             [

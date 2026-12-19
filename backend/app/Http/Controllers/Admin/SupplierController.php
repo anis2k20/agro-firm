@@ -4,9 +4,12 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Requests\Admin\StoreSupplierRequest;
 use App\Http\Requests\Admin\UpdateSupplierRequest;
+use App\Http\Resources\Admin\SupplierResource;
 use App\Models\Supplier;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\View\View;
+use Illuminate\Http\Resources\Json\JsonResource;
+use Inertia\Response as InertiaResponse;
 
 class SupplierController extends MasterDataController
 {
@@ -15,7 +18,7 @@ class SupplierController extends MasterDataController
         return $this->persistRecord($request);
     }
 
-    public function edit(Supplier $supplier): View
+    public function edit(Supplier $supplier): InertiaResponse
     {
         return $this->editView($supplier);
     }
@@ -38,6 +41,16 @@ class SupplierController extends MasterDataController
     protected function routePrefix(): string
     {
         return 'suppliers';
+    }
+
+    protected function inertiaPage(): string
+    {
+        return 'Suppliers';
+    }
+
+    protected function editResource(Model $record): JsonResource
+    {
+        return new SupplierResource($record);
     }
 
     protected function titleKey(): string

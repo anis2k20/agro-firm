@@ -6,9 +6,12 @@ use App\Enums\SpeciesCategory;
 use App\Enums\TrackingMode;
 use App\Http\Requests\Admin\StoreSpeciesRequest;
 use App\Http\Requests\Admin\UpdateSpeciesRequest;
+use App\Http\Resources\Admin\SpeciesResource;
 use App\Models\Species;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\View\View;
+use Illuminate\Http\Resources\Json\JsonResource;
+use Inertia\Response as InertiaResponse;
 
 class SpeciesController extends MasterDataController
 {
@@ -17,7 +20,7 @@ class SpeciesController extends MasterDataController
         return $this->persistRecord($request);
     }
 
-    public function edit(Species $species): View
+    public function edit(Species $species): InertiaResponse
     {
         return $this->editView($species);
     }
@@ -40,6 +43,24 @@ class SpeciesController extends MasterDataController
     protected function routePrefix(): string
     {
         return 'species';
+    }
+
+    protected function inertiaPage(): string
+    {
+        return 'Species';
+    }
+
+    protected function editResource(Model $record): JsonResource
+    {
+        return new SpeciesResource($record);
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    protected function indexEnumLabels(): array
+    {
+        return array_merge(SpeciesCategory::options(), TrackingMode::options());
     }
 
     protected function titleKey(): string

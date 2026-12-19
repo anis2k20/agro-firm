@@ -4,14 +4,17 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Support\AuditLogger;
+use BackedEnum;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Facades\DB;
-use Illuminate\View\View;
+use Inertia\Inertia;
+use Inertia\Response as InertiaResponse;
 
 abstract class MasterDataController extends Controller
 {
@@ -70,7 +73,27 @@ abstract class MasterDataController extends Controller
         return 'desc';
     }
 
-    public function index(Request $request): View
+    /**
+     * Inertia page folder (for example "Sheds").
+     */
+    abstract protected function inertiaPage(): string;
+
+    /**
+     * Resource returned to the Inertia Edit page.
+     */
+    abstract protected function editResource(Model $record): JsonResource;
+
+    /**
+     * Translated labels for enum values shown in the Index table.
+     *
+     * @return array<string, string>
+     */
+    protected function indexEnumLabels(): array
+    {
+        return [];
+    }
+
+    public function index(Request $request): InertiaResponse
     {
         $model = $this->modelClass();
         $this->authorize('viewAny', $model);
@@ -92,19 +115,28 @@ abstract class MasterDataController extends Controller
             ->paginate(15)
             ->withQueryString();
 
-        return view('admin.master-data.index', [
-            'records' => $records,
+        $can = [
+            'create' => $request->user()->can($this->routePrefix().'.create'),
+            'update' => $request->user()->can($this->routePrefix().'.update'),
+            'delete' => $request->user()->can($this->routePrefix().'.delete'),
+        ];
+
+        return Inertia::render($this->inertiaPage().'/Index', [
             'title' => __($this->titleKey()),
-            'routePrefix' => $this->routePrefix(),
             'columns' => $this->indexColumns(),
-            'search' => $search,
-            'canCreate' => $request->user()->can($this->routePrefix().'.create'),
-            'canEdit' => $request->user()->can($this->routePrefix().'.update'),
-            'canDelete' => $request->user()->can($this->routePrefix().'.delete'),
+            'enumLabels' => $this->indexEnumLabels(),
+            'records' => $records->through(fn (Model $record): array => $this->indexRow($record, $can)),
+            'filters' => ['q' => $search],
+            'can' => $can,
+            'urls' => [
+                'index' => route($this->routePrefix().'.index'),
+                'create' => route($this->routePrefix().'.create'),
+            ],
+            'labels' => $this->indexLabels(),
         ]);
     }
 
-    public function create(): View
+    public function create(): InertiaResponse
     {
         $model = $this->modelClass();
         $this->authorize('create', $model);
@@ -112,7 +144,7 @@ abstract class MasterDataController extends Controller
         return $this->formView(new $model);
     }
 
-    protected function editView(Model $record): View
+    protected function editView(Model $record): InertiaResponse
     {
         $this->authorize('update', $record);
 
@@ -194,18 +226,115 @@ abstract class MasterDataController extends Controller
             ->with('status', __('admin.messages.record_deleted'));
     }
 
-    private function formView(Model $record): View
+    private function formView(Model $record): InertiaResponse
     {
         $module = $this->routePrefix();
+        $title = $record->exists
+            ? __('admin.master.'.$module.'.edit')
+            : __('admin.master.'.$module.'.create');
 
-        return view('admin.master-data.form', [
-            'record' => $record,
+        return Inertia::render($this->inertiaPage().'/'.($record->exists ? 'Edit' : 'Create'), [
+            'title' => $title,
+            'record' => $record->exists ? $this->editResource($record)->resolve() : $this->formDefaults(),
             'fields' => $this->formFields(),
-            'title' => $record->exists
-                ? __('admin.master.'.$module.'.edit')
-                : __('admin.master.'.$module.'.create'),
-            'routePrefix' => $module,
+            'urls' => $record->exists
+                ? [
+                    'update' => route($module.'.update', $record),
+                    'index' => route($module.'.index'),
+                ]
+                : [
+                    'store' => route($module.'.store'),
+                    'index' => route($module.'.index'),
+                ],
+            'labels' => [
+                'save' => __('admin.common.save'),
+                'cancel' => __('admin.common.cancel'),
+                'back' => __('admin.common.back'),
+                'none' => __('admin.common.none'),
+            ],
         ]);
+    }
+
+    /**
+     * Explicit empty-form defaults derived from the configured fields.
+     *
+     * @return array<string, mixed>
+     */
+    private function formDefaults(): array
+    {
+        $defaults = [];
+
+        foreach ($this->formFields() as $field) {
+            $name = $field['name'];
+            $type = $field['type'] ?? 'text';
+            $default = $field['default'] ?? null;
+
+            if ($type === 'checkbox') {
+                $defaults[$name] = (bool) ($default ?? false);
+            } elseif ($default !== null) {
+                $defaults[$name] = $default;
+            } elseif ($type === 'select') {
+                $options = $field['options'] ?? [];
+                $defaults[$name] = ($field['required'] ?? false) && $options !== []
+                    ? (string) array_key_first($options)
+                    : null;
+            } elseif ($type === 'pairs') {
+                $defaults[$name] = '';
+            } else {
+                $defaults[$name] = null;
+            }
+        }
+
+        return $defaults;
+    }
+
+    /**
+     * Explicit Index row whitelist: the configured column keys plus the record
+     * key and, only for permitted roles, its edit/delete URLs.
+     *
+     * @param  array{create: bool, update: bool, delete: bool}  $can
+     * @return array<string, mixed>
+     */
+    private function indexRow(Model $record, array $can): array
+    {
+        $row = ['id' => $record->getKey()];
+
+        foreach ($this->indexColumns() as $column) {
+            $value = data_get($record, $column['key']);
+            $row[$column['key']] = $value instanceof BackedEnum ? $value->value : $value;
+        }
+
+        if ($can['update']) {
+            $row['edit_url'] = route($this->routePrefix().'.edit', $record);
+        }
+
+        if ($can['delete']) {
+            $row['destroy_url'] = route($this->routePrefix().'.destroy', $record);
+        }
+
+        return $row;
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private function indexLabels(): array
+    {
+        return [
+            'new' => __('admin.master.new'),
+            'search' => __('admin.common.search'),
+            'actions' => __('admin.common.actions'),
+            'edit' => __('admin.common.edit'),
+            'delete' => __('admin.common.delete'),
+            'no_records' => __('admin.common.no_records'),
+            'active' => __('admin.common.active'),
+            'inactive' => __('admin.common.inactive'),
+            'none' => __('admin.common.none'),
+            'confirm_delete' => __('admin.master.confirm_delete'),
+            'cancel' => __('admin.common.cancel'),
+            'previous' => __('admin.common.previous'),
+            'next' => __('admin.common.next'),
+        ];
     }
 
     /**
