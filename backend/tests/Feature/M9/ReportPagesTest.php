@@ -258,7 +258,7 @@ class ReportPagesTest extends TestCase
         ]);
 
         $service = app(FeedMedicineUsageReportService::class);
-        $withCosts = $service->report(new ReportFilters(), true);
+        $withCosts = $service->report(new ReportFilters, true);
         $rows = collect($withCosts['rows'])->keyBy('name');
 
         $this->assertSame('3.750', $rows['Aggregated Feed']['quantity']);
@@ -268,7 +268,7 @@ class ReportPagesTest extends TestCase
         $this->assertSame('7.750', $withCosts['totals']['quantity']);
         $this->assertSame('35.00', $withCosts['totals']['total_cost']);
 
-        $withoutCosts = $service->report(new ReportFilters(), false);
+        $withoutCosts = $service->report(new ReportFilters, false);
 
         foreach ($withoutCosts['rows'] as $row) {
             $this->assertArrayNotHasKey('total_cost', $row);
@@ -387,7 +387,7 @@ class ReportPagesTest extends TestCase
             'total_cost' => '0.00',
         ]);
 
-        $report = app(FcrReportService::class)->report(new ReportFilters());
+        $report = app(FcrReportService::class)->report(new ReportFilters);
         $rows = collect($report['rows'])->keyBy('code');
 
         $ok = $rows['FCR-OK'];
@@ -645,7 +645,7 @@ class ReportPagesTest extends TestCase
         ]);
 
         $service = app(SalesReportService::class);
-        $all = $service->report(new ReportFilters());
+        $all = $service->report(new ReportFilters);
         $this->assertCount(3, $all['rows']);
         $this->assertSame(2, $all['totals']['completed_count']);
         $this->assertSame(1, $all['totals']['cancelled_count']);
@@ -742,7 +742,7 @@ class ReportPagesTest extends TestCase
         ]);
 
         $service = app(StockReportService::class);
-        $withCosts = $service->report(new ReportFilters(), true);
+        $withCosts = $service->report(new ReportFilters, true);
         $items = collect($withCosts['items'])->keyBy('name');
 
         $this->assertSame('100.000', $items['Stock Feed Unique']['quantity']);
@@ -756,7 +756,7 @@ class ReportPagesTest extends TestCase
         $this->assertSame('10.000', $lots['Stock Egg Product']['quantity_remaining']);
         $this->assertSame('3.000', $lots['Stock Milk Product']['quantity_remaining']);
 
-        $withoutCosts = $service->report(new ReportFilters(), false);
+        $withoutCosts = $service->report(new ReportFilters, false);
         foreach ($withoutCosts['items'] as $item) {
             $this->assertArrayNotHasKey('average_cost', $item);
         }

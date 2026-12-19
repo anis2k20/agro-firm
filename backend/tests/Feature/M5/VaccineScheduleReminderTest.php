@@ -7,9 +7,11 @@ use App\Enums\VaccineScheduleStatus;
 use App\Models\Activity;
 use App\Models\Item;
 use App\Models\LivestockUnit;
+use App\Models\Purchase;
 use App\Models\Setting;
 use App\Models\Treatment;
 use App\Models\VaccineSchedule;
+use App\Services\Accounting\ItemStockService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Support\CreatesM1Users;
 use Tests\TestCase;
@@ -142,8 +144,8 @@ class VaccineScheduleReminderTest extends TestCase
         ]);
 
         // Low item has stock 5 (<= 10); healthy item has 20 (> 0).
-        $purchase = \App\Models\Purchase::factory()->create();
-        $stockService = app(\App\Services\Accounting\ItemStockService::class);
+        $purchase = Purchase::factory()->create();
+        $stockService = app(ItemStockService::class);
         $stockService->recordInflow($low, '5.000', '10.0000', now()->toDateString(), $purchase);
         $stockService->recordInflow($healthy, '20.000', '10.0000', now()->toDateString(), $purchase);
 

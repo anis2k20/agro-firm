@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\M7;
 
+use App\Enums\BaseUnit;
 use App\Enums\LivestockStatus;
 use App\Enums\ProductKind;
 use App\Models\Customer;
@@ -25,7 +26,7 @@ class SaleTest extends TestCase
         $egg = $this->lotProduct(
             'Egg',
             ProductKind::Egg,
-            \App\Enums\BaseUnit::Piece,
+            BaseUnit::Piece,
             [['unit' => 'hali', 'factor' => '4']],
         );
         $lot = $this->lot($egg, $unit, '100', '2026-12-15');

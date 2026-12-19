@@ -12,9 +12,7 @@ use Illuminate\Validation\ValidationException;
 
 final class CloseLivestockUnit
 {
-    public function __construct(private readonly UnitQuantityService $quantity)
-    {
-    }
+    public function __construct(private readonly UnitQuantityService $quantity) {}
 
     public function handle(LivestockUnit $unit, bool $confirm): LivestockUnit
     {

@@ -3,8 +3,8 @@
 namespace App\Services\Accounting;
 
 use App\Models\Product;
-use App\Models\ProductLot;
 use App\Models\Production;
+use App\Models\ProductLot;
 use Illuminate\Validation\ValidationException;
 
 /**

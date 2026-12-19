@@ -167,7 +167,7 @@ class ReportGoldenFixtureTest extends TestCase
             'revenue' => '3000.00',
         ]);
 
-        $report = app(UnitReportService::class)->report(new ReportFilters());
+        $report = app(UnitReportService::class)->report(new ReportFilters);
 
         $this->assertSame('1000.00', $report['shared']['total_shared']);
         $this->assertSame('1000.00', $report['shared']['allocated']);
@@ -212,7 +212,7 @@ class ReportGoldenFixtureTest extends TestCase
         $this->assertSame('673.91', $report['totals']['invested']);
         $this->assertSame('0.00', $report['totals']['revenue_so_far']);
 
-        $sectorReport = app(SectorReportService::class)->report(new ReportFilters());
+        $sectorReport = app(SectorReportService::class)->report(new ReportFilters);
         $this->assertCount(1, $sectorReport['groups']);
         $this->assertSame(SpeciesCategory::Poultry->value, $sectorReport['groups'][0]['value']);
         $this->assertCount(2, $sectorReport['groups'][0]['rows']);
@@ -290,7 +290,7 @@ class ReportGoldenFixtureTest extends TestCase
             'amount' => '60.00',
         ]);
 
-        $report = app(FarmReportService::class)->report(new ReportFilters());
+        $report = app(FarmReportService::class)->report(new ReportFilters);
 
         $this->assertSame('100.00', $report['summary']['total_shared']);
         $this->assertSame('60.00', $report['summary']['shared']);

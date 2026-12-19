@@ -8,7 +8,6 @@ use App\Models\Feeding;
 use App\Models\Item;
 use App\Models\ItemStockMovement;
 use App\Models\LivestockUnit;
-use App\Models\Purchase;
 use App\Models\Supplier;
 use App\Services\Accounting\ItemStockService;
 use Illuminate\Foundation\Testing\RefreshDatabase;

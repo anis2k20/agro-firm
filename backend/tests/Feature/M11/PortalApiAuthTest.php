@@ -2,7 +2,6 @@
 
 namespace Tests\Feature\M11;
 
-use App\Models\Customer;
 use App\Models\CustomerAccount;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\PersonalAccessToken;

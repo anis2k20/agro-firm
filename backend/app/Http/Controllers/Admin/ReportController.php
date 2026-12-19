@@ -12,13 +12,14 @@ use App\Services\Reports\FarmReportService;
 use App\Services\Reports\FcrReportService;
 use App\Services\Reports\FeedMedicineUsageReportService;
 use App\Services\Reports\MortalityReportService;
-use App\Services\Reports\ReportFilters;
 use App\Services\Reports\ReportExportService;
+use App\Services\Reports\ReportFilters;
 use App\Services\Reports\SalesReportService;
 use App\Services\Reports\SectorReportService;
 use App\Services\Reports\StockReportService;
 use App\Services\Reports\UnitReportService;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\View\View;
 
 class ReportController extends Controller
@@ -147,7 +148,7 @@ class ReportController extends Controller
         ]));
     }
 
-    public function export(Request $request, string $type): \Illuminate\Http\Response
+    public function export(Request $request, string $type): Response
     {
         $permission = $this->export->permissionFor($type);
 

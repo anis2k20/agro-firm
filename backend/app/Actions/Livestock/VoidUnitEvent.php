@@ -14,9 +14,7 @@ use Illuminate\Validation\ValidationException;
 
 final class VoidUnitEvent
 {
-    public function __construct(private readonly UnitQuantityService $quantity)
-    {
-    }
+    public function __construct(private readonly UnitQuantityService $quantity) {}
 
     public function handle(LivestockUnit $unit, UnitEvent $event, string $reason): UnitEvent
     {

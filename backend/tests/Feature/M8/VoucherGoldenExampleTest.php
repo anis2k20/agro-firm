@@ -3,6 +3,8 @@
 namespace Tests\Feature\M8;
 
 use App\Actions\Vouchers\RedeemVoucher;
+use App\Enums\BaseUnit;
+use App\Enums\ProductKind;
 use App\Enums\VoucherSource;
 use App\Enums\VoucherStatus;
 use App\Models\Customer;
@@ -29,7 +31,7 @@ class VoucherGoldenExampleTest extends TestCase
         $owner = $this->userWithRole('owner');
         $customer = Customer::factory()->create();
         $unit = LivestockUnit::factory()->create();
-        $egg = $this->lotProduct('Egg', \App\Enums\ProductKind::Egg, \App\Enums\BaseUnit::Piece, null, '10.00');
+        $egg = $this->lotProduct('Egg', ProductKind::Egg, BaseUnit::Piece, null, '10.00');
         $this->lot($egg, $unit, '200', '2026-12-01');
         $voucher = $this->issueVoucher($customer, '500.00');
 
@@ -87,7 +89,7 @@ class VoucherGoldenExampleTest extends TestCase
         $owner = $this->userWithRole('owner');
         $customer = Customer::factory()->create();
         $unit = LivestockUnit::factory()->create();
-        $egg = $this->lotProduct('Egg', \App\Enums\ProductKind::Egg, \App\Enums\BaseUnit::Piece, null, '10.00');
+        $egg = $this->lotProduct('Egg', ProductKind::Egg, BaseUnit::Piece, null, '10.00');
         $this->lot($egg, $unit, '200', '2026-12-01');
         $voucher = $this->issueVoucher($customer, '500.00');
 
@@ -141,7 +143,7 @@ class VoucherGoldenExampleTest extends TestCase
         $customerA = Customer::factory()->create();
         $customerB = Customer::factory()->create();
         $unit = LivestockUnit::factory()->create();
-        $egg = $this->lotProduct('Egg', \App\Enums\ProductKind::Egg, \App\Enums\BaseUnit::Piece, null, '10.00');
+        $egg = $this->lotProduct('Egg', ProductKind::Egg, BaseUnit::Piece, null, '10.00');
         $lot = $this->lot($egg, $unit, '1000', '2026-12-01');
 
         $active = $this->issueVoucher($customerA, '500.00', '2026-12-10', '2026-12-31');
@@ -300,7 +302,7 @@ class VoucherGoldenExampleTest extends TestCase
         $owner = $this->userWithRole('owner');
         $customer = Customer::factory()->create();
         $unit = LivestockUnit::factory()->create();
-        $egg = $this->lotProduct('Egg', \App\Enums\ProductKind::Egg, \App\Enums\BaseUnit::Piece, null, '10.00');
+        $egg = $this->lotProduct('Egg', ProductKind::Egg, BaseUnit::Piece, null, '10.00');
         $this->lot($egg, $unit, '200', '2026-12-01');
 
         $neverRedeemed = $this->issueVoucher($customer, '500.00');

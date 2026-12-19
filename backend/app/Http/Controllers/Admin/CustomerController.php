@@ -4,13 +4,13 @@ namespace App\Http\Controllers\Admin;
 
 use App\Actions\Customers\AdjustCustomerLedger;
 use App\Actions\Customers\CollectDue;
+use App\Enums\PaymentMethod;
+use App\Enums\SaleStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\AdjustLedgerRequest;
 use App\Http\Requests\Admin\CollectDueRequest;
 use App\Http\Requests\Admin\StoreCustomerRequest;
 use App\Http\Requests\Admin\UpdateCustomerRequest;
-use App\Enums\PaymentMethod;
-use App\Enums\SaleStatus;
 use App\Models\Customer;
 use App\Models\CustomerLedger;
 use App\Models\Sale;

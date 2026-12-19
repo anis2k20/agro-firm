@@ -368,7 +368,7 @@ final class DashboardService
      */
     private function profitBySector(): array
     {
-        $report = $this->sectors->report(new ReportFilters());
+        $report = $this->sectors->report(new ReportFilters);
         $labels = [];
         $values = [];
 

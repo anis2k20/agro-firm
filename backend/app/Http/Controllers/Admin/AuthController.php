@@ -4,23 +4,35 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
+use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
-use Illuminate\View\View;
+use Inertia\Inertia;
+use Inertia\Response as InertiaResponse;
 
 class AuthController extends Controller
 {
-    public function showLogin(): View|RedirectResponse
+    public function showLogin(): InertiaResponse|RedirectResponse
     {
         if (Auth::check()) {
             return redirect()->route('dashboard');
         }
 
-        return view('auth.login');
+        return Inertia::render('Auth/Login', [
+            'labels' => [
+                'title' => __('admin.auth.title'),
+                'subtitle' => __('admin.auth.subtitle'),
+                'email' => __('admin.auth.email'),
+                'password' => __('admin.auth.password'),
+                'remember' => __('admin.auth.remember'),
+                'submit' => __('admin.auth.submit'),
+                'submitting' => __('admin.auth.submit').'…',
+            ],
+        ]);
     }
 
     public function login(LoginRequest $request): RedirectResponse
@@ -48,7 +60,7 @@ class AuthController extends Controller
         if (! $attempted) {
             RateLimiter::hit($throttleKey, 60);
 
-            $inactive = \App\Models\User::query()
+            $inactive = User::query()
                 ->where('email', $email)
                 ->where('is_active', false)
                 ->exists();

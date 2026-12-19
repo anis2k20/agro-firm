@@ -56,7 +56,7 @@ class ReportExportTest extends TestCase
         $owner = $this->userWithRole('owner');
         $this->seedReportFixture();
 
-        $filters = new ReportFilters();
+        $filters = new ReportFilters;
         $units = app(UnitReportService::class)->report($filters);
         $sectors = app(SectorReportService::class)->report($filters);
         $farm = app(FarmReportService::class)->report($filters);
@@ -459,7 +459,7 @@ class ReportExportTest extends TestCase
         $this->assertNotFalse($path);
         file_put_contents($path, $contents);
 
-        $zip = new ZipArchive();
+        $zip = new ZipArchive;
         $this->assertTrue($zip->open($path) === true, 'Could not open generated XLSX.');
 
         $values = [];
@@ -467,7 +467,7 @@ class ReportExportTest extends TestCase
         $workbookXml = $zip->getFromName('xl/workbook.xml');
 
         if ($workbookXml !== false) {
-            $workbookDocument = new \DOMDocument();
+            $workbookDocument = new \DOMDocument;
             $this->assertTrue($workbookDocument->loadXML($workbookXml));
             $workbookXpath = new \DOMXPath($workbookDocument);
             $workbookXpath->registerNamespace('m', 'http://schemas.openxmlformats.org/spreadsheetml/2006/main');
@@ -486,7 +486,7 @@ class ReportExportTest extends TestCase
                 break;
             }
 
-            $document = new \DOMDocument();
+            $document = new \DOMDocument;
             $this->assertTrue($document->loadXML($xml));
             $xpath = new \DOMXPath($document);
             $xpath->registerNamespace('m', 'http://schemas.openxmlformats.org/spreadsheetml/2006/main');

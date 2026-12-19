@@ -7,7 +7,6 @@ use App\Models\LivestockUnit;
 use App\Models\Pond;
 use App\Models\Species;
 use App\Models\UnitStocking;
-use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Support\CreatesM1Users;
 use Tests\TestCase;

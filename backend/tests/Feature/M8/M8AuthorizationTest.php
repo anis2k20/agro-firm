@@ -15,6 +15,7 @@ use App\Models\SaleReturn;
 use App\Models\User;
 use App\Models\Voucher;
 use App\Models\VoucherRedemption;
+use App\Services\Accounting\CustomerLedgerService;
 use App\Services\Accounting\VoucherService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Support\BuildsSaleData;
@@ -114,7 +115,7 @@ class M8AuthorizationTest extends TestCase
             'paid_on' => '2026-12-16',
         ])->assertRedirect(route('customers.show', $customer));
 
-        $this->assertSame('300.00', app(\App\Services\Accounting\CustomerLedgerService::class)->currentDue($customer));
+        $this->assertSame('300.00', app(CustomerLedgerService::class)->currentDue($customer));
 
         $this->actingAs($cashier)->post(route('sales.store'), $this->salePayload(
             [$this->saleItemPayload($egg, 'piece', '30', '10.00')],

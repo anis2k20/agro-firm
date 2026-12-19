@@ -9,7 +9,6 @@ use App\Enums\VoucherSource;
 use App\Models\Customer;
 use App\Models\CustomerLedger;
 use App\Models\LivestockUnit;
-use App\Models\Product;
 use App\Models\Sale;
 use App\Models\SaleItemAllocation;
 use App\Models\SaleReturn;

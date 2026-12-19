@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Admin;
 
 use App\Http\Requests\Concerns\NormalizesDecimals;
+use App\Models\Customer;
 use App\Services\Accounting\MoneyMath;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -43,7 +44,7 @@ class UpdateCustomerRequest extends FormRequest
      */
     public function rules(): array
     {
-        /** @var \App\Models\Customer|null $customer */
+        /** @var Customer|null $customer */
         $customer = $this->route('customer');
 
         return [

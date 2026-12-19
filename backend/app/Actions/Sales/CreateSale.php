@@ -13,6 +13,7 @@ use App\Enums\WithdrawalType;
 use App\Models\Customer;
 use App\Models\LivestockUnit;
 use App\Models\Product;
+use App\Models\ProductLot;
 use App\Models\Sale;
 use App\Models\SaleItem;
 use App\Models\Treatment;
@@ -30,6 +31,7 @@ use App\Services\Accounting\VoucherService;
 use App\Support\AuditLogger;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -375,9 +377,9 @@ final class CreateSale
 
     /**
      * @param  array<int, array<string, mixed>>  $rows
-     * @return \Illuminate\Support\Collection<int, Product>
+     * @return Collection<int, Product>
      */
-    private function lockProducts(array $rows): \Illuminate\Support\Collection
+    private function lockProducts(array $rows): Collection
     {
         $ids = [];
 
@@ -406,10 +408,10 @@ final class CreateSale
 
     /**
      * @param  array<int, array<string, mixed>>  $rows
-     * @param  \Illuminate\Support\Collection<int, Product>  $products
+     * @param  Collection<int, Product>  $products
      * @return list<array<string, mixed>>
      */
-    private function prepareLines(array $rows, \Illuminate\Support\Collection $products): array
+    private function prepareLines(array $rows, Collection $products): array
     {
         $prepared = [];
 
@@ -460,7 +462,7 @@ final class CreateSale
 
     /**
      * @param  array<string, mixed>  $line
-     * @return list<array{lot: \App\Models\ProductLot|null, livestock_unit_id: int, quantity: string}>
+     * @return list<array{lot: ProductLot|null, livestock_unit_id: int, quantity: string}>
      */
     private function selectSlices(array $line, int $index): array
     {
@@ -516,7 +518,7 @@ final class CreateSale
      * still active (withdrawal_until >= sold_on) unless explicitly confirmed.
      *
      * @param  list<array<string, mixed>>  $prepared
-     * @param  array<int, list<array{lot: \App\Models\ProductLot|null, livestock_unit_id: int, quantity: string}>>  $selections
+     * @param  array<int, list<array{lot: ProductLot|null, livestock_unit_id: int, quantity: string}>>  $selections
      * @param  list<int>  $unitIds
      * @return list<string>
      */
@@ -601,7 +603,7 @@ final class CreateSale
     }
 
     /**
-     * @param  list<array{lot: \App\Models\ProductLot|null, livestock_unit_id: int, quantity: string}>  $slices
+     * @param  list<array{lot: ProductLot|null, livestock_unit_id: int, quantity: string}>  $slices
      */
     private function createAllocations(
         SaleItem $item,

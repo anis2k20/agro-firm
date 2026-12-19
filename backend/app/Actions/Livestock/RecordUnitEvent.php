@@ -15,9 +15,7 @@ use Illuminate\Validation\ValidationException;
 
 final class RecordUnitEvent
 {
-    public function __construct(private readonly UnitQuantityService $quantity)
-    {
-    }
+    public function __construct(private readonly UnitQuantityService $quantity) {}
 
     /**
      * @param  array<string, mixed>  $data

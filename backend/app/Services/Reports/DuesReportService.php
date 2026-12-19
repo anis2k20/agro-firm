@@ -8,7 +8,6 @@ use App\Models\CustomerLedger;
 use App\Models\Sale;
 use App\Services\Accounting\CustomerLedgerService;
 use App\Services\Accounting\MoneyMath;
-use Illuminate\Database\Eloquent\Builder;
 
 /**
  * Section 9 dues report: per-customer ledger due as of date_to, optional

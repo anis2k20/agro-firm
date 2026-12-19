@@ -3,6 +3,7 @@
 namespace Tests\Feature\M7;
 
 use App\Models\Customer;
+use App\Models\LivestockUnit;
 use App\Models\Sale;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -32,7 +33,7 @@ class SaleAuthorizationTest extends TestCase
     public function test_cashier_can_view_create_and_print_sales(): void
     {
         $cashier = $this->userWithRole('cashier');
-        $unit = \App\Models\LivestockUnit::factory()->create();
+        $unit = LivestockUnit::factory()->create();
         $egg = $this->lotProduct();
         $this->lot($egg, $unit, '100', '2026-12-15');
 
@@ -90,7 +91,7 @@ class SaleAuthorizationTest extends TestCase
     private function saleWithOneLine(): Sale
     {
         $owner = $this->userWithRole('owner');
-        $unit = \App\Models\LivestockUnit::factory()->create();
+        $unit = LivestockUnit::factory()->create();
         $egg = $this->lotProduct();
         $this->lot($egg, $unit, '100', '2026-12-15');
 

@@ -37,8 +37,7 @@ class LivestockUnitController extends Controller
         private readonly UnitQuantityService $quantity,
         private readonly UnitAgeService $age,
         private readonly UnitCostService $unitCosts,
-    ) {
-    }
+    ) {}
 
     public function index(Request $request): View
     {

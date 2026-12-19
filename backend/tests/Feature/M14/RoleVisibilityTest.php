@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\M14;
 
+use App\Enums\UnitEventType;
 use App\Models\Customer;
 use App\Models\LivestockUnit;
 use App\Models\Sale;
@@ -435,7 +436,7 @@ class RoleVisibilityTest extends TestCase
         $this->assertNotEmpty($unitResponse->viewData('supplierOptions'));
         /** @var LivestockUnit $unit */
         $unit = $unitResponse->viewData('unit');
-        $purchaseEvent = $unit->events->firstWhere('type', \App\Enums\UnitEventType::Purchase);
+        $purchaseEvent = $unit->events->firstWhere('type', UnitEventType::Purchase);
         $this->assertNotNull($purchaseEvent);
         $this->assertSame('18000.00', $purchaseEvent->amount);
         $this->assertSame('1200.00', $purchaseEvent->transport_cost);

@@ -4,8 +4,8 @@ namespace Database\Factories;
 
 use App\Models\LivestockUnit;
 use App\Models\Product;
-use App\Models\ProductLot;
 use App\Models\Production;
+use App\Models\ProductLot;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**

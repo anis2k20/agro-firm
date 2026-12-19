@@ -7,10 +7,12 @@ use App\Models\Feeding;
 use App\Models\Item;
 use App\Models\LivestockUnit;
 use App\Models\Pond;
+use App\Models\Purchase;
 use App\Models\Treatment;
 use App\Models\VaccineSchedule;
 use App\Models\WaterLog;
 use App\Services\Accounting\ItemStockService;
+use App\Services\Accounting\UnitCostService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Support\CreatesM1Users;
 use Tests\TestCase;
@@ -127,7 +129,7 @@ class UsageAuthorizationTest extends TestCase
         $worker = $this->userWithRole('worker');
         $unit = LivestockUnit::factory()->create();
         $item = Item::factory()->create(['reorder_level' => '0.000']);
-        $purchase = \App\Models\Purchase::factory()->create();
+        $purchase = Purchase::factory()->create();
         app(ItemStockService::class)->recordInflow($item, '100.000', '50.0000', now()->toDateString(), $purchase);
 
         $this->actingAs($owner)->post('/feedings', [
@@ -192,7 +194,7 @@ class UsageAuthorizationTest extends TestCase
         $owner = $this->userWithRole('owner');
         $unit = LivestockUnit::factory()->create();
         $item = Item::factory()->create(['reorder_level' => '0.000']);
-        $purchase = \App\Models\Purchase::factory()->create();
+        $purchase = Purchase::factory()->create();
         $stock = app(ItemStockService::class);
         $stock->recordInflow($item, '100.000', '20.0000', now()->toDateString(), $purchase);
 
@@ -219,7 +221,7 @@ class UsageAuthorizationTest extends TestCase
         ]);
         Expense::factory()->shared()->create(['amount' => '999.00']);
 
-        $summary = app(\App\Services\Accounting\UnitCostService::class)->summary($unit);
+        $summary = app(UnitCostService::class)->summary($unit);
         $this->assertSame('0.00', $summary['purchase']);
         $this->assertSame('0.00', $summary['transport']);
         $this->assertSame('40.00', $summary['feeding']);

@@ -7,6 +7,7 @@ use App\Enums\BaseUnit;
 use App\Enums\ProductKind;
 use App\Models\LivestockUnit;
 use App\Models\Sale;
+use App\Models\SaleItemAllocation;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Support\Facades\DB;
@@ -84,6 +85,6 @@ class SaleConcurrencyTest extends TestCase
 
         $this->assertSame('30.000', $lot->fresh()->quantity_remaining);
         $this->assertSame(1, Sale::query()->count());
-        $this->assertSame(1, \App\Models\SaleItemAllocation::query()->where('product_lot_id', $lot->id)->count());
+        $this->assertSame(1, SaleItemAllocation::query()->where('product_lot_id', $lot->id)->count());
     }
 }

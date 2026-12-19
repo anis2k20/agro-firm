@@ -1,21 +1,19 @@
 <script setup lang="ts">
-import { useI18n } from 'vue-i18n';
 import { useTheme, type ThemeMode } from '@/composables/useTheme';
 
-const { t } = useI18n();
 const { mode, setTheme } = useTheme();
 
 const options: { value: ThemeMode; label: string }[] = [
-    { value: 'light', label: 'theme.light' },
-    { value: 'dark', label: 'theme.dark' },
-    { value: 'system', label: 'theme.system' },
+    { value: 'light', label: 'Light' },
+    { value: 'dark', label: 'Dark' },
+    { value: 'system', label: 'System' },
 ];
 </script>
 
 <template>
     <div
         role="radiogroup"
-        :aria-label="t('theme.label')"
+        aria-label="Theme"
         class="inline-flex items-center gap-0.5 rounded-lg border border-border bg-muted p-0.5"
     >
         <button
@@ -32,7 +30,7 @@ const options: { value: ThemeMode; label: string }[] = [
             "
             @click="setTheme(option.value)"
         >
-            {{ t(option.label) }}
+            {{ option.label }}
         </button>
     </div>
 </template>

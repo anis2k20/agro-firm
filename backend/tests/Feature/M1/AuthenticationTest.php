@@ -2,8 +2,8 @@
 
 namespace Tests\Feature\M1;
 
-use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Inertia\Testing\AssertableInertia as Assert;
 use Tests\Support\CreatesM1Users;
 use Tests\TestCase;
 
@@ -13,7 +13,9 @@ class AuthenticationTest extends TestCase
 
     public function test_login_page_loads_and_guests_are_redirected_to_login(): void
     {
-        $this->get('/login')->assertOk()->assertSee(__('admin.auth.submit'));
+        $this->get('/login')
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page->component('Auth/Login'));
 
         $this->get('/')->assertRedirect(route('login'));
 
