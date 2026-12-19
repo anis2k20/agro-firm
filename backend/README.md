@@ -13,11 +13,11 @@
 
 Requirements:
 
-- PHP 8.5 with BCMath
+- PHP 8.5 with BCMath (`ext-bcmath`), `pdo_mysql`, `mysqli`, `mbstring`, `openssl`, `xml`, `curl`, `zip`, `intl`, `gd`
 - Composer
-- Node.js 20+ and npm
-- MySQL 9.7 LTS (or SQLite for isolated tests)
-- Nginx or Laravel's local development server
+- Node.js `^22.18.0 || >=24.12.0` and npm
+- MySQL 9.7 LTS (production, demo, and MySQL test database `laravel_test`)
+- Nginx (production) or Laravel's local development server
 
 From the repository root:
 
@@ -37,8 +37,7 @@ Admin: `http://localhost:8000`
 Portal:
 
 ```bash
-cd portal
-cp .env.example .env
+cd frontend
 npm install
 npm run build
 npm run dev -- --host 0.0.0.0 --port 5174
@@ -46,15 +45,45 @@ npm run dev -- --host 0.0.0.0 --port 5174
 
 Portal: `http://localhost:5174`; API: `http://localhost:8000/api/v1`.
 
-Configure the shared Laravel `.env` with `APP_URL`, `APP_TIMEZONE=Asia/Dhaka`,
-`APP_LOCALE=bn`, `APP_FALLBACK_LOCALE=en`, MySQL credentials, and
-`PORTAL_URL=http://localhost:5174`. Set the portal `VITE_API_BASE_URL` to
-`http://localhost:8000/api/v1`. Never commit `.env` or production secrets.
+Configure the shared Laravel `.env` with `APP_KEY`, `APP_URL`,
+`APP_TIMEZONE=Asia/Dhaka`, `APP_LOCALE=bn`, `APP_FALLBACK_LOCALE=en`,
+MySQL credentials (`DB_CONNECTION=mysql`, `DB_HOST`, `DB_PORT=3306`,
+`DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`), and
+`PORTAL_URL=http://localhost:5174`. The portal reads `VITE_API_BASE_URL` from
+`frontend/.env` (copy `frontend/.env.example`); set it to
+`http://localhost:8000/api/v1` locally. Never commit `.env` or production
+secrets. Tests use the separate `laravel_test` database configured in
+`phpunit.xml`:
+
+```bash
+cd backend
+php artisan test
+```
+
+Blade-based admin assets are served from `backend/public/`; run `npm run build`
+in `backend/` only when Vite assets change. Portal production assets are built
+from `frontend/`.
+
+### Roles and permissions
+
+| Role | Access |
+|---|---|
+| Owner | Full access, including cost, profit, reports, and exports |
+| Manager | Operations and reports; cost/profit visibility follows the `reports.profit` permission |
+| Cashier | Sales, collections, vouchers, and customer portal accounts; **no cost/profit** in pages, props, or exports |
+| Worker (কর্মী) | Feedings, treatments, production, and stock operations; **no cost/profit** in pages, props, or exports |
+| Customer (portal) | Own vouchers, sales, dues, and receipts only; no cost or internal data |
+
+Cost and profit data (purchase cost, average/unit cost, treatment/feeding cost
+totals and amounts, profit, supplier cost details) is only rendered for users
+with `reports.profit`. Worker and Cashier accounts must never see those fields
+in HTML, page props, or exported files.
 
 ### Demo users and data
 
-The default seeder creates demo admin roles and users with password `password`.
-The password is for local QA only:
+The default `DatabaseSeeder` creates demo admin roles and users with password
+`password`. Demo credentials are for local QA/staging only; **never deploy demo
+passwords or seeded demo data to production**:
 
 | Role | Email |
 |---|---|
@@ -63,30 +92,46 @@ The password is for local QA only:
 | Cashier | `cashier@example.com` |
 | Worker | `worker@example.com` |
 
-For a realistic month and end-to-end rehearsal, run only outside production:
+It also creates the portal customer account `01711000001` with password
+`password` (synthetic demo data only). For a realistic month and end-to-end
+rehearsal, run only outside production:
 
 ```bash
 cd backend
-php artisan db:seed --class=DatabaseSeeder
 php artisan db:seed --class=DemoMonthSeeder
 ```
 
-The demo seeder is idempotent and exercises purchases, feedings, production,
-sales, due collection, voucher redemption, and a partial return through the
-production actions.
+`DemoMonthSeeder` calls `DatabaseSeeder` itself, is idempotent, and exercises
+purchases, feedings, production, sales, due collection, voucher redemption, and
+a partial return through the production actions. Typical flow:
+buy → feed → produce → sell → collect due → voucher → return → report.
 
 ### VPS deployment
 
-1. Provision Ubuntu/Debian with PHP 8.5-FPM, BCMath, required PHP extensions,
-   Composer, MySQL 9.7, Node/npm, Nginx, Certbot, cron, and a queue supervisor.
+Production must start with a clean database (`php artisan migrate --force`)
+and a securely created Owner account; do **not** run the demo seeders or keep
+the `password` demo accounts on the production server.
+
+1. Provision Ubuntu/Debian with PHP 8.5-FPM plus `bcmath`, `pdo_mysql`,
+   `mysqli`, `mbstring`, `openssl`, `xml`, `curl`, `zip`, `intl`, `gd`,
+   Composer, MySQL 9.7 LTS, Node/npm (for asset builds), Nginx, Certbot,
+   cron, `mysql-client`/`mysqldump`, `supervisor` (or systemd), and `unzip`
+   (plus `p7zip-full` if using encrypted backups).
 2. Create a non-root deploy user and a private application directory under
-   `/var/www/agro-firm`; set `storage/` and `bootstrap/cache/` ownership to the
-   PHP-FPM/Nginx group.
-3. Deploy the repository, copy a production `.env`, set
-   `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL=https://app.example.com`,
-   and configure `PORTAL_URL=https://portal.example.com`.
-4. Install dependencies and build assets:
+   `/var/www/agro-firm`; give `storage/` and `bootstrap/cache/` to the
+   PHP-FPM/Nginx group (e.g. `www-data`) and keep `.env` readable only by the
+   application user.
+3. Create the production database and user, deploy the repository, and create
+   a production `.env` with `APP_ENV=production`, `APP_DEBUG=false`,
+   `APP_KEY`, `APP_URL=https://app.example.com`,
+   `PORTAL_URL=https://portal.example.com`, MySQL credentials,
+   `QUEUE_CONNECTION=database`, `SESSION_DRIVER=database`,
+   `CACHE_STORE=database`, mail settings, `BACKUP_ARCHIVE_PASSWORD`, and
+   `BACKUP_NOTIFICATION_EMAIL`. Set `APP_TIMEZONE=Asia/Dhaka`. Never commit
+   `.env`.
+4. Install dependencies and build both frontends, then migrate:
    ```bash
+   cd /var/www/agro-firm/backend
    composer install --no-dev --optimize-autoloader
    npm ci
    npm run build
@@ -96,20 +141,32 @@ production actions.
    php artisan route:cache
    php artisan view:cache
    ```
-5. Configure Nginx for Laravel on `app.example.com` and the portal static build
-   on `portal.example.com`. Add HTTPS redirect, CSP, `X-Frame-Options: DENY`,
-   `X-Content-Type-Options: nosniff`, and `Referrer-Policy` headers.
-6. Configure Certbot/ACME and verify HTTP-to-HTTPS redirect plus certificate renewal.
-7. Run `php artisan queue:work --tries=3 --timeout=90` under Supervisor or
-   systemd. Restart workers after deployments.
-8. Register `php artisan schedule:run` in cron every minute in the Asia/Dhaka timezone.
-9. Configure private backup storage and `BACKUP_ARCHIVE_PASSWORD`; restrict
-   `.env`, private storage, logs, and database credentials to the application
-   user.
+   Build the portal with `VITE_API_BASE_URL=https://app.example.com/api/v1`
+   in `frontend/.env`, then `cd ../frontend && npm ci && npm run build`.
+5. Configure Nginx for Laravel on `app.example.com` (`root` pointing at
+   `backend/public`, `try_files`, PHP-FPM socket) and serve the portal build on
+   `portal.example.com`. Add an HTTP-to-HTTPS redirect, HSTS, CSP,
+   `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, and
+   `Referrer-Policy` response headers.
+6. Run `certbot --nginx -d app.example.com -d portal.example.com` (or
+   `certbot certonly` + Nginx SSL config), verify HTTPS, and confirm automatic
+   certificate renewal with `certbot renew --dry-run`.
+7. Run `php artisan queue:work --tries=3 --timeout=90` under Supervisor or a
+   systemd unit as the deploy user; enable it on boot and restart workers after
+   each deployment (`php artisan queue:restart`).
+8. Register the scheduler in cron every minute in the Asia/Dhaka timezone:
+   ```cron
+   * * * * * cd /var/www/agro-firm/backend && php artisan schedule:run >> /dev/null 2>&1
+   ```
+9. Configure private backup storage and `BACKUP_ARCHIVE_PASSWORD`; test a
+   restored copy before launch. Restrict `.env`, private storage, logs, and
+   database credentials to the application user. See
+   [Backups](#backups) and [Restore instructions](#restore-instructions).
 
 ### Data-entry rehearsal
 
-Before launch, use the real staff to rehearse this sequence:
+Before launch, use the real staff to rehearse this sequence on a staging copy
+(never production demo data):
 
 1. Buy feed and veterinary items.
 2. Feed a unit and record a treatment/vaccine.
@@ -118,11 +175,13 @@ Before launch, use the real staff to rehearse this sequence:
 5. Issue and redeem a voucher.
 6. Record a partial restock return.
 7. Review unit, sector, and farm reports.
-8. Verify Owner/Manager can see cost and profit, while Worker/Cashier cannot
-   see cost/profit pages or exports.
+8. Verify side by side that Owner/Manager can see cost and profit, while
+   Worker/Cashier accounts cannot see cost/profit fields anywhere — pages,
+   props, or exports.
 
 Record the staff's corrections, permissions, and unresolved workflows before
-production data entry begins.
+production data entry begins. Do not leave demo/rehearsal accounts or data in
+production; create real staff accounts with unique strong passwords.
 
 ## AFMS operations: scheduler, queue, backups & restore
 

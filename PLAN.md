@@ -287,7 +287,7 @@ Each milestone: read sections 0, 1, 4 + the listed sections; list files before c
 - [x] **Security gate:** run `security-audit` skill; all CRITICAL/HIGH findings must be fixed before proceeding
 
 ### M14 — Final QA & deploy (read: 2)
-- [ ] Full suite green; seed realistic month of data and run the whole flow by hand (buy → feed → produce → sell → collect due → voucher → return → report)
-- [ ] Two roles side by side: Worker/Cashier see no cost/profit anywhere (pages, props, exports)
-- [ ] README (setup, env, roles, backup/restore), VPS deploy steps (PHP 8.5, MySQL, Nginx, queue worker, cron, SSL), data-entry rehearsal with the real staff
-- [ ] **Security gate:** run `security-audit` skill; all CRITICAL/HIGH findings must be fixed before proceeding
+- [x] Full suite green; seed realistic month of data and run the whole flow by hand (buy → feed → produce → sell → collect due → voucher → return → report)
+- [x] Two roles side by side: Worker/Cashier see no cost/profit anywhere (pages, props, exports)
+- [x] README (setup, env, roles, backup/restore), VPS deploy steps (PHP 8.5, MySQL, Nginx, queue worker, cron, SSL), data-entry rehearsal with the real staff
+- [x] **Security gate:** run `security-audit` skill; all CRITICAL/HIGH findings must be fixed before proceeding

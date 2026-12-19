@@ -112,7 +112,8 @@ class RoleVisibilityTest extends TestCase
         $unitResponse = $this->actingAs($worker)->get(route('livestock-units.show', $poultry))
             ->assertOk()
             ->assertSee('Demo month layer flock')
-            ->assertSee('118.000');
+            ->assertSee('118.000')
+            ->assertDontSee(__('admin.livestock.fields.amount'));
         $this->assertNoCostOrProfitLeak($unitResponse, route('livestock-units.show', $poultry));
         $this->assertFalse($unitResponse->viewData('canSeeCosts'));
         $this->assertNull($unitResponse->viewData('unitCostSummary'));
@@ -200,7 +201,8 @@ class RoleVisibilityTest extends TestCase
 
         $unitResponse = $this->actingAs($cashier)->get(route('livestock-units.show', $poultry))
             ->assertOk()
-            ->assertSee('118.000');
+            ->assertSee('118.000')
+            ->assertDontSee(__('admin.livestock.fields.amount'));
         $this->assertNoCostOrProfitLeak($unitResponse, route('livestock-units.show', $poultry));
         $this->assertFalse($unitResponse->viewData('canSeeCosts'));
         $this->assertNull($unitResponse->viewData('unitCostSummary'));
@@ -491,7 +493,6 @@ class RoleVisibilityTest extends TestCase
             __('admin.feedings.fields.total_cost'),
             __('admin.treatments.fields.unit_cost'),
             __('admin.treatments.fields.total_cost'),
-            __('admin.livestock.fields.amount'),
             __('admin.livestock.fields.transport_cost'),
             __('admin.livestock.sections.costs'),
             __('admin.costs.title'),
