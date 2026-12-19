@@ -152,12 +152,31 @@ class UsageAuthorizationTest extends TestCase
         // Owner sees snapshot costs, totals and Costs tab.
         $ownerFeeding = $this->actingAs($owner)->get('/feedings');
         $ownerFeeding->assertOk();
+        $ownerFeeding->assertInertia(fn (Assert $page) => $page
+            ->component('Feedings/Index')
+            ->where('can.see_costs', true)
+            ->where('labels.unit_cost', __('admin.feedings.fields.unit_cost'))
+            ->where('labels.total_cost', __('admin.feedings.fields.total_cost'))
+            ->where('records.data', fn ($rows): bool => collect($rows)->contains(
+                fn (array $row): bool => ($row['unit_cost'] ?? null) === '50.0000'
+                    && ($row['total_cost'] ?? null) === '100.00'
+            ))
+        );
         $ownerFeeding->assertSee('50.0000');
         $ownerFeeding->assertSee('100.00');
-        $ownerFeeding->assertSee(__('admin.feedings.fields.total_cost'));
 
         $ownerTreatment = $this->actingAs($owner)->get('/treatments');
         $ownerTreatment->assertOk();
+        $ownerTreatment->assertInertia(fn (Assert $page) => $page
+            ->component('Treatments/Index')
+            ->where('can.see_costs', true)
+            ->where('labels.unit_cost', __('admin.treatments.fields.unit_cost'))
+            ->where('labels.total_cost', __('admin.treatments.fields.total_cost'))
+            ->where('records.data', fn ($rows): bool => collect($rows)->contains(
+                fn (array $row): bool => ($row['unit_cost'] ?? null) === '50.0000'
+                    && ($row['total_cost'] ?? null) === '50.00'
+            ))
+        );
         $ownerTreatment->assertSee('50.0000');
         $ownerTreatment->assertSee('50.00');
 
@@ -177,12 +196,32 @@ class UsageAuthorizationTest extends TestCase
         // Worker sees the feedings/treatments lists and tabs but no cost data or Costs tab.
         $workerFeeding = $this->actingAs($worker)->get('/feedings');
         $workerFeeding->assertOk();
+        $workerFeeding->assertInertia(fn (Assert $page) => $page
+            ->component('Feedings/Index')
+            ->where('can.see_costs', false)
+            ->missing('labels.unit_cost')
+            ->missing('labels.total_cost')
+            ->where('records.data', fn ($rows): bool => collect($rows)->every(
+                fn (array $row): bool => ! array_key_exists('unit_cost', $row)
+                    && ! array_key_exists('total_cost', $row)
+            ))
+        );
         $workerFeeding->assertDontSee('50.0000');
         $workerFeeding->assertDontSee('100.00');
         $workerFeeding->assertDontSee(__('admin.feedings.fields.total_cost'));
 
         $workerTreatment = $this->actingAs($worker)->get('/treatments');
         $workerTreatment->assertOk();
+        $workerTreatment->assertInertia(fn (Assert $page) => $page
+            ->component('Treatments/Index')
+            ->where('can.see_costs', false)
+            ->missing('labels.unit_cost')
+            ->missing('labels.total_cost')
+            ->where('records.data', fn ($rows): bool => collect($rows)->every(
+                fn (array $row): bool => ! array_key_exists('unit_cost', $row)
+                    && ! array_key_exists('total_cost', $row)
+            ))
+        );
         $workerTreatment->assertDontSee('50.0000');
         $workerTreatment->assertDontSee(__('admin.treatments.fields.total_cost'));
 

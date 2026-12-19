@@ -12,17 +12,26 @@ use App\Models\Item;
 use App\Models\LivestockUnit;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\View\View;
+use Inertia\Inertia;
+use Inertia\Response as InertiaResponse;
 
 class FeedingController extends Controller
 {
-    public function index(Request $request): View
+    public function index(Request $request): InertiaResponse
     {
         $this->authorize('viewAny', Feeding::class);
 
         $selectedUnitId = filter_var($request->query('livestock_unit_id'), FILTER_VALIDATE_INT);
         $selectedUnitId = $selectedUnitId === false ? null : $selectedUnitId;
-        $canSeeCosts = $request->user()->can('reports.profit');
+        if ($selectedUnitId !== null && $selectedUnitId <= 0) {
+            $selectedUnitId = null;
+        }
+
+        $user = $request->user();
+        $canSeeCosts = $user->can('reports.profit');
+        $canVoid = $user->can('rows.void');
+        $isBn = app()->getLocale() === 'bn';
+
         $columns = [
             'id',
             'livestock_unit_id',
@@ -43,8 +52,11 @@ class FeedingController extends Controller
 
         $feedings = Feeding::query()
             ->select($columns)
-            ->with(['livestockUnit', 'item', 'voider'])
-            ->when($selectedUnitId !== null && $selectedUnitId > 0, function ($query) use ($selectedUnitId): void {
+            ->with([
+                'livestockUnit:id,code',
+                'item:id,name_bn,name_en',
+            ])
+            ->when($selectedUnitId !== null, function ($query) use ($selectedUnitId): void {
                 $query->where('livestock_unit_id', $selectedUnitId);
             })
             ->orderByDesc('fed_on')
@@ -52,15 +64,84 @@ class FeedingController extends Controller
             ->paginate(20)
             ->withQueryString();
 
-        return view('admin.feedings.index', [
-            'feedings' => $feedings,
-            'unitOptions' => $this->unitOptions(),
-            'itemOptions' => $this->itemOptions(),
+        $labels = [
+            'quick_entry' => __('admin.feedings.quick_entry'),
+            'record' => __('admin.feedings.record'),
+            'list_title' => __('admin.feedings.list_title'),
+            'empty' => __('admin.feedings.empty'),
+            'filter' => __('admin.common.filter'),
+            'reset' => __('admin.common.reset'),
+            'none' => __('admin.common.none'),
+            'active' => __('admin.common.active'),
+            'actions' => __('admin.common.actions'),
+            'previous' => __('admin.common.previous'),
+            'next' => __('admin.common.next'),
+            'date' => __('admin.feedings.fields.date'),
+            'unit' => __('admin.feedings.fields.unit'),
+            'item' => __('admin.feedings.fields.item'),
+            'quantity' => __('admin.feedings.fields.quantity'),
+            'notes' => __('admin.feedings.fields.notes'),
+            'status' => __('admin.feedings.fields.status'),
+            'voided' => __('admin.feedings.fields.voided'),
+            'void_reason' => __('admin.feedings.fields.void_reason'),
+            'void_action' => __('admin.feedings.fields.void_action'),
+        ];
+
+        if ($canSeeCosts) {
+            $labels['unit_cost'] = __('admin.feedings.fields.unit_cost');
+            $labels['total_cost'] = __('admin.feedings.fields.total_cost');
+        }
+
+        return Inertia::render('Feedings/Index', [
+            'title' => __('admin.feedings.title'),
+            'hint' => __('admin.feedings.quick_hint'),
+            'filters' => ['livestock_unit_id' => $selectedUnitId],
+            'options' => [
+                'units' => $this->unitOptions(),
+                'items' => $this->itemOptions(),
+            ],
+            'records' => $feedings->through(function (Feeding $feeding) use ($canSeeCosts, $canVoid, $isBn): array {
+                $unit = $feeding->livestockUnit;
+                $item = $feeding->item;
+                $isVoided = $feeding->isVoided();
+
+                $row = [
+                    'id' => $feeding->getKey(),
+                    'fed_on' => $feeding->fed_on?->format('d/m/Y'),
+                    'livestock_unit_code' => $unit?->code,
+                    'unit_show_url' => $unit !== null ? route('livestock-units.show', $unit) : null,
+                    'item_name' => $item !== null
+                        ? ($isBn ? $item->name_bn : $item->name_en)
+                        : null,
+                    'quantity' => $feeding->quantity,
+                    'notes' => $feeding->notes,
+                    'is_voided' => $isVoided,
+                    'void_reason' => $feeding->void_reason,
+                    'voided_at' => $feeding->voided_at?->format('d/m/Y H:i'),
+                ];
+
+                if ($canSeeCosts) {
+                    $row['unit_cost'] = $feeding->unit_cost;
+                    $row['total_cost'] = $feeding->total_cost;
+                }
+
+                if ($canVoid && ! $isVoided) {
+                    $row['void_url'] = route('feedings.void', $feeding);
+                }
+
+                return $row;
+            }),
             'today' => now()->toDateString(),
-            'selectedUnitId' => $selectedUnitId,
-            'canManage' => $request->user()->can('feedings.manage'),
-            'canVoid' => $request->user()->can('rows.void'),
-            'canSeeCosts' => $canSeeCosts,
+            'can' => [
+                'manage' => $user->can('feedings.manage'),
+                'void' => $canVoid,
+                'see_costs' => $canSeeCosts,
+            ],
+            'urls' => [
+                'index' => route('feedings.index'),
+                'store' => route('feedings.store'),
+            ],
+            'labels' => $labels,
         ]);
     }
 

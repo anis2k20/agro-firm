@@ -93,27 +93,29 @@ class RoleVisibilityTest extends TestCase
             ->assertSee('Demo morning feed - poultry')
             ->assertSee('15.000');
         $this->assertNoCostOrProfitLeak($feedingsResponse, route('feedings.index'));
-        $this->assertFalse($feedingsResponse->viewData('canSeeCosts'));
-        $feedings = $feedingsResponse->viewData('feedings');
-        $this->assertCount(3, $feedings);
-        foreach ($feedings as $feeding) {
-            $attributes = $feeding->getAttributes();
-            $this->assertArrayNotHasKey('unit_cost', $attributes);
-            $this->assertArrayNotHasKey('total_cost', $attributes);
-        }
+        $feedingsResponse->assertInertia(fn (Assert $page) => $page
+            ->component('Feedings/Index')
+            ->where('can.see_costs', false)
+            ->missing('labels.unit_cost')
+            ->missing('labels.total_cost')
+            ->has('records.data', 3)
+            ->where('records.data', fn ($rows): bool => collect($rows)->every(fn (array $row): bool => ! array_key_exists('unit_cost', $row)
+                && ! array_key_exists('total_cost', $row)))
+        );
 
         $treatmentsResponse = $this->actingAs($worker)->get(route('treatments.index'))
             ->assertOk()
             ->assertSee('Demo Newcastle booster');
         $this->assertNoCostOrProfitLeak($treatmentsResponse, route('treatments.index'));
-        $this->assertFalse($treatmentsResponse->viewData('canSeeCosts'));
-        $treatments = $treatmentsResponse->viewData('treatments');
-        $this->assertCount(2, $treatments);
-        foreach ($treatments as $treatment) {
-            $attributes = $treatment->getAttributes();
-            $this->assertArrayNotHasKey('unit_cost', $attributes);
-            $this->assertArrayNotHasKey('total_cost', $attributes);
-        }
+        $treatmentsResponse->assertInertia(fn (Assert $page) => $page
+            ->component('Treatments/Index')
+            ->where('can.see_costs', false)
+            ->missing('labels.unit_cost')
+            ->missing('labels.total_cost')
+            ->has('records.data', 2)
+            ->where('records.data', fn ($rows): bool => collect($rows)->every(fn (array $row): bool => ! array_key_exists('unit_cost', $row)
+                && ! array_key_exists('total_cost', $row)))
+        );
 
         $unitResponse = $this->actingAs($worker)->get(route('livestock-units.show', $poultry))
             ->assertOk()
@@ -414,23 +416,31 @@ class RoleVisibilityTest extends TestCase
 
         $feedings = $this->actingAs($owner)->get(route('feedings.index'))
             ->assertOk()
-            ->assertSee(__('admin.feedings.fields.unit_cost'))
-            ->assertSee(__('admin.feedings.fields.total_cost'))
             ->assertSee('793.75');
-        foreach ($feedings->viewData('feedings') as $feeding) {
-            $this->assertArrayHasKey('unit_cost', $feeding->getAttributes());
-            $this->assertArrayHasKey('total_cost', $feeding->getAttributes());
-        }
+        $feedings->assertInertia(fn (Assert $page) => $page
+            ->component('Feedings/Index')
+            ->where('can.see_costs', true)
+            ->where('labels.unit_cost', __('admin.feedings.fields.unit_cost'))
+            ->where('labels.total_cost', __('admin.feedings.fields.total_cost'))
+            ->where('records.data', fn ($rows): bool => collect($rows)->isNotEmpty()
+                && collect($rows)->every(fn (array $row): bool => array_key_exists('unit_cost', $row)
+                    && array_key_exists('total_cost', $row))
+                && collect($rows)->contains(fn (array $row): bool => ($row['total_cost'] ?? null) === '793.75'))
+        );
 
         $treatments = $this->actingAs($owner)->get(route('treatments.index'))
             ->assertOk()
-            ->assertSee(__('admin.treatments.fields.unit_cost'))
-            ->assertSee(__('admin.treatments.fields.total_cost'))
             ->assertSee('36.50');
-        foreach ($treatments->viewData('treatments') as $treatment) {
-            $this->assertArrayHasKey('unit_cost', $treatment->getAttributes());
-            $this->assertArrayHasKey('total_cost', $treatment->getAttributes());
-        }
+        $treatments->assertInertia(fn (Assert $page) => $page
+            ->component('Treatments/Index')
+            ->where('can.see_costs', true)
+            ->where('labels.unit_cost', __('admin.treatments.fields.unit_cost'))
+            ->where('labels.total_cost', __('admin.treatments.fields.total_cost'))
+            ->where('records.data', fn ($rows): bool => collect($rows)->isNotEmpty()
+                && collect($rows)->every(fn (array $row): bool => array_key_exists('unit_cost', $row)
+                    && array_key_exists('total_cost', $row))
+                && collect($rows)->contains(fn (array $row): bool => ($row['total_cost'] ?? null) === '36.50'))
+        );
 
         $unitResponse = $this->actingAs($owner)->get(route('livestock-units.show', $poultry))
             ->assertOk()

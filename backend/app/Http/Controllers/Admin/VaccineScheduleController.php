@@ -13,28 +13,88 @@ use App\Models\VaccineSchedule;
 use App\Support\AuditLogger;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
-use Illuminate\View\View;
+use Inertia\Inertia;
+use Inertia\Response as InertiaResponse;
 
 class VaccineScheduleController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): InertiaResponse
     {
         $this->authorize('viewAny', VaccineSchedule::class);
 
+        $user = $request->user();
+        $canManage = $user->can('treatments.manage');
+        $isBn = app()->getLocale() === 'bn';
+
         $schedules = VaccineSchedule::query()
-            ->with(['livestockUnit', 'item', 'creator'])
+            ->with([
+                'livestockUnit:id,code',
+                'item:id,name_bn,name_en',
+            ])
             ->orderBy('due_on')
             ->orderBy('id')
             ->paginate(25);
 
-        return view('admin.vaccine-schedules.index', [
-            'schedules' => $schedules,
-            'unitOptions' => $this->unitOptions(),
-            'itemOptions' => $this->itemOptions(),
+        return Inertia::render('VaccineSchedules/Index', [
+            'title' => __('admin.vaccine_schedules.title'),
+            'hint' => __('admin.vaccine_schedules.create_hint'),
+            'options' => [
+                'units' => $this->unitOptions(),
+                'items' => $this->itemOptions(),
+            ],
+            'records' => $schedules->through(function (VaccineSchedule $schedule) use ($canManage, $isBn): array {
+                $unit = $schedule->livestockUnit;
+                $item = $schedule->item;
+                $status = $schedule->status;
+
+                $row = [
+                    'id' => $schedule->getKey(),
+                    'livestock_unit_code' => $unit?->code,
+                    'unit_show_url' => $unit !== null ? route('livestock-units.show', $unit) : null,
+                    'title' => $schedule->title,
+                    'item_name' => $item !== null
+                        ? ($isBn ? $item->name_bn : $item->name_en)
+                        : null,
+                    'due_on' => $schedule->due_on?->format('d/m/Y'),
+                    'status' => $status->value,
+                    'status_label' => $status->label(),
+                ];
+
+                if ($canManage && $status === VaccineScheduleStatus::Pending) {
+                    $row['status_url'] = route('vaccine-schedules.status', $schedule);
+                }
+
+                return $row;
+            }),
             'today' => now()->toDateString(),
-            'canManage' => auth()->user()?->can('treatments.manage') ?? false,
+            'can' => [
+                'manage' => $canManage,
+            ],
+            'urls' => [
+                'index' => route('vaccine-schedules.index'),
+                'store' => route('vaccine-schedules.store'),
+            ],
+            'labels' => [
+                'new' => __('admin.vaccine_schedules.new'),
+                'list_title' => __('admin.vaccine_schedules.list_title'),
+                'empty' => __('admin.vaccine_schedules.empty'),
+                'unit' => __('admin.vaccine_schedules.fields.unit'),
+                'item' => __('admin.vaccine_schedules.fields.item'),
+                'title' => __('admin.vaccine_schedules.fields.title'),
+                'due_on' => __('admin.vaccine_schedules.fields.due_on'),
+                'status' => __('admin.vaccine_schedules.fields.status'),
+                'mark_done' => __('admin.vaccine_schedules.fields.mark_done'),
+                'mark_skipped' => __('admin.vaccine_schedules.fields.mark_skipped'),
+                'no_item' => __('admin.vaccine_schedules.fields.no_item'),
+                'actions' => __('admin.common.actions'),
+                'save' => __('admin.common.save'),
+                'none' => __('admin.common.none'),
+                'previous' => __('admin.common.previous'),
+                'next' => __('admin.common.next'),
+            ],
         ]);
     }
 
