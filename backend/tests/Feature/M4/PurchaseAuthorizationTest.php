@@ -4,6 +4,7 @@ namespace Tests\Feature\M4;
 
 use App\Models\Purchase;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Inertia\Testing\AssertableInertia as Assert;
 use Tests\Support\CreatesM1Users;
 use Tests\TestCase;
 
@@ -82,13 +83,19 @@ class PurchaseAuthorizationTest extends TestCase
         $this->actingAs($owner)
             ->get('/dashboard')
             ->assertOk()
-            ->assertSee(route('stock.index'))
-            ->assertSee(route('purchases.index'));
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Dashboard/Index')
+                ->where('auth.permissions', fn ($permissions): bool => collect($permissions)->contains('stock.view')
+                    && collect($permissions)->contains('purchases.view'))
+            );
 
         $this->actingAs($worker)
             ->get('/dashboard')
             ->assertOk()
-            ->assertSee(route('stock.index'))
-            ->assertDontSee(route('purchases.index'));
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Dashboard/Index')
+                ->where('auth.permissions', fn ($permissions): bool => collect($permissions)->contains('stock.view')
+                    && ! collect($permissions)->contains('purchases.view'))
+            );
     }
 }

@@ -8,6 +8,7 @@ use App\Models\Purchase;
 use App\Models\Supplier;
 use App\Services\Accounting\ItemStockService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Inertia\Testing\AssertableInertia as Assert;
 use Tests\Support\CreatesM1Users;
 use Tests\TestCase;
 
@@ -42,13 +43,35 @@ class StockOverviewTest extends TestCase
 
         $response = $this->actingAs($owner)->get('/stock');
 
-        $response->assertOk();
-        $response->assertSee('Layer feed');
-        $response->assertSee('80.000');
-        $response->assertSee('50.0000');
-        $response->assertSee('Vitamin B');
-        $response->assertSee('In stock');
-        $response->assertSee('Low stock');
+        $response->assertOk()->assertInertia(fn (Assert $page) => $page
+            ->component('Stock/Index')
+            ->where('title', __('admin.stock.title'))
+            ->where('hint', __('admin.purchases.create_hint'))
+            ->where('can.see_costs', true)
+            ->where('labels.item', __('admin.stock.fields.item'))
+            ->where('labels.average_cost', __('admin.stock.fields.average_cost'))
+            ->where('labels.low_stock', __('admin.stock.low_stock'))
+            ->where('labels.in_stock', __('admin.stock.in_stock'))
+            ->has('records.data', 2)
+            ->where('records.total', 2)
+            ->where('records.data.0.name', 'Layer feed')
+            ->where('records.data.0.quantity', '80.000')
+            ->where('records.data.0.average_cost', '50.0000')
+            ->where('records.data.0.is_low', false)
+            ->where('records.data.1.name', 'Vitamin B')
+            ->where('records.data.1.quantity', '0.000')
+            ->where('records.data.1.average_cost', '0.0000')
+            ->where('records.data.1.is_low', true)
+            ->missing('items')
+            ->missing('snapshots')
+        );
+
+        $response->assertSee('Layer feed')
+            ->assertSee('80.000')
+            ->assertSee('50.0000')
+            ->assertSee('Vitamin B')
+            ->assertSee('In stock')
+            ->assertSee('Low stock');
     }
 
     public function test_average_cost_is_hidden_from_roles_without_profit_permission(): void
@@ -67,16 +90,27 @@ class StockOverviewTest extends TestCase
         ])->assertRedirect();
 
         $ownerView = $this->actingAs($owner)->get('/stock');
-        $ownerView->assertOk();
+        $ownerView->assertOk()->assertInertia(fn (Assert $page) => $page
+            ->component('Stock/Index')
+            ->where('can.see_costs', true)
+            ->where('labels.average_cost', __('admin.stock.fields.average_cost'))
+            ->where('records.data.0.average_cost', '50.0000')
+        );
         $ownerView->assertSee('50.0000');
-        $ownerView->assertSee('Average cost (৳)');
 
         foreach (['cashier', 'worker'] as $role) {
             $user = $this->userWithRole($role);
 
             $response = $this->actingAs($user)->get('/stock');
 
-            $response->assertOk();
+            $response->assertOk()->assertInertia(fn (Assert $page) => $page
+                ->component('Stock/Index')
+                ->where('can.see_costs', false)
+                ->missing('labels.average_cost')
+                ->missing('records.data.0.average_cost')
+                ->where('records.data.0.name', 'Layer feed')
+                ->where('records.data.0.quantity', '100.000')
+            );
             $response->assertSee('Layer feed');
             $response->assertSee('100.000');
             $response->assertDontSee('50.0000');
@@ -91,6 +125,10 @@ class StockOverviewTest extends TestCase
         $this->actingAs($owner)
             ->get('/stock')
             ->assertOk()
-            ->assertSee('No items found. Add items under Master data first.');
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Stock/Index')
+                ->where('records.data', [])
+                ->where('labels.empty', 'No items found. Add items under Master data first.')
+            );
     }
 }

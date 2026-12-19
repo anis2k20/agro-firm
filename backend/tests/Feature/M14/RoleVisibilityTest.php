@@ -80,12 +80,13 @@ class RoleVisibilityTest extends TestCase
             ->assertSee('Layer Feed')
             ->assertSee('255.000');
         $this->assertNoCostOrProfitLeak($stockResponse, route('stock.index'));
-        $this->assertFalse($stockResponse->viewData('canSeeCosts'));
-        $snapshots = $stockResponse->viewData('snapshots');
-        $this->assertNotEmpty($snapshots);
-        foreach ($snapshots as $snapshot) {
-            $this->assertArrayNotHasKey('average_cost', $snapshot);
-        }
+        $stockResponse->assertInertia(fn (Assert $page) => $page
+            ->component('Stock/Index')
+            ->where('can.see_costs', false)
+            ->missing('labels.average_cost')
+            ->where('records.data', fn ($rows): bool => collect($rows)->isNotEmpty()
+                && collect($rows)->every(fn (array $row): bool => ! array_key_exists('average_cost', $row)))
+        );
 
         $feedingsResponse = $this->actingAs($worker)->get(route('feedings.index'))
             ->assertOk()
@@ -194,10 +195,13 @@ class RoleVisibilityTest extends TestCase
             ->assertSee('Layer Feed')
             ->assertSee('255.000');
         $this->assertNoCostOrProfitLeak($stockResponse, route('stock.index'));
-        $this->assertFalse($stockResponse->viewData('canSeeCosts'));
-        foreach ($stockResponse->viewData('snapshots') as $snapshot) {
-            $this->assertArrayNotHasKey('average_cost', $snapshot);
-        }
+        $stockResponse->assertInertia(fn (Assert $page) => $page
+            ->component('Stock/Index')
+            ->where('can.see_costs', false)
+            ->missing('labels.average_cost')
+            ->where('records.data', fn ($rows): bool => collect($rows)->isNotEmpty()
+                && collect($rows)->every(fn (array $row): bool => ! array_key_exists('average_cost', $row)))
+        );
 
         $unitResponse = $this->actingAs($cashier)->get(route('livestock-units.show', $poultry))
             ->assertOk()
@@ -398,12 +402,15 @@ class RoleVisibilityTest extends TestCase
 
         $stock = $this->actingAs($owner)->get(route('stock.index'))
             ->assertOk()
-            ->assertSee(__('admin.stock.fields.average_cost'))
             ->assertSee('52.9167');
-        $this->assertTrue($stock->viewData('canSeeCosts'));
-        $snapshots = $stock->viewData('snapshots');
-        $feedItem = collect($snapshots)->first(fn (array $snapshot): bool => isset($snapshot['average_cost']) && $snapshot['average_cost'] === '52.9167');
-        $this->assertNotNull($feedItem);
+        $stock->assertInertia(fn (Assert $page) => $page
+            ->component('Stock/Index')
+            ->where('can.see_costs', true)
+            ->where('labels.average_cost', __('admin.stock.fields.average_cost'))
+            ->where('records.data', fn ($rows): bool => collect($rows)->contains(
+                fn (array $row): bool => ($row['average_cost'] ?? null) === '52.9167'
+            ))
+        );
 
         $feedings = $this->actingAs($owner)->get(route('feedings.index'))
             ->assertOk()
