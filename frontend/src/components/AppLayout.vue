@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { RouterLink, RouterView, useRouter } from 'vue-router'
+import { RouterLink, RouterView, useRoute, useRouter } from 'vue-router'
 import AppButton from './AppButton.vue'
 import LocaleSwitch from './LocaleSwitch.vue'
 import { useI18n } from '@/composables/useI18n'
 import { useAuthStore } from '@/stores/auth'
 
 const router = useRouter()
+const route = useRoute()
 const { t } = useI18n()
 const auth = useAuthStore()
 
@@ -15,6 +16,10 @@ const navItems = [
   { name: 'vouchers', label: 'nav.vouchers' },
   { name: 'stock', label: 'nav.stock' },
 ] as const
+
+function isNavItemActive(name: (typeof navItems)[number]['name']): boolean {
+  return route.name === name || (name === 'purchases' && route.name === 'purchase-detail')
+}
 
 async function handleLogout(): Promise<void> {
   await auth.logout()
@@ -46,7 +51,10 @@ async function handleLogout(): Promise<void> {
             :key="item.name"
             :to="{ name: item.name }"
             class="flex min-h-11 items-center rounded-lg px-3 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
-            active-class="bg-secondary text-secondary-foreground"
+            active-class=""
+            exact-active-class=""
+            :class="isNavItemActive(item.name) ? 'bg-secondary text-secondary-foreground' : ''"
+            :aria-current="isNavItemActive(item.name) ? 'page' : undefined"
           >
             {{ t(item.label) }}
           </RouterLink>
@@ -68,7 +76,10 @@ async function handleLogout(): Promise<void> {
           :key="item.name"
           :to="{ name: item.name }"
           class="flex min-h-14 flex-col items-center justify-center px-1 text-xs font-medium text-muted-foreground"
-          active-class="text-primary"
+          active-class=""
+          exact-active-class=""
+          :class="isNavItemActive(item.name) ? 'text-primary' : ''"
+          :aria-current="isNavItemActive(item.name) ? 'page' : undefined"
         >
           {{ t(item.label) }}
         </RouterLink>

@@ -20,7 +20,9 @@ use App\Models\UnitEvent;
 use App\Models\VoucherRedemption;
 use App\Services\Accounting\CustomerLedgerService;
 use App\Services\Accounting\VoucherService;
+use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Tests\Support\BuildsPortalData;
 use Tests\TestCase;
 
@@ -45,8 +47,15 @@ class PortalApiEndpointsTest extends TestCase
 
         $vouchers = app(VoucherService::class);
         $vouchers->issue($customer, '100.00', '2026-12-15', VoucherSource::Manual, expiresOn: '2027-03-15');
+        $vouchers->issue($customer, '50.00', '2026-12-15', VoucherSource::Manual, expiresOn: '2027-03-15');
 
         $token = $this->portalToken($account);
+        $redemptionQueries = 0;
+        DB::listen(function (QueryExecuted $query) use (&$redemptionQueries): void {
+            if (str_contains(strtolower($query->sql), 'voucher_redemptions')) {
+                $redemptionQueries++;
+            }
+        });
 
         $response = $this->withToken($token)->getJson('/api/v1/me');
 
@@ -59,8 +68,9 @@ class PortalApiEndpointsTest extends TestCase
             ->assertJsonPath('data.name', $customer->name)
             ->assertJsonPath('data.phone', $account->phone)
             ->assertJsonPath('data.total_due', '180.00')
-            ->assertJsonPath('data.voucher_balance', '100.00');
+            ->assertJsonPath('data.voucher_balance', '150.00');
 
+        $this->assertSame(1, $redemptionQueries);
         $this->assertNoForbiddenKeys($response->json());
         $this->assertArrayNotHasKey('credit_limit', $response->json('data'));
     }
@@ -324,29 +334,44 @@ class PortalApiEndpointsTest extends TestCase
             VoucherSource::Manual,
             expiresOn: '2027-03-15',
         );
+        $secondVoucher = app(VoucherService::class)->issue(
+            $customer,
+            '75.00',
+            '2026-12-15',
+            VoucherSource::Manual,
+            expiresOn: '2027-03-15',
+        );
 
         $token = $this->portalToken($account);
+        $redemptionQueries = 0;
+        DB::listen(function (QueryExecuted $query) use (&$redemptionQueries): void {
+            if (str_contains(strtolower($query->sql), 'voucher_redemptions')) {
+                $redemptionQueries++;
+            }
+        });
+
         $response = $this->withToken($token)->getJson('/api/v1/vouchers');
 
         $response->assertOk()
             ->assertExactJsonStructure([
                 'success',
                 'message',
-                'data' => [[
-                    'code',
-                    'amount',
-                    'balance',
-                    'expires_on',
-                    'status',
-                ]],
+                'data' => [
+                    ['code', 'amount', 'balance', 'expires_on', 'status'],
+                    ['code', 'amount', 'balance', 'expires_on', 'status'],
+                ],
             ])
-            ->assertJsonPath('data.0.code', $voucher->code)
-            ->assertJsonPath('data.0.amount', '500.00')
-            ->assertJsonPath('data.0.balance', '300.00')
+            ->assertJsonPath('data.0.code', $secondVoucher->code)
+            ->assertJsonPath('data.0.amount', '75.00')
+            ->assertJsonPath('data.0.balance', '75.00')
+            ->assertJsonPath('data.1.code', $voucher->code)
+            ->assertJsonPath('data.1.amount', '500.00')
+            ->assertJsonPath('data.1.balance', '300.00')
             ->assertJsonPath('data.0.expires_on', '2027-03-15')
             ->assertJsonPath('data.0.status', 'active')
             ->assertJsonMissing(['code' => $foreignVoucher->code]);
 
+        $this->assertSame(1, $redemptionQueries);
         $this->assertNoForbiddenKeys($response->json());
     }
 

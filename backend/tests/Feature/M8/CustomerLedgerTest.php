@@ -3,6 +3,7 @@
 namespace Tests\Feature\M8;
 
 use App\Enums\BaseUnit;
+use App\Enums\LedgerEntryType;
 use App\Enums\ProductKind;
 use App\Enums\VoucherSource;
 use App\Models\Customer;
@@ -12,7 +13,9 @@ use App\Models\Payment;
 use App\Models\Sale;
 use App\Services\Accounting\CustomerLedgerService;
 use App\Services\Accounting\VoucherService;
+use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\Support\BuildsSaleData;
 use Tests\Support\CreatesM1Users;
@@ -21,6 +24,30 @@ use Tests\TestCase;
 class CustomerLedgerTest extends TestCase
 {
     use BuildsSaleData, CreatesM1Users, RefreshDatabase;
+
+    public function test_current_due_reads_the_latest_indexed_balance_snapshot(): void
+    {
+        $customer = Customer::factory()->create();
+        $ledger = app(CustomerLedgerService::class);
+        $ledger->debit($customer, LedgerEntryType::Adjustment, '2026-12-15', '125.00');
+        $ledger->credit($customer, LedgerEntryType::Adjustment, '2026-12-15', '25.00');
+
+        $queries = [];
+        DB::listen(function (QueryExecuted $query) use (&$queries): void {
+            if (str_contains(strtolower($query->sql), 'customer_ledger')) {
+                $queries[] = strtolower($query->sql);
+            }
+        });
+
+        $this->assertSame('100.00', $ledger->currentDue($customer));
+        $this->assertCount(1, $queries);
+        $this->assertStringContainsString('balance_after', $queries[0]);
+        $this->assertStringNotContainsString('debit', $queries[0]);
+        $this->assertStringNotContainsString('credit', $queries[0]);
+        $this->assertStringContainsString('order by', $queries[0]);
+        $this->assertStringContainsString('desc', $queries[0]);
+        $this->assertStringContainsString('limit 1', $queries[0]);
+    }
 
     public function test_ledger_balance_equals_the_sum_of_all_entry_types(): void
     {

@@ -23,19 +23,12 @@ final class CustomerLedgerService
 {
     public function currentDue(Customer $customer): string
     {
-        $entries = CustomerLedger::query()
+        $balance = CustomerLedger::query()
             ->where('customer_id', $customer->getKey())
-            ->orderBy('id')
-            ->get(['debit', 'credit']);
+            ->orderByDesc('id')
+            ->value('balance_after');
 
-        $due = '0.00';
-
-        foreach ($entries as $entry) {
-            $due = MoneyMath::add($due, (string) $entry->debit, MoneyMath::MONEY_SCALE);
-            $due = MoneyMath::sub($due, (string) $entry->credit, MoneyMath::MONEY_SCALE);
-        }
-
-        return $due;
+        return $balance === null ? '0.00' : MoneyMath::money((string) $balance);
     }
 
     public function debit(

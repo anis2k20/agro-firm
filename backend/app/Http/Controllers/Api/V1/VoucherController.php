@@ -23,10 +23,12 @@ class VoucherController extends Controller
             ->orderByDesc('id')
             ->get();
 
+        $balances = $this->vouchers->balances($vouchers);
+
         $data = $vouchers
             ->map(fn (Voucher $voucher): array => (new PortalVoucherResource(
                 $voucher,
-                $this->vouchers->balance($voucher),
+                $balances[(int) $voucher->getKey()],
             ))->toArray($request))
             ->values()
             ->all();

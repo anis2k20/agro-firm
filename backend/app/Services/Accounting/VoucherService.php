@@ -22,18 +22,46 @@ final class VoucherService
 
     public function balance(Voucher $voucher): string
     {
-        $balance = MoneyMath::money((string) $voucher->amount);
+        return $this->balances([$voucher])[(int) $voucher->getKey()];
+    }
 
-        $redemptions = VoucherRedemption::query()
-            ->where('voucher_id', $voucher->getKey())
-            ->whereNull('reversed_at')
-            ->pluck('amount');
+    /**
+     * @param  iterable<Voucher>  $vouchers
+     * @return array<int, string>
+     */
+    public function balances(iterable $vouchers): array
+    {
+        $balances = [];
 
-        foreach ($redemptions as $amount) {
-            $balance = MoneyMath::sub($balance, (string) $amount, MoneyMath::MONEY_SCALE);
+        foreach ($vouchers as $voucher) {
+            $balances[(int) $voucher->getKey()] = MoneyMath::money((string) $voucher->amount);
         }
 
-        return bccomp($balance, '0', MoneyMath::MONEY_SCALE) < 0 ? '0.00' : $balance;
+        if ($balances === []) {
+            return [];
+        }
+
+        $redemptions = VoucherRedemption::query()
+            ->whereIn('voucher_id', array_keys($balances))
+            ->whereNull('reversed_at')
+            ->get(['voucher_id', 'amount']);
+
+        foreach ($redemptions as $redemption) {
+            $voucherId = (int) $redemption->voucher_id;
+            $balances[$voucherId] = MoneyMath::sub(
+                $balances[$voucherId],
+                (string) $redemption->amount,
+                MoneyMath::MONEY_SCALE,
+            );
+        }
+
+        foreach ($balances as $voucherId => $balance) {
+            if (bccomp($balance, '0', MoneyMath::MONEY_SCALE) < 0) {
+                $balances[$voucherId] = '0.00';
+            }
+        }
+
+        return $balances;
     }
 
     public function customerBalance(Customer $customer): string
@@ -45,8 +73,8 @@ final class VoucherService
             ->where('status', VoucherStatus::Active->value)
             ->get();
 
-        foreach ($vouchers as $voucher) {
-            $total = MoneyMath::add($total, $this->balance($voucher), MoneyMath::MONEY_SCALE);
+        foreach ($this->balances($vouchers) as $balance) {
+            $total = MoneyMath::add($total, $balance, MoneyMath::MONEY_SCALE);
         }
 
         return $total;

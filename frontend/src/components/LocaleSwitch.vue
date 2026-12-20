@@ -14,13 +14,13 @@ const options: { value: Locale; label: string }[] = [
   <div
     role="group"
     :aria-label="t('locale.label')"
-    class="inline-flex items-center gap-1 rounded-lg border border-border bg-muted p-1"
+    class="inline-flex items-center gap-0.5 rounded-lg border border-border bg-muted p-0.5"
   >
     <AppButton
       v-for="option in options"
       :key="option.value"
       variant="ghost"
-      class="px-2 text-sm"
+      class="locale-option px-1.5 text-xs"
       :class="
         locale === option.value ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground'
       "
@@ -31,3 +31,11 @@ const options: { value: Locale; label: string }[] = [
     </AppButton>
   </div>
 </template>
+
+<style scoped>
+:deep(.locale-option) {
+  min-height: 2rem;
+  padding-inline: 0.375rem;
+  font-size: 0.75rem;
+}
+</style>
