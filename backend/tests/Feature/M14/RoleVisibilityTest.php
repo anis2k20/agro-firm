@@ -268,26 +268,39 @@ class RoleVisibilityTest extends TestCase
             ->assertOk()
             ->assertSee($sale->invoice_no);
         $this->assertNoCostOrProfitLeak($saleResponse, route('sales.show', $sale));
-        /** @var Sale $shownSale */
-        $shownSale = $saleResponse->viewData('sale');
-        foreach ($shownSale->items as $item) {
-            $attributes = $item->getAttributes();
-            $this->assertArrayNotHasKey('unit_cost', $attributes);
-            $this->assertArrayNotHasKey('total_cost', $attributes);
-            foreach ($item->allocations as $allocation) {
-                $allocationAttributes = $allocation->getAttributes();
-                $this->assertArrayNotHasKey('unit_cost', $allocationAttributes);
-                $this->assertArrayNotHasKey('total_cost', $allocationAttributes);
-            }
-        }
+        $saleResponse->assertInertia(fn (Assert $page) => $page
+            ->component('Sales/Show')
+            ->where('sale.items', function ($items): bool {
+                $items = collect($items)->map(fn ($item): array => is_array($item) ? $item : $item->toArray());
+
+                return $items->isNotEmpty() && $items->every(function (array $item): bool {
+                    foreach ($item['allocations'] as $allocation) {
+                        $allocation = is_array($allocation) ? $allocation : $allocation->toArray();
+
+                        if (array_key_exists('unit_cost', $allocation)
+                            || array_key_exists('total_cost', $allocation)) {
+                            return false;
+                        }
+                    }
+
+                    return ! array_key_exists('unit_cost', $item)
+                        && ! array_key_exists('total_cost', $item);
+                });
+            })
+            ->missing('sale.unit_cost')
+            ->missing('sale.total_cost'));
 
         $saleCreateResponse = $this->actingAs($cashier)->get(route('sales.create'))->assertOk();
         $this->assertNoCostOrProfitLeak($saleCreateResponse, route('sales.create'));
-        foreach ($saleCreateResponse->viewData('productData') as $product) {
-            foreach (array_keys($product) as $key) {
-                $this->assertStringNotContainsString('cost', (string) $key);
-            }
-        }
+        $saleCreateResponse->assertInertia(fn (Assert $page) => $page
+            ->component('Sales/Create')
+            ->where('products', function ($products): bool {
+                $products = collect($products)->map(fn ($product): array => is_array($product) ? $product : $product->toArray());
+
+                return $products->isNotEmpty()
+                    && $products->every(fn (array $product): bool => collect(array_keys($product))
+                        ->every(fn ($key): bool => ! str_contains((string) $key, 'cost')));
+            }));
 
         $this->actingAs($cashier)->get(route('sales.receipt.pdf', $sale))
             ->assertOk()
