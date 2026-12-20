@@ -11,6 +11,10 @@
         'Segoe UI Symbol', 'Noto Color Emoji';
 }
 
+.rounded-xl.bg-card.shadow-sm {
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.035);
+}
+
 .admin-sidebar-nav {
     scrollbar-color: var(--sidebar-border) transparent;
     scrollbar-width: thin;

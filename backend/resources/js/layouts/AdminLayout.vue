@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { Link, router, usePage } from '@inertiajs/vue3';
 import FlashBanner from '@/components/app/FlashBanner.vue';
-import { colorPalettes, useTheme, type ThemeMode } from '@/composables/useTheme';
+import { colorPalettes, useTheme, type ColorPalette, type ThemeMode } from '@/composables/useTheme';
 import type { AppPageProps } from '@/types';
 
 interface NavItem {
@@ -20,6 +20,7 @@ const page = usePage<AppPageProps>();
 const { mode, palette, setPalette, setTheme } = useTheme();
 
 const sidebarOpen = ref(false);
+const paletteMenu = ref<HTMLDetailsElement | null>(null);
 
 const permissions = computed(() => new Set(page.props.auth.permissions ?? []));
 const user = computed(() => page.props.auth.user);
@@ -189,6 +190,41 @@ function closeSidebar(): void {
     sidebarOpen.value = false;
 }
 
+function closePaletteMenu(): void {
+    if (paletteMenu.value) {
+        paletteMenu.value.open = false;
+    }
+}
+
+function closePaletteMenuOnOutsideClick(event: PointerEvent): void {
+    const target = event.target;
+
+    if (!(target instanceof Node) || !paletteMenu.value?.contains(target)) {
+        closePaletteMenu();
+    }
+}
+
+function closePaletteMenuOnEscape(event: KeyboardEvent): void {
+    if (event.key === 'Escape') {
+        closePaletteMenu();
+    }
+}
+
+function selectPalette(value: ColorPalette): void {
+    setPalette(value);
+    closePaletteMenu();
+}
+
+onMounted(() => {
+    document.addEventListener('pointerdown', closePaletteMenuOnOutsideClick);
+    document.addEventListener('keydown', closePaletteMenuOnEscape);
+});
+
+onBeforeUnmount(() => {
+    document.removeEventListener('pointerdown', closePaletteMenuOnOutsideClick);
+    document.removeEventListener('keydown', closePaletteMenuOnEscape);
+});
+
 function switchLocale(locale: 'en' | 'bn'): void {
     router.post('/locale', { locale }, { preserveScroll: true });
 }
@@ -334,7 +370,7 @@ function logout(): void {
                         </button>
                     </div>
 
-                    <details class="relative">
+                    <details ref="paletteMenu" class="relative">
                         <summary
                             class="flex cursor-pointer list-none items-center gap-2 rounded-lg border border-border bg-card px-2 py-1.5 text-xs font-medium text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                             :aria-label="copy.palette"
@@ -361,7 +397,7 @@ function logout(): void {
                                 class="flex items-center gap-2 rounded-md px-2 py-1.5 text-left text-xs font-medium text-foreground hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                 :aria-pressed="palette === option.value"
                                 :aria-label="label(option.label)"
-                                @click="setPalette(option.value)"
+                                @click="selectPalette(option.value)"
                             >
                                 <span
                                     class="h-4 w-4 shrink-0 rounded-full border border-border"
