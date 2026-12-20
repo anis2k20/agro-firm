@@ -21,7 +21,7 @@ final class ReceiptPdfService
     public function render(Sale $sale, string $format): string
     {
         $settings = Setting::allValues();
-        $html = view('admin.sales.print', [
+        $html = view('print.sales.receipt', [
             'sale' => $sale,
             'format' => $format === 'thermal' ? 'thermal' : 'a4',
             'farmName' => $settings['farm_name'] ?? config('app.name'),

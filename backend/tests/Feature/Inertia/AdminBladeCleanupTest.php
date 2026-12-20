@@ -22,32 +22,41 @@ class AdminBladeCleanupTest extends TestCase
 
         sort($views);
         $this->assertSame([
-            'admin/sales/print.blade.php',
             'app.blade.php',
+            'print/sales/receipt.blade.php',
         ], $views);
     }
 
-    public function test_admin_controllers_only_render_the_receipt_print_blade_view(): void
+    public function test_controllers_only_render_the_receipt_print_blade_view(): void
     {
         $viewCalls = [];
 
-        foreach (glob(app_path('Http/Controllers/Admin/*.php')) as $file) {
-            $contents = (string) file_get_contents($file);
+        $iterator = new \RecursiveIteratorIterator(
+            new \RecursiveDirectoryIterator(app_path('Http/Controllers'), \FilesystemIterator::SKIP_DOTS),
+        );
+
+        foreach ($iterator as $file) {
+            if (! $file instanceof \SplFileInfo || $file->getExtension() !== 'php') {
+                continue;
+            }
+
+            $contents = (string) file_get_contents($file->getPathname());
 
             if (preg_match_all('/\bview\s*\(/', $contents, $matches)) {
-                $viewCalls[basename($file)] = count($matches[0]);
+                $viewCalls[str_replace(app_path('Http/Controllers').DIRECTORY_SEPARATOR, '', $file->getPathname())] = count($matches[0]);
             }
         }
 
-        $this->assertSame(['SaleController.php' => 1], $viewCalls);
-        $this->assertStringContainsString("view('admin.sales.print'", (string) file_get_contents(app_path('Http/Controllers/Admin/SaleController.php')));
+        $this->assertSame(['Admin/SaleController.php' => 1], $viewCalls);
+        $this->assertStringContainsString("view('print.sales.receipt'", (string) file_get_contents(app_path('Http/Controllers/Admin/SaleController.php')));
+        $this->assertStringContainsString("view('print.sales.receipt'", (string) file_get_contents(app_path('Services/Sales/ReceiptPdfService.php')));
     }
 
     public function test_legacy_admin_assets_are_not_referenced(): void
     {
         $this->assertFileDoesNotExist(public_path('js/chart.umd.min.js'));
 
-        $print = (string) file_get_contents(resource_path('views/admin/sales/print.blade.php'));
+        $print = (string) file_get_contents(resource_path('views/print/sales/receipt.blade.php'));
         $adminJs = (string) file_get_contents(public_path('js/admin.js'));
 
         $this->assertStringContainsString('data-print', $print);

@@ -384,7 +384,7 @@ class SaleController extends Controller
         $format = $request->query('format') === 'thermal' ? 'thermal' : 'a4';
         $settings = Setting::allValues();
 
-        return view('admin.sales.print', [
+        return view('print.sales.receipt', [
             'sale' => $this->loadSale($sale),
             'format' => $format,
             'farmName' => $settings['farm_name'] ?? config('app.name'),
