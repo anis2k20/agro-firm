@@ -46,7 +46,13 @@ class DashboardController extends Controller
         ];
         $charts = [
             'title' => __('admin.dashboard.charts.title'),
+            'period' => __('admin.dashboard.charts.period'),
+            'last_6_months' => __('admin.dashboard.charts.last_6_months'),
+            'last_12_months' => __('admin.dashboard.charts.last_12_months'),
             'production_trend' => __('admin.dashboard.charts.production_trend'),
+            'production_series' => __('admin.dashboard.charts.production_series'),
+            'production_hint' => __('admin.dashboard.charts.production_hint'),
+            'chart_hint' => __('admin.dashboard.charts.chart_hint'),
         ];
 
         if ($canSeeMoney) {
@@ -61,10 +67,13 @@ class DashboardController extends Controller
                 'monthly_income_expense' => __('admin.dashboard.charts.monthly_income_expense'),
                 'income' => __('admin.dashboard.charts.income'),
                 'expense' => __('admin.dashboard.charts.expense'),
+                'financial_series' => __('admin.dashboard.charts.financial_series'),
                 'profit_by_sector' => __('admin.dashboard.charts.profit_by_sector'),
                 'profit' => __('admin.dashboard.charts.profit'),
+                'profit_hint' => __('admin.dashboard.charts.profit_hint'),
                 'expense_categories' => __('admin.dashboard.charts.expense_categories'),
                 'expense_share' => __('admin.dashboard.charts.expense_share'),
+                'expense_hint' => __('admin.dashboard.charts.expense_hint'),
             ], $charts);
         }
 
@@ -73,10 +82,12 @@ class DashboardController extends Controller
             'welcome' => __('admin.dashboard.welcome', ['name' => ':name']),
             'role' => __('admin.dashboard.role', ['role' => ':role']),
             'modules' => __('admin.dashboard.modules'),
+            'modules_hint' => __('admin.dashboard.modules_hint'),
             'cards_title' => __('admin.dashboard.cards_title'),
             'cards' => $cards,
             'reorder_level' => __('admin.dashboard.reorder_level', ['level' => ':level']),
             'vaccine_reminders' => __('admin.dashboard.vaccine_reminders'),
+            'vaccine_hint' => __('admin.dashboard.vaccine_hint'),
             'no_vaccine_reminders' => __('admin.dashboard.no_vaccine_reminders'),
             'charts' => $charts,
         ];

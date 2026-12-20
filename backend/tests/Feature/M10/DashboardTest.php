@@ -410,6 +410,9 @@ class DashboardTest extends TestCase
                 ->has('dashboard.charts.production_trend.datasets', 3)
                 ->where('labels.cards.today_sales', __('admin.dashboard.cards.today_sales'))
                 ->where('labels.charts.monthly_income_expense', __('admin.dashboard.charts.monthly_income_expense'))
+                ->where('labels.charts.last_6_months', __('admin.dashboard.charts.last_6_months'))
+                ->where('labels.charts.financial_series', __('admin.dashboard.charts.financial_series'))
+                ->where('labels.modules_hint', __('admin.dashboard.modules_hint'))
                 ->where('auth.user.role', 'owner')
                 ->missing('auth.user.email')
                 ->missing('user')
@@ -474,6 +477,8 @@ class DashboardTest extends TestCase
                 ->has('dashboard.charts.production_trend')
                 ->missing('labels.cards.today_sales')
                 ->missing('labels.charts.monthly_income_expense')
+                ->where('labels.charts.period', __('admin.dashboard.charts.period'))
+                ->where('labels.charts.production_series', __('admin.dashboard.charts.production_series'))
             );
 
         $response->assertDontSee('777.77')
