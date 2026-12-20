@@ -2,6 +2,8 @@
 import { computed, useId, ref } from 'vue';
 import { useForm } from '@inertiajs/vue3';
 import ConfirmDialog from '@/components/app/ConfirmDialog.vue';
+import TextInput from '@/components/app/TextInput.vue';
+import Button from '@/components/ui/button/Button.vue';
 
 const props = withDefaults(
     defineProps<{
@@ -54,26 +56,26 @@ function confirm(): void {
 <template>
     <form class="flex flex-wrap items-center gap-2" @submit.prevent="ask">
         <label class="sr-only" :for="inputId">{{ placeholder }}</label>
-        <input
+        <TextInput
             :id="inputId"
             v-model="form.void_reason"
             type="text"
             name="void_reason"
-            class="block w-44 rounded-lg border bg-card px-2 py-1 text-sm text-foreground shadow-sm outline-none transition-colors focus:border-ring focus:ring-2 focus:ring-ring/30"
-            :class="errorMessage ? 'border-destructive' : 'border-input'"
+            class="w-44"
+            :invalid="Boolean(errorMessage)"
             :minlength="minlength"
             :maxlength="maxlength"
             required
             :placeholder="placeholder"
-            :aria-invalid="errorMessage ? 'true' : 'false'"
         />
-        <button
+        <Button
             type="submit"
-            class="rounded-lg bg-destructive px-3 py-1.5 text-sm font-medium text-destructive-foreground hover:bg-destructive/90 disabled:opacity-60"
+            variant="destructive"
+            size="sm"
             :disabled="form.processing"
         >
             {{ actionLabel }}
-        </button>
+        </Button>
         <p v-if="errorMessage" class="w-full text-xs font-medium text-destructive" role="alert">
             {{ errorMessage }}
         </p>

@@ -1,8 +1,14 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
+import { computed, ref } from 'vue';
 import { Link, router, usePage } from '@inertiajs/vue3';
 import FlashBanner from '@/components/app/FlashBanner.vue';
-import { colorPalettes, useTheme, type ColorPalette, type ThemeMode } from '@/composables/useTheme';
+import { colorPalettes, useTheme, type ThemeMode } from '@/composables/useTheme';
+import Button from '@/components/ui/button/Button.vue';
+import DropdownMenu from '@/components/ui/dropdown-menu/DropdownMenu.vue';
+import DropdownMenuContent from '@/components/ui/dropdown-menu/DropdownMenuContent.vue';
+import DropdownMenuRadioGroup from '@/components/ui/dropdown-menu/DropdownMenuRadioGroup.vue';
+import DropdownMenuRadioItem from '@/components/ui/dropdown-menu/DropdownMenuRadioItem.vue';
+import DropdownMenuTrigger from '@/components/ui/dropdown-menu/DropdownMenuTrigger.vue';
 import type { AppPageProps } from '@/types';
 
 interface NavItem {
@@ -20,12 +26,21 @@ const page = usePage<AppPageProps>();
 const { mode, palette, setPalette, setTheme } = useTheme();
 
 const sidebarOpen = ref(false);
-const paletteMenu = ref<HTMLDetailsElement | null>(null);
 
 const permissions = computed(() => new Set(page.props.auth.permissions ?? []));
 const user = computed(() => page.props.auth.user);
 const appName = computed(() => page.props.appName || 'Agro Farm');
 const isBn = computed(() => page.props.locale === 'bn');
+const selectedPalette = computed({
+    get: () => palette.value,
+    set: (value: string) => {
+        const selected = colorPalettes.find((option) => option.value === value);
+
+        if (selected) {
+            setPalette(selected.value);
+        }
+    },
+});
 
 const copy = computed(() => ({
     menu: isBn.value ? 'মেনু' : 'Menu',
@@ -190,41 +205,6 @@ function closeSidebar(): void {
     sidebarOpen.value = false;
 }
 
-function closePaletteMenu(): void {
-    if (paletteMenu.value) {
-        paletteMenu.value.open = false;
-    }
-}
-
-function closePaletteMenuOnOutsideClick(event: PointerEvent): void {
-    const target = event.target;
-
-    if (!(target instanceof Node) || !paletteMenu.value?.contains(target)) {
-        closePaletteMenu();
-    }
-}
-
-function closePaletteMenuOnEscape(event: KeyboardEvent): void {
-    if (event.key === 'Escape') {
-        closePaletteMenu();
-    }
-}
-
-function selectPalette(value: ColorPalette): void {
-    setPalette(value);
-    closePaletteMenu();
-}
-
-onMounted(() => {
-    document.addEventListener('pointerdown', closePaletteMenuOnOutsideClick);
-    document.addEventListener('keydown', closePaletteMenuOnEscape);
-});
-
-onBeforeUnmount(() => {
-    document.removeEventListener('pointerdown', closePaletteMenuOnOutsideClick);
-    document.removeEventListener('keydown', closePaletteMenuOnEscape);
-});
-
 function switchLocale(locale: 'en' | 'bn'): void {
     router.post('/locale', { locale }, { preserveScroll: true });
 }
@@ -354,69 +334,55 @@ function logout(): void {
                         role="group"
                         :aria-label="copy.theme"
                     >
-                        <button
+                        <Button
                             v-for="option in themeOptions"
                             :key="option.value"
                             type="button"
-                            class="rounded-md px-2 py-1 text-xs font-medium"
-                            :class="
-                                mode === option.value
-                                    ? 'bg-card text-foreground shadow-sm'
-                                    : 'text-muted-foreground hover:text-foreground'
-                            "
+                            size="sm"
+                            :variant="mode === option.value ? 'secondary' : 'ghost'"
                             @click="setTheme(option.value)"
                         >
                             {{ copy[option.label] }}
-                        </button>
+                        </Button>
                     </div>
 
-                    <details ref="paletteMenu" class="relative">
-                        <summary
-                            class="flex cursor-pointer list-none items-center gap-2 rounded-lg border border-border bg-card px-2 py-1.5 text-xs font-medium text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                            :aria-label="copy.palette"
-                        >
-                            {{ isBn ? 'রং' : 'Color' }}
-                            <span
-                                class="h-4 w-4 rounded-full border border-border"
-                                :style="{
-                                    backgroundColor:
-                                        colorPalettes.find((option) => option.value === palette)?.swatch,
-                                }"
-                                aria-hidden="true"
-                            />
-                        </summary>
-                        <div
-                            class="absolute right-0 z-50 mt-2 grid min-w-40 gap-1 rounded-lg border border-border bg-card p-2 shadow-lg"
-                            role="group"
-                            :aria-label="copy.palette"
-                        >
-                            <button
-                                v-for="option in colorPalettes"
-                                :key="option.value"
-                                type="button"
-                                class="flex items-center gap-2 rounded-md px-2 py-1.5 text-left text-xs font-medium text-foreground hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                                :aria-pressed="palette === option.value"
-                                :aria-label="label(option.label)"
-                                @click="selectPalette(option.value)"
-                            >
+                    <DropdownMenu>
+                        <DropdownMenuTrigger as-child>
+                            <Button variant="outline" size="sm" :aria-label="copy.palette">
+                                {{ isBn ? 'রং' : 'Color' }}
                                 <span
-                                    class="h-4 w-4 shrink-0 rounded-full border border-border"
-                                    :style="{ backgroundColor: option.swatch }"
+                                    class="h-4 w-4 rounded-full border border-border"
+                                    :style="{
+                                        backgroundColor:
+                                            colorPalettes.find((option) => option.value === palette)?.swatch,
+                                    }"
                                     aria-hidden="true"
                                 />
-                                {{ label(option.label) }}
-                            </button>
-                        </div>
-                    </details>
+                            </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end" class="min-w-40">
+                            <DropdownMenuRadioGroup v-model="selectedPalette">
+                                <DropdownMenuRadioItem
+                                    v-for="option in colorPalettes"
+                                    :key="option.value"
+                                    :value="option.value"
+                                    :aria-label="label(option.label)"
+                                >
+                                    <span
+                                        class="h-4 w-4 shrink-0 rounded-full border border-border"
+                                        :style="{ backgroundColor: option.swatch }"
+                                        aria-hidden="true"
+                                    />
+                                    {{ label(option.label) }}
+                                </DropdownMenuRadioItem>
+                            </DropdownMenuRadioGroup>
+                        </DropdownMenuContent>
+                    </DropdownMenu>
 
                     <span class="hidden text-sm text-muted-foreground sm:inline">{{ user?.name }}</span>
-                    <button
-                        type="button"
-                        class="rounded-lg border border-border px-3 py-1.5 text-sm font-medium hover:bg-accent"
-                        @click="logout"
-                    >
+                    <Button type="button" variant="outline" size="sm" @click="logout">
                         {{ copy.logout }}
-                    </button>
+                    </Button>
                 </div>
             </header>
 

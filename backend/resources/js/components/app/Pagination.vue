@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
+import Button from '@/components/ui/button/Button.vue';
 import type { Paginator } from '@/types';
 
 withDefaults(
@@ -22,41 +23,55 @@ withDefaults(
         </p>
 
         <div class="flex items-center gap-2">
-            <Link
+            <Button
                 v-if="paginator.prev_page_url"
-                :href="paginator.prev_page_url"
-                :preserve-state="true"
-                preserve-scroll
-                class="rounded-lg border border-border bg-card px-3 py-1.5 text-sm font-medium text-foreground hover:bg-accent"
+                as-child
+                variant="outline"
+                size="sm"
             >
-                {{ previousLabel }}
-            </Link>
-            <span
+                <Link
+                    :href="paginator.prev_page_url"
+                    :preserve-state="true"
+                    preserve-scroll
+                >
+                    {{ previousLabel }}
+                </Link>
+            </Button>
+            <Button
                 v-else
-                class="rounded-lg border border-border bg-muted px-3 py-1.5 text-sm text-muted-foreground"
+                variant="outline"
+                size="sm"
+                disabled
             >
                 {{ previousLabel }}
-            </span>
+            </Button>
 
             <span class="text-sm text-muted-foreground">
                 Page {{ paginator.current_page }} of {{ paginator.last_page }}
             </span>
 
-            <Link
+            <Button
                 v-if="paginator.next_page_url"
-                :href="paginator.next_page_url"
-                :preserve-state="true"
-                preserve-scroll
-                class="rounded-lg border border-border bg-card px-3 py-1.5 text-sm font-medium text-foreground hover:bg-accent"
+                as-child
+                variant="outline"
+                size="sm"
             >
-                {{ nextLabel }}
-            </Link>
-            <span
+                <Link
+                    :href="paginator.next_page_url"
+                    :preserve-state="true"
+                    preserve-scroll
+                >
+                    {{ nextLabel }}
+                </Link>
+            </Button>
+            <Button
                 v-else
-                class="rounded-lg border border-border bg-muted px-3 py-1.5 text-sm text-muted-foreground"
+                variant="outline"
+                size="sm"
+                disabled
             >
                 {{ nextLabel }}
-            </span>
+            </Button>
         </div>
     </nav>
 </template>

@@ -3,6 +3,8 @@ import { computed } from 'vue';
 import { Head, Link, useForm } from '@inertiajs/vue3';
 import PageHeader from '@/components/app/PageHeader.vue';
 import MasterDataField from '@/components/app/MasterDataField.vue';
+import Button from '@/components/ui/button/Button.vue';
+import Card from '@/components/ui/card/Card.vue';
 import type {
     MasterDataEditProps,
     MasterDataField as MasterDataFieldDef,
@@ -66,16 +68,13 @@ function fieldError(field: MasterDataFieldDef): string | undefined {
     <Head :title="title" />
     <PageHeader :title="title">
         <template #actions>
-            <Link
-                :href="urls.index"
-                class="rounded-lg border border-border bg-card px-3 py-1.5 text-sm font-medium text-foreground hover:bg-accent"
-            >
-                {{ labels.back }}
-            </Link>
+            <Button as-child variant="outline" size="sm">
+                <Link :href="urls.index">{{ labels.back }}</Link>
+            </Button>
         </template>
     </PageHeader>
 
-    <div class="max-w-2xl rounded-xl border border-border bg-card p-6 shadow-sm">
+    <Card class="max-w-2xl rounded-xl border border-border bg-card p-6 shadow-sm ring-0">
         <form class="space-y-4" novalidate @submit.prevent="submit">
             <MasterDataField
                 v-for="field in fields"
@@ -88,21 +87,18 @@ function fieldError(field: MasterDataFieldDef): string | undefined {
             />
 
             <div class="flex flex-wrap items-center gap-2 pt-2">
-                <button
+                <Button
                     type="submit"
-                    class="inline-flex items-center justify-center rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:ring-offset-background disabled:cursor-not-allowed disabled:opacity-60"
+                    size="lg"
                     :disabled="form.processing"
                     :aria-busy="form.processing ? 'true' : 'false'"
                 >
                     {{ labels.save }}
-                </button>
-                <Link
-                    :href="urls.index"
-                    class="rounded-lg border border-border bg-card px-3 py-2 text-sm font-medium text-foreground hover:bg-accent"
-                >
-                    {{ labels.cancel }}
-                </Link>
+                </Button>
+                <Button as-child variant="outline">
+                    <Link :href="urls.index">{{ labels.cancel }}</Link>
+                </Button>
             </div>
         </form>
-    </div>
+    </Card>
 </template>

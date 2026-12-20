@@ -1,7 +1,15 @@
 <script setup lang="ts">
-import { useId } from 'vue';
+import { ref, watch } from 'vue';
+import AlertDialog from '@/components/ui/alert-dialog/AlertDialog.vue';
+import AlertDialogAction from '@/components/ui/alert-dialog/AlertDialogAction.vue';
+import AlertDialogCancel from '@/components/ui/alert-dialog/AlertDialogCancel.vue';
+import AlertDialogContent from '@/components/ui/alert-dialog/AlertDialogContent.vue';
+import AlertDialogDescription from '@/components/ui/alert-dialog/AlertDialogDescription.vue';
+import AlertDialogFooter from '@/components/ui/alert-dialog/AlertDialogFooter.vue';
+import AlertDialogHeader from '@/components/ui/alert-dialog/AlertDialogHeader.vue';
+import AlertDialogTitle from '@/components/ui/alert-dialog/AlertDialogTitle.vue';
 
-withDefaults(
+const props = withDefaults(
     defineProps<{
         show: boolean;
         title: string;
@@ -24,52 +32,59 @@ const emit = defineEmits<{
     cancel: [];
 }>();
 
-const titleId = useId();
+const confirmationRequested = ref(false);
+
+watch(
+    () => props.show,
+    (show) => {
+        if (!show) {
+            confirmationRequested.value = false;
+        }
+    },
+);
+
+function handleOpenChange(open: boolean): void {
+    if (open) {
+        return;
+    }
+
+    if (confirmationRequested.value) {
+        confirmationRequested.value = false;
+
+        return;
+    }
+
+    if (!props.processing && props.show) {
+        emit('cancel');
+    }
+}
+
+function confirm(): void {
+    confirmationRequested.value = true;
+    emit('confirm');
+}
 </script>
 
 <template>
-    <Teleport to="body">
-        <div
-            v-if="show"
-            class="fixed inset-0 z-50 flex items-center justify-center bg-overlay p-4"
-            role="presentation"
-            @click.self="emit('cancel')"
-        >
-            <div
-                role="dialog"
-                aria-modal="true"
-                :aria-labelledby="titleId"
-                tabindex="-1"
-                class="w-full max-w-md rounded-xl border border-border bg-card p-6 shadow-lg"
-                @keydown.esc="emit('cancel')"
-            >
-                <h2 :id="titleId" class="text-lg font-semibold text-foreground">{{ title }}</h2>
-                <p class="mt-2 text-sm text-muted-foreground">{{ message }}</p>
+    <AlertDialog :open="show" @update:open="handleOpenChange">
+        <AlertDialogContent class="max-w-md rounded-xl border border-border bg-card p-6 shadow-lg">
+            <AlertDialogHeader>
+                <AlertDialogTitle>{{ title }}</AlertDialogTitle>
+                <AlertDialogDescription>{{ message }}</AlertDialogDescription>
+            </AlertDialogHeader>
 
-                <div class="mt-6 flex justify-end gap-2">
-                    <button
-                        type="button"
-                        class="rounded-lg border border-border bg-card px-3 py-1.5 text-sm font-medium text-foreground hover:bg-accent disabled:opacity-60"
-                        :disabled="processing"
-                        @click="emit('cancel')"
-                    >
-                        {{ cancelLabel }}
-                    </button>
-                    <button
-                        type="button"
-                        :class="
-                            destructive
-                                ? 'bg-destructive text-destructive-foreground hover:bg-destructive/90'
-                                : 'bg-primary text-primary-foreground hover:bg-primary/90'
-                        "
-                        class="rounded-lg px-3 py-1.5 text-sm font-medium disabled:opacity-60"
-                        :disabled="processing"
-                        @click="emit('confirm')"
-                    >
-                        {{ confirmLabel }}
-                    </button>
-                </div>
-            </div>
-        </div>
-    </Teleport>
+            <AlertDialogFooter>
+                <AlertDialogCancel :disabled="processing">
+                    {{ cancelLabel }}
+                </AlertDialogCancel>
+                <AlertDialogAction
+                    :disabled="processing"
+                    :variant="destructive ? 'destructive' : 'default'"
+                    @click="confirm"
+                >
+                    {{ confirmLabel }}
+                </AlertDialogAction>
+            </AlertDialogFooter>
+        </AlertDialogContent>
+    </AlertDialog>
 </template>

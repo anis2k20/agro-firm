@@ -6,6 +6,8 @@ import DataTable from '@/components/app/DataTable.vue';
 import Pagination from '@/components/app/Pagination.vue';
 import ConfirmDialog from '@/components/app/ConfirmDialog.vue';
 import TextInput from '@/components/app/TextInput.vue';
+import Badge from '@/components/ui/badge/Badge.vue';
+import Button from '@/components/ui/button/Button.vue';
 import type {
     MasterDataIndexProps,
     MasterDataRow,
@@ -138,13 +140,13 @@ function confirmDelete(): void {
     <Head :title="title" />
     <PageHeader :title="title">
         <template #actions>
-            <Link
+        <Button
                 v-if="can.create"
-                :href="urls.create"
-                class="inline-flex items-center justify-center rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:ring-offset-background"
+            as-child
+            size="lg"
             >
-                {{ labels.new }}
-            </Link>
+            <Link :href="urls.create">{{ labels.new }}</Link>
+        </Button>
         </template>
     </PageHeader>
 
@@ -159,12 +161,12 @@ function confirmDelete(): void {
                 :placeholder="labels.search"
             />
         </div>
-        <button
+        <Button
             type="submit"
-            class="rounded-lg border border-border bg-card px-3 py-2 text-sm font-medium text-foreground hover:bg-accent focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:ring-offset-background"
+            variant="outline"
         >
             {{ labels.search }}
-        </button>
+        </Button>
     </form>
 
     <DataTable :columns="tableColumns" :rows="records.data" :loading="loading" :empty="labels.no_records">
@@ -173,36 +175,38 @@ function confirmDelete(): void {
             :key="column.key"
             #[`cell-${column.key}`]="{ value }"
         >
-            <span
+            <Badge
                 v-if="column.type === 'bool'"
-                class="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium"
+                variant="outline"
                 :class="
                     value
-                        ? 'bg-success-soft text-success-soft-foreground'
+                        ? 'border-success bg-success-soft text-success-soft-foreground'
                         : 'bg-muted text-muted-foreground'
                 "
             >
                 {{ boolLabel(value) }}
-            </span>
+            </Badge>
             <span v-else>{{ column.type === 'enum' ? enumLabel(value) : displayText(value) }}</span>
         </template>
         <template v-if="showActions" #cell-actions="{ row }">
             <div class="flex flex-wrap items-center gap-2">
-                <Link
+                <Button
                     v-if="can.update && row.edit_url"
-                    :href="row.edit_url"
-                    class="rounded-lg border border-border bg-card px-3 py-1.5 text-sm font-medium text-foreground hover:bg-accent"
+                    as-child
+                    variant="outline"
+                    size="sm"
                 >
-                    {{ labels.edit }}
-                </Link>
-                <button
+                    <Link :href="row.edit_url">{{ labels.edit }}</Link>
+                </Button>
+                <Button
                     v-if="can.delete && row.destroy_url"
                     type="button"
-                    class="rounded-lg bg-destructive px-3 py-1.5 text-sm font-medium text-destructive-foreground hover:bg-destructive/90 disabled:opacity-60"
+                    variant="destructive"
+                    size="sm"
                     @click="askDelete(row)"
                 >
                     {{ labels.delete }}
-                </button>
+                </Button>
             </div>
         </template>
     </DataTable>

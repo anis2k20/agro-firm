@@ -3,6 +3,7 @@ import { computed } from 'vue';
 import { Head, Link, usePage } from '@inertiajs/vue3';
 import AdminLayout from '@/layouts/AdminLayout.vue';
 import DashboardCharts from '@/components/app/DashboardCharts.vue';
+import Card from '@/components/ui/card/Card.vue';
 import type { AppPageProps } from '@/types';
 
 defineOptions({ layout: AdminLayout });
@@ -67,30 +68,30 @@ function reorderText(level: string): string {
         <p class="mt-1 text-sm text-muted-foreground">{{ labels.subtitle }}</p>
     </div>
 
-    <section class="mb-6 rounded-xl border border-border bg-card p-6 shadow-sm">
+    <Card as="section" class="mb-6 rounded-xl border border-border bg-card p-6 shadow-sm ring-0">
         <h2 class="text-lg font-semibold text-foreground">{{ welcomeText }}</h2>
         <p class="mt-1 text-sm text-muted-foreground">{{ roleText }}</p>
-    </section>
+    </Card>
 
-    <section class="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4" :aria-label="labels.cards_title">
-        <article v-if="canSeeMoney && cards.today_sales !== undefined" class="rounded-xl border border-border bg-card p-4 shadow-sm">
+    <Card as="section" class="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4" :aria-label="labels.cards_title">
+        <Card as="article" v-if="canSeeMoney && cards.today_sales !== undefined" class="rounded-xl border border-border bg-card p-4 shadow-sm ring-0">
             <span class="block text-sm text-muted-foreground">{{ labels.cards.today_sales }}</span>
             <strong class="mt-1 block text-2xl font-semibold tabular-nums text-foreground">{{ cards.today_sales }}</strong>
-        </article>
-        <article v-if="canSeeMoney && cards.today_collections !== undefined" class="rounded-xl border border-border bg-card p-4 shadow-sm">
+        </Card>
+        <Card as="article" v-if="canSeeMoney && cards.today_collections !== undefined" class="rounded-xl border border-border bg-card p-4 shadow-sm ring-0">
             <span class="block text-sm text-muted-foreground">{{ labels.cards.today_collections }}</span>
             <strong class="mt-1 block text-2xl font-semibold tabular-nums text-foreground">{{ cards.today_collections }}</strong>
-        </article>
-        <article v-if="canSeeMoney && cards.total_due !== undefined" class="rounded-xl border border-border bg-card p-4 shadow-sm">
+        </Card>
+        <Card as="article" v-if="canSeeMoney && cards.total_due !== undefined" class="rounded-xl border border-border bg-card p-4 shadow-sm ring-0">
             <span class="block text-sm text-muted-foreground">{{ labels.cards.total_due }}</span>
             <strong class="mt-1 block text-2xl font-semibold tabular-nums text-foreground">{{ cards.total_due }}</strong>
-        </article>
-        <article v-if="canSeeMoney && cards.today_expenses !== undefined" class="rounded-xl border border-border bg-card p-4 shadow-sm">
+        </Card>
+        <Card as="article" v-if="canSeeMoney && cards.today_expenses !== undefined" class="rounded-xl border border-border bg-card p-4 shadow-sm ring-0">
             <span class="block text-sm text-muted-foreground">{{ labels.cards.today_expenses }}</span>
             <strong class="mt-1 block text-2xl font-semibold tabular-nums text-foreground">{{ cards.today_expenses }}</strong>
-        </article>
+        </Card>
 
-        <article class="rounded-xl border border-border bg-card p-4 shadow-sm">
+        <Card as="article" class="rounded-xl border border-border bg-card p-4 shadow-sm ring-0">
             <span class="block text-sm text-muted-foreground">{{ labels.cards.production_today }}</span>
             <div class="mt-2 flex flex-wrap gap-4">
                 <span class="flex flex-col">
@@ -102,14 +103,14 @@ function reorderText(level: string): string {
                     <strong class="text-lg font-semibold tabular-nums text-foreground">{{ cards.production_today.milk }}</strong>
                 </span>
             </div>
-        </article>
+        </Card>
 
-        <article class="rounded-xl border border-border bg-card p-4 shadow-sm">
+        <Card as="article" class="rounded-xl border border-border bg-card p-4 shadow-sm ring-0">
             <span class="block text-sm text-muted-foreground">{{ labels.cards.deaths_7_days }}</span>
             <strong class="mt-1 block text-2xl font-semibold tabular-nums text-foreground">{{ cards.deaths_7_days }}</strong>
-        </article>
+        </Card>
 
-        <article class="rounded-xl border border-border bg-card p-4 shadow-sm">
+        <Card as="article" class="rounded-xl border border-border bg-card p-4 shadow-sm ring-0">
             <span class="block text-sm text-muted-foreground">{{ labels.cards.low_stock }}</span>
             <strong class="mt-1 block text-2xl font-semibold tabular-nums text-foreground">{{ cards.low_stock.count }}</strong>
             <ul v-if="cards.low_stock.items.length > 0" class="mt-2 space-y-1 text-xs text-muted-foreground">
@@ -117,9 +118,9 @@ function reorderText(level: string): string {
                     {{ item.name }} — {{ item.quantity }} {{ item.unit_label }} ({{ reorderText(item.reorder_level) }})
                 </li>
             </ul>
-        </article>
+        </Card>
 
-        <article class="rounded-xl border border-border bg-card p-4 shadow-sm">
+        <Card as="article" class="rounded-xl border border-border bg-card p-4 shadow-sm ring-0">
             <span class="block text-sm text-muted-foreground">{{ labels.cards.vaccines }}</span>
             <div class="mt-2 flex flex-wrap gap-4">
                 <span class="flex flex-col">
@@ -131,10 +132,10 @@ function reorderText(level: string): string {
                     <strong class="text-lg font-semibold tabular-nums text-foreground">{{ cards.vaccines.upcoming }}</strong>
                 </span>
             </div>
-        </article>
-    </section>
+        </Card>
+    </Card>
 
-    <section class="mb-6 rounded-xl border border-border bg-card p-6 shadow-sm">
+    <Card as="section" class="mb-6 rounded-xl border border-border bg-card p-6 shadow-sm ring-0">
         <h2 class="text-lg font-semibold text-foreground">{{ labels.vaccine_reminders }}</h2>
         <p v-if="dashboard.vaccine_reminders.length === 0" class="mt-2 text-sm text-muted-foreground">
             {{ labels.no_vaccine_reminders }}
@@ -158,7 +159,7 @@ function reorderText(level: string): string {
                 <span>{{ reminder.title }} — {{ reminder.unit_code }} — {{ reminder.due_on }}</span>
             </li>
         </ul>
-    </section>
+    </Card>
 
     <DashboardCharts
         class="mb-6"
@@ -167,7 +168,7 @@ function reorderText(level: string): string {
         :labels="labels.charts"
     />
 
-    <section class="rounded-xl border border-border bg-card p-6 shadow-sm">
+    <Card as="section" class="rounded-xl border border-border bg-card p-6 shadow-sm ring-0">
         <h2 class="text-lg font-semibold text-foreground">{{ labels.modules }}</h2>
         <div class="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
             <Link
@@ -179,5 +180,5 @@ function reorderText(level: string): string {
                 {{ link.label }}
             </Link>
         </div>
-    </section>
+    </Card>
 </template>

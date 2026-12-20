@@ -1,5 +1,7 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import type { AcceptableValue } from 'reka-ui';
+import NativeSelect from '@/components/ui/native-select/NativeSelect.vue';
+import NativeSelectOption from '@/components/ui/native-select/NativeSelectOption.vue';
 
 interface SelectOption {
     value: string | number;
@@ -21,21 +23,23 @@ const props = withDefaults(
 
 const model = defineModel<string | number | null>({ default: null });
 
-const selectClass = computed(() => [
-    'block w-full rounded-lg border bg-card px-3 py-2 text-sm text-foreground shadow-sm outline-none transition-colors',
-    'focus:ring-2 focus:ring-ring/30 disabled:cursor-not-allowed disabled:opacity-60',
-    props.invalid ? 'border-destructive focus:border-destructive' : 'border-input focus:border-ring',
-]);
+function updateModel(value: AcceptableValue): void {
+    if (typeof value === 'string' || typeof value === 'number') {
+        model.value = value;
+    }
+}
 </script>
 
 <template>
-    <select
-        v-model="model"
+    <NativeSelect
+        :model-value="model ?? ''"
+        @update:model-value="updateModel"
         :disabled="disabled"
         :aria-invalid="invalid ? 'true' : 'false'"
-        :class="selectClass"
     >
-        <option v-if="placeholder" value="">{{ placeholder }}</option>
-        <option v-for="option in options" :key="option.value" :value="option.value">{{ option.label }}</option>
-    </select>
+        <NativeSelectOption v-if="placeholder" value="">{{ placeholder }}</NativeSelectOption>
+        <NativeSelectOption v-for="option in options" :key="option.value" :value="option.value">
+            {{ option.label }}
+        </NativeSelectOption>
+    </NativeSelect>
 </template>

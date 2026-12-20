@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
+import Card from '@/components/ui/card/Card.vue';
 
 interface SimpleSeries {
     labels: string[];
@@ -99,7 +100,7 @@ const productionTrend = computed(() => {
         <h2 class="text-lg font-semibold text-foreground">{{ title }}</h2>
 
         <div class="grid gap-4 lg:grid-cols-2">
-            <article v-if="incomeExpense" class="rounded-xl border border-border bg-card p-4 shadow-sm">
+            <Card as="article" v-if="incomeExpense" class="rounded-xl border border-border bg-card p-4 shadow-sm ring-0">
                 <h3 class="text-sm font-semibold text-foreground">{{ labels.monthly_income_expense }}</h3>
                 <div class="mt-3 space-y-2" role="img" :aria-label="labels.monthly_income_expense">
                     <div v-for="row in incomeExpense.rows" :key="row.label" class="space-y-1">
@@ -120,9 +121,9 @@ const productionTrend = computed(() => {
                         </div>
                     </div>
                 </div>
-            </article>
+            </Card>
 
-            <article v-if="profitBySector" class="rounded-xl border border-border bg-card p-4 shadow-sm">
+            <Card as="article" v-if="profitBySector" class="rounded-xl border border-border bg-card p-4 shadow-sm ring-0">
                 <h3 class="text-sm font-semibold text-foreground">{{ labels.profit_by_sector }}</h3>
                 <div class="mt-3 space-y-2" role="img" :aria-label="labels.profit_by_sector">
                     <p v-if="profitBySector.rows.length === 0" class="text-sm text-muted-foreground">—</p>
@@ -134,9 +135,9 @@ const productionTrend = computed(() => {
                         <span class="w-24 text-right tabular-nums">{{ row.value }}</span>
                     </div>
                 </div>
-            </article>
+            </Card>
 
-            <article v-if="expenseCategories" class="rounded-xl border border-border bg-card p-4 shadow-sm">
+            <Card as="article" v-if="expenseCategories" class="rounded-xl border border-border bg-card p-4 shadow-sm ring-0">
                 <h3 class="text-sm font-semibold text-foreground">{{ labels.expense_categories }}</h3>
                 <div class="mt-3 space-y-2" role="img" :aria-label="labels.expense_categories">
                     <p v-if="expenseCategories.rows.length === 0" class="text-sm text-muted-foreground">—</p>
@@ -148,9 +149,9 @@ const productionTrend = computed(() => {
                         <span class="w-24 text-right tabular-nums">{{ row.value }}</span>
                     </div>
                 </div>
-            </article>
+            </Card>
 
-            <article v-if="productionTrend" class="rounded-xl border border-border bg-card p-4 shadow-sm">
+            <Card as="article" v-if="productionTrend" class="rounded-xl border border-border bg-card p-4 shadow-sm ring-0">
                 <h3 class="text-sm font-semibold text-foreground">{{ labels.production_trend }}</h3>
                 <div class="mt-3 space-y-3" role="img" :aria-label="labels.production_trend">
                     <div v-for="row in productionTrend.rows" :key="row.label" class="space-y-1">
@@ -168,7 +169,7 @@ const productionTrend = computed(() => {
                         </div>
                     </div>
                 </div>
-            </article>
+            </Card>
         </div>
     </section>
 </template>

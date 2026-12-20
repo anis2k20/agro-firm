@@ -3,6 +3,7 @@ import { computed, ref, watch } from 'vue';
 import { Link, router } from '@inertiajs/vue3';
 import TextInput from '@/components/app/TextInput.vue';
 import Select from '@/components/app/Select.vue';
+import Button from '@/components/ui/button/Button.vue';
 import type { ReportFilterLabels, ReportFilterOptions, ReportFilterValues } from '@/types/reports';
 
 const props = defineProps<{
@@ -117,24 +118,18 @@ function submit(): void {
         </label>
 
         <div class="flex flex-wrap items-center gap-2">
-            <button
+            <Button
                 type="submit"
-                class="rounded-lg border border-border bg-card px-3 py-2 text-sm font-medium text-foreground hover:bg-accent"
+                variant="outline"
             >
                 {{ labels.filter }}
-            </button>
-            <Link
-                :href="action"
-                class="rounded-lg border border-border bg-card px-3 py-2 text-sm font-medium text-foreground hover:bg-accent"
-            >
-                {{ labels.reset }}
-            </Link>
-            <a
-                :href="exportUrl"
-                class="inline-flex items-center justify-center rounded-lg bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90"
-            >
-                {{ labels.export }}
-            </a>
+            </Button>
+            <Button as-child variant="outline">
+                <Link :href="action">{{ labels.reset }}</Link>
+            </Button>
+            <Button as-child>
+                <a :href="exportUrl">{{ labels.export }}</a>
+            </Button>
         </div>
     </form>
 </template>

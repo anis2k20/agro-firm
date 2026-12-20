@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { usePage } from '@inertiajs/vue3';
+import Alert from '@/components/ui/alert/Alert.vue';
+import AlertDescription from '@/components/ui/alert/AlertDescription.vue';
 import type { AppPageProps } from '@/types';
 
 const props = withDefaults(
@@ -21,26 +23,24 @@ const hasErrors = computed(() => Object.keys(page.props.errors ?? {}).length > 0
 
 <template>
     <div v-if="success || error || hasErrors" class="mb-4 space-y-2">
-        <div
+        <Alert
             v-if="success"
             role="status"
-            class="rounded-lg border border-success bg-success-soft px-3 py-2 text-sm text-success-soft-foreground"
+            class="border-success bg-success-soft text-success-soft-foreground"
         >
-            {{ success }}
-        </div>
-        <div
+            <AlertDescription class="text-success-soft-foreground">{{ success }}</AlertDescription>
+        </Alert>
+        <Alert
             v-if="error"
-            role="alert"
-            class="rounded-lg border border-destructive bg-destructive-soft px-3 py-2 text-sm text-destructive-soft-foreground"
+            class="border-destructive bg-destructive-soft text-destructive-soft-foreground"
         >
-            {{ error }}
-        </div>
-        <div
+            <AlertDescription class="text-destructive-soft-foreground">{{ error }}</AlertDescription>
+        </Alert>
+        <Alert
             v-if="hasErrors"
-            role="alert"
-            class="rounded-lg border border-destructive bg-destructive-soft px-3 py-2 text-sm text-destructive-soft-foreground"
+            class="border-destructive bg-destructive-soft text-destructive-soft-foreground"
         >
-            {{ props.errorsSummary }}
-        </div>
+            <AlertDescription class="text-destructive-soft-foreground">{{ props.errorsSummary }}</AlertDescription>
+        </Alert>
     </div>
 </template>

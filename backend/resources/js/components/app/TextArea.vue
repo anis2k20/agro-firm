@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import Textarea from '@/components/ui/textarea/Textarea.vue';
 
-const props = withDefaults(
+withDefaults(
     defineProps<{
         rows?: number;
         invalid?: boolean;
@@ -16,19 +16,18 @@ const props = withDefaults(
 
 const model = defineModel<string | null>({ default: '' });
 
-const textareaClass = computed(() => [
-    'block w-full rounded-lg border bg-card px-3 py-2 text-sm text-foreground shadow-sm outline-none transition-colors',
-    'placeholder:text-muted-foreground focus:ring-2 focus:ring-ring/30 disabled:cursor-not-allowed disabled:opacity-60',
-    props.invalid ? 'border-destructive focus:border-destructive' : 'border-input focus:border-ring',
-]);
+function updateModel(value: string | number): void {
+    model.value = String(value);
+}
+
 </script>
 
 <template>
-    <textarea
-        v-model="model"
+    <Textarea
+        :model-value="model ?? ''"
+        @update:model-value="updateModel"
         :rows="rows"
         :disabled="disabled"
         :aria-invalid="invalid ? 'true' : 'false'"
-        :class="textareaClass"
     />
 </template>
