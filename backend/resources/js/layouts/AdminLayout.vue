@@ -10,6 +10,7 @@ import DropdownMenuRadioGroup from '@/components/ui/dropdown-menu/DropdownMenuRa
 import DropdownMenuRadioItem from '@/components/ui/dropdown-menu/DropdownMenuRadioItem.vue';
 import DropdownMenuTrigger from '@/components/ui/dropdown-menu/DropdownMenuTrigger.vue';
 import type { AppPageProps } from '@/types';
+import { SproutIcon } from '@lucide/vue';
 
 interface NavItem {
     label: { en: string; bn: string };
@@ -216,56 +217,39 @@ function logout(): void {
 
 <template>
     <div class="min-h-screen bg-background text-foreground">
-        <div
-            v-if="sidebarOpen"
-            class="fixed inset-0 z-30 bg-overlay lg:hidden"
-            aria-hidden="true"
-            @click="closeSidebar"
-        />
+        <div v-if="sidebarOpen" class="fixed inset-0 z-30 bg-overlay lg:hidden" aria-hidden="true"
+            @click="closeSidebar" />
 
-        <aside
-            id="admin-sidebar"
+        <aside id="admin-sidebar"
             class="fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r border-sidebar-border bg-sidebar text-sidebar-foreground transition-transform duration-200 lg:translate-x-0"
-            :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'"
-            :aria-label="copy.menu"
-        >
+            :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'" :aria-label="copy.menu">
             <div class="flex h-16 items-center gap-2 border-b border-sidebar-border px-4">
-                <img src="/favicon.ico" alt="" width="28" height="28" class="h-7 w-7" />
+                <!-- <img src="/favicon.ico" alt="" width="28" height="28"  /> -->
+                <span
+                    class="flex size-10 items-center justify-center rounded-xl border border-primary-background/15 bg-primary-background/10">
+
+                    <SproutIcon class="size-7" aria-hidden="true" />
+                </span>
                 <span class="truncate text-sm font-semibold">{{ appName }}</span>
-                <button
-                    type="button"
+                <button type="button"
                     class="ml-auto rounded-md p-1.5 text-sidebar-foreground hover:bg-sidebar-accent lg:hidden"
-                    :aria-label="copy.closeMenu"
-                    @click="closeSidebar"
-                >
+                    :aria-label="copy.closeMenu" @click="closeSidebar">
                     ✕
                 </button>
             </div>
 
             <nav class="admin-sidebar-nav flex-1 overflow-y-auto px-2 py-4">
-                <div
-                    v-for="(group, index) in visibleGroups"
-                    :key="index"
-                    :class="index > 0 ? 'mt-3 border-t border-sidebar-border pt-3' : ''"
-                >
-                    <p
-                        v-if="group.label"
-                        class="px-3 pb-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground"
-                    >
+                <div v-for="(group, index) in visibleGroups" :key="index"
+                    :class="index > 0 ? 'mt-3 border-t border-sidebar-border pt-3' : ''">
+                    <p v-if="group.label"
+                        class="px-3 pb-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
                         {{ label(group.label) }}
                     </p>
-                    <Link
-                        v-for="item in group.items"
-                        :key="item.href"
-                        :href="item.href"
-                        class="block rounded-lg px-3 py-2 text-[13px] font-medium transition-colors"
-                        :class="
-                            isActive(item.href)
+                    <Link v-for="item in group.items" :key="item.href" :href="item.href"
+                        class="block rounded-lg px-3 py-2 text-[13px] font-medium transition-colors" :class="isActive(item.href)
                                 ? 'bg-sidebar-primary text-sidebar-primary-foreground'
                                 : 'text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground'
-                        "
-                        @click="closeSidebar"
-                    >
+                            " @click="closeSidebar">
                         {{ label(item.label) }}
                     </Link>
                 </div>
@@ -276,11 +260,9 @@ function logout(): void {
                     <p class="truncate text-sm font-semibold">{{ user?.name }}</p>
                     <p class="truncate text-xs text-muted-foreground">{{ roleLabel }}</p>
                 </div>
-                <button
-                    type="button"
+                <button type="button"
                     class="w-full rounded-lg border border-sidebar-border px-3 py-1.5 text-sm font-medium hover:bg-sidebar-accent"
-                    @click="logout"
-                >
+                    @click="logout">
                     {{ copy.logout }}
                 </button>
             </div>
@@ -288,64 +270,34 @@ function logout(): void {
 
         <div class="lg:pl-64">
             <header
-                class="sticky top-0 z-20 flex h-auto min-h-16 flex-wrap items-center gap-3 border-b border-border bg-background/95 px-4 py-2 backdrop-blur"
-            >
-                <button
-                    type="button"
-                    class="rounded-md p-1.5 text-foreground hover:bg-accent lg:hidden"
-                    :aria-label="copy.openMenu"
-                    aria-controls="admin-sidebar"
-                    :aria-expanded="sidebarOpen ? 'true' : 'false'"
-                    @click="sidebarOpen = true"
-                >
+                class="sticky top-0 z-20 flex h-auto min-h-16 flex-wrap items-center gap-3 border-b border-border bg-background/95 px-4 py-2 backdrop-blur">
+                <button type="button" class="rounded-md p-1.5 text-foreground hover:bg-accent lg:hidden"
+                    :aria-label="copy.openMenu" aria-controls="admin-sidebar"
+                    :aria-expanded="sidebarOpen ? 'true' : 'false'" @click="sidebarOpen = true">
                     ☰
                 </button>
 
                 <div class="ml-auto flex flex-wrap items-center justify-end gap-3">
-                    <div
-                        class="flex items-center gap-1 rounded-lg border border-border bg-muted p-0.5"
-                        role="group"
-                        :aria-label="copy.language"
-                    >
-                        <button
-                            type="button"
-                            class="rounded-md px-2 py-1 text-xs font-semibold"
-                            :class="
-                                page.props.locale === 'en'
-                                    ? 'bg-card text-foreground shadow-sm'
-                                    : 'text-muted-foreground hover:text-foreground'
-                            "
-                            @click="switchLocale('en')"
-                        >
+                    <div class="flex items-center gap-1 rounded-lg border border-border bg-muted p-0.5" role="group"
+                        :aria-label="copy.language">
+                        <button type="button" class="rounded-md px-2 py-1 text-xs font-semibold" :class="page.props.locale === 'en'
+                                ? 'bg-card text-foreground shadow-sm'
+                                : 'text-muted-foreground hover:text-foreground'
+                            " @click="switchLocale('en')">
                             EN
                         </button>
-                        <button
-                            type="button"
-                            class="rounded-md px-2 py-1 text-xs font-semibold"
-                            :class="
-                                page.props.locale === 'bn'
-                                    ? 'bg-card text-foreground shadow-sm'
-                                    : 'text-muted-foreground hover:text-foreground'
-                            "
-                            @click="switchLocale('bn')"
-                        >
+                        <button type="button" class="rounded-md px-2 py-1 text-xs font-semibold" :class="page.props.locale === 'bn'
+                                ? 'bg-card text-foreground shadow-sm'
+                                : 'text-muted-foreground hover:text-foreground'
+                            " @click="switchLocale('bn')">
                             বাংলা
                         </button>
                     </div>
 
-                    <div
-                        class="flex items-center gap-1 rounded-lg border border-border bg-muted p-0.5"
-                        role="group"
-                        :aria-label="copy.theme"
-                    >
-                        <Button
-                            v-for="option in themeOptions"
-                            :key="option.value"
-                            type="button"
-                            size="sm"
-                            :variant="mode === option.value ? 'secondary' : 'ghost'"
-                            @click="setTheme(option.value)"
-                        >
+                    <div class="flex items-center gap-1 rounded-lg border border-border bg-muted p-0.5" role="group"
+                        :aria-label="copy.theme">
+                        <Button v-for="option in themeOptions" :key="option.value" type="button" size="sm"
+                            :variant="mode === option.value ? 'secondary' : 'ghost'" @click="setTheme(option.value)">
                             {{ copy[option.label] }}
                         </Button>
                     </div>
@@ -354,29 +306,18 @@ function logout(): void {
                         <DropdownMenuTrigger as-child>
                             <Button variant="outline" size="sm" :aria-label="copy.palette">
                                 {{ isBn ? 'রং' : 'Color' }}
-                                <span
-                                    class="h-4 w-4 rounded-full border border-border"
-                                    :style="{
-                                        backgroundColor:
-                                            colorPalettes.find((option) => option.value === palette)?.swatch,
-                                    }"
-                                    aria-hidden="true"
-                                />
+                                <span class="h-4 w-4 rounded-full border border-border" :style="{
+                                    backgroundColor:
+                                        colorPalettes.find((option) => option.value === palette)?.swatch,
+                                }" aria-hidden="true" />
                             </Button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end" class="min-w-40">
                             <DropdownMenuRadioGroup v-model="selectedPalette">
-                                <DropdownMenuRadioItem
-                                    v-for="option in colorPalettes"
-                                    :key="option.value"
-                                    :value="option.value"
-                                    :aria-label="label(option.label)"
-                                >
-                                    <span
-                                        class="h-4 w-4 shrink-0 rounded-full border border-border"
-                                        :style="{ backgroundColor: option.swatch }"
-                                        aria-hidden="true"
-                                    />
+                                <DropdownMenuRadioItem v-for="option in colorPalettes" :key="option.value"
+                                    :value="option.value" :aria-label="label(option.label)">
+                                    <span class="h-4 w-4 shrink-0 rounded-full border border-border"
+                                        :style="{ backgroundColor: option.swatch }" aria-hidden="true" />
                                     {{ label(option.label) }}
                                 </DropdownMenuRadioItem>
                             </DropdownMenuRadioGroup>

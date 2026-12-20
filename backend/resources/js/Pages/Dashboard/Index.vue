@@ -98,7 +98,7 @@ function reorderText(level: string): string {
             </div>
         </Card>
 
-        <section class="space-y-3" :aria-label="labels.cards_title">
+        <section class="space-y-3 mt-3" :aria-label="labels.cards_title">
             <div class="flex items-center gap-2">
                 <span class="size-1.5 rounded-full bg-primary" aria-hidden="true" />
                 <h2 class="text-base font-semibold text-foreground">{{ labels.cards_title }}</h2>
