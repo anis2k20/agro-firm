@@ -1,4 +1,12 @@
 <script setup lang="ts">
+import ShadButton from '@/components/ui/button/Button.vue';
+import ShadCard from '@/components/ui/card/Card.vue';
+import ShadTable from '@/components/ui/table/Table.vue';
+import ShadTableBody from '@/components/ui/table/TableBody.vue';
+import ShadTableCell from '@/components/ui/table/TableCell.vue';
+import ShadTableHead from '@/components/ui/table/TableHead.vue';
+import ShadTableHeader from '@/components/ui/table/TableHeader.vue';
+import ShadTableRow from '@/components/ui/table/TableRow.vue';
 import { computed } from 'vue';
 import { Head, Link, useForm } from '@inertiajs/vue3';
 import AdminLayout from '@/layouts/AdminLayout.vue';
@@ -118,7 +126,7 @@ function submit(): void {
     </p>
 
     <form class="space-y-6" novalidate @submit.prevent="submit">
-        <section class="rounded-xl border border-border bg-card p-5 shadow-sm">
+        <ShadCard as="section" class="rounded-xl border border-border bg-card p-5 shadow-sm block ring-0 gap-0 overflow-visible">
             <h2 class="mb-4 text-base font-semibold text-foreground">{{ labels.header }}</h2>
             <div class="grid gap-4 sm:grid-cols-2">
                 <FormField :label="labels.returned_on" for-id="return-date" :error="form.errors.returned_on" required>
@@ -162,43 +170,43 @@ function submit(): void {
                     </FormField>
                 </div>
             </div>
-        </section>
+        </ShadCard>
 
-        <section class="rounded-xl border border-border bg-card p-5 shadow-sm">
+        <ShadCard as="section" class="rounded-xl border border-border bg-card p-5 shadow-sm block ring-0 gap-0 overflow-visible">
             <h2 class="mb-3 text-base font-semibold text-foreground">{{ labels.items }}</h2>
             <p v-if="form.errors.items" class="mb-2 text-xs font-medium text-destructive" role="alert">
                 {{ form.errors.items }}
             </p>
 
             <div class="overflow-x-auto">
-                <table class="min-w-full divide-y divide-border text-sm">
-                    <thead class="bg-muted">
-                        <tr>
-                            <th scope="col" class="px-4 py-3 text-left font-medium text-muted-foreground">
+                <ShadTable class="min-w-full divide-y divide-border text-sm">
+                    <ShadTableHeader class="bg-muted">
+                        <ShadTableRow>
+                            <ShadTableHead scope="col" class="px-4 py-3 text-left font-medium text-muted-foreground">
                                 {{ labels.product }}
-                            </th>
-                            <th scope="col" class="px-4 py-3 text-left font-medium text-muted-foreground">
+                            </ShadTableHead>
+                            <ShadTableHead scope="col" class="px-4 py-3 text-left font-medium text-muted-foreground">
                                 {{ labels.quantity }}
-                            </th>
-                            <th scope="col" class="px-4 py-3 text-left font-medium text-muted-foreground">
+                            </ShadTableHead>
+                            <ShadTableHead scope="col" class="px-4 py-3 text-left font-medium text-muted-foreground">
                                 {{ labels.returnable_qty }}
-                            </th>
-                            <th scope="col" class="px-4 py-3 text-left font-medium text-muted-foreground">
+                            </ShadTableHead>
+                            <ShadTableHead scope="col" class="px-4 py-3 text-left font-medium text-muted-foreground">
                                 {{ labels.return_qty }}
-                            </th>
-                            <th scope="col" class="px-4 py-3 text-left font-medium text-muted-foreground">
+                            </ShadTableHead>
+                            <ShadTableHead scope="col" class="px-4 py-3 text-left font-medium text-muted-foreground">
                                 {{ labels.restock }}
-                            </th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-border">
-                        <tr v-for="item in items" :key="item.id">
-                            <td class="px-4 py-3 text-foreground">{{ item.product_name }}</td>
-                            <td class="px-4 py-3 text-foreground">
+                            </ShadTableHead>
+                        </ShadTableRow>
+                    </ShadTableHeader>
+                    <ShadTableBody class="divide-y divide-border">
+                        <ShadTableRow v-for="item in items" :key="item.id">
+                            <ShadTableCell class="px-4 py-3 text-foreground">{{ item.product_name }}</ShadTableCell>
+                            <ShadTableCell class="px-4 py-3 text-foreground">
                                 {{ item.base_qty }} {{ item.base_unit_label }}
-                            </td>
-                            <td class="px-4 py-3 text-foreground">{{ item.returnable_qty }}</td>
-                            <td class="px-4 py-3">
+                            </ShadTableCell>
+                            <ShadTableCell class="px-4 py-3 text-foreground">{{ item.returnable_qty }}</ShadTableCell>
+                            <ShadTableCell class="px-4 py-3">
                                 <label class="sr-only" :for="`return-qty-${item.id}`">{{ labels.return_qty }}</label>
                                 <TextInput
                                     :id="`return-qty-${item.id}`"
@@ -217,25 +225,25 @@ function submit(): void {
                                 >
                                     {{ itemError(item.id, 'base_qty') }}
                                 </p>
-                            </td>
-                            <td class="px-4 py-3">
+                            </ShadTableCell>
+                            <ShadTableCell class="px-4 py-3">
                                 <Checkbox v-model="form.items[String(item.id)].restock" :label="labels.restock" />
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
+                            </ShadTableCell>
+                        </ShadTableRow>
+                    </ShadTableBody>
+                </ShadTable>
             </div>
-        </section>
+        </ShadCard>
 
         <div class="flex flex-wrap items-center gap-2">
-            <button
+            <ShadButton
                 type="submit"
                 class="inline-flex items-center justify-center rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-60"
                 :disabled="form.processing"
                 :aria-busy="form.processing ? 'true' : 'false'"
             >
                 {{ labels.return_record }}
-            </button>
+            </ShadButton>
             <Link
                 :href="urls.show"
                 class="rounded-lg border border-border bg-card px-3 py-2 text-sm font-medium text-foreground hover:bg-accent"

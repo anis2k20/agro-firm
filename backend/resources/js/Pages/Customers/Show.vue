@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import ShadButton from '@/components/ui/button/Button.vue';
+import ShadCard from '@/components/ui/card/Card.vue';
 import { computed } from 'vue';
 import { Head, Link, useForm, usePage } from '@inertiajs/vue3';
 import AdminLayout from '@/layouts/AdminLayout.vue';
@@ -74,7 +76,9 @@ const props = defineProps<{
     ledger_entries: LedgerRow[];
     vouchers: VoucherRow[];
     portal?: { account: PortalAccount | null };
-    options?: { payment_methods: Record<string, string> };
+    options?: { payment_methods: Record<string, string>
+
+ };
     today: string;
     can: {
         manage: boolean;
@@ -255,7 +259,7 @@ function submitAdjust(): void {
     </p>
 
     <div class="space-y-6">
-        <section class="rounded-xl border border-border bg-card p-6 shadow-sm">
+        <ShadCard as="section" class="rounded-xl border border-border bg-card p-6 shadow-sm block ring-0 gap-0 overflow-visible">
             <h2 class="mb-4 text-base font-semibold text-foreground">{{ labels.details_title }}</h2>
             <dl class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 <div>
@@ -293,11 +297,11 @@ function submitAdjust(): void {
                     <dd class="mt-1 whitespace-pre-line text-sm text-foreground">{{ customer.notes || '—' }}</dd>
                 </div>
             </dl>
-        </section>
+        </ShadCard>
 
-        <section
+        <ShadCard as="section"
             v-if="can.manage_portal_account && portal"
-            class="rounded-xl border border-border bg-card p-6 shadow-sm"
+            class="rounded-xl border border-border bg-card p-6 shadow-sm block ring-0 gap-0 overflow-visible"
         >
             <h2 class="mb-4 text-base font-semibold text-foreground">{{ labels.portal_title }}</h2>
 
@@ -375,14 +379,14 @@ function submitAdjust(): void {
                             />
                         </FormField>
                     </div>
-                    <button
+                    <ShadButton
                         type="submit"
                         class="inline-flex items-center justify-center rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground shadow-sm hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-60"
                         :disabled="portalResetForm.processing"
                         :aria-busy="portalResetForm.processing ? 'true' : 'false'"
                     >
                         {{ labels.portal_reset }}
-                    </button>
+                    </ShadButton>
                 </form>
             </template>
 
@@ -449,19 +453,19 @@ function submitAdjust(): void {
                     >
                         {{ page.props.errors.account }}
                     </p>
-                    <button
+                    <ShadButton
                         type="submit"
                         class="inline-flex items-center justify-center rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground shadow-sm hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-60"
                         :disabled="portalCreateForm.processing"
                         :aria-busy="portalCreateForm.processing ? 'true' : 'false'"
                     >
                         {{ labels.portal_create }}
-                    </button>
+                    </ShadButton>
                 </form>
             </template>
-        </section>
+        </ShadCard>
 
-        <section v-if="can.collect_due && urls.collect_due" class="rounded-xl border border-border bg-card p-6 shadow-sm">
+        <ShadCard as="section" v-if="can.collect_due && urls.collect_due" class="rounded-xl border border-border bg-card p-6 shadow-sm block ring-0 gap-0 overflow-visible">
             <h2 class="mb-4 text-base font-semibold text-foreground">{{ labels.due_collection }}</h2>
             <form class="space-y-4" novalidate @submit.prevent="submitDue">
                 <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -508,18 +512,18 @@ function submitAdjust(): void {
                         />
                     </FormField>
                 </div>
-                <button
+                <ShadButton
                     type="submit"
                     class="inline-flex items-center justify-center rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground shadow-sm hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-60"
                     :disabled="dueForm.processing"
                     :aria-busy="dueForm.processing ? 'true' : 'false'"
                 >
                     {{ labels.due_collection }}
-                </button>
+                </ShadButton>
             </form>
-        </section>
+        </ShadCard>
 
-        <section v-if="can.adjust_ledger && urls.adjust_ledger" class="rounded-xl border border-border bg-card p-6 shadow-sm">
+        <ShadCard as="section" v-if="can.adjust_ledger && urls.adjust_ledger" class="rounded-xl border border-border bg-card p-6 shadow-sm block ring-0 gap-0 overflow-visible">
             <h2 class="mb-4 text-base font-semibold text-foreground">{{ labels.ledger_adjustment }}</h2>
             <form class="space-y-4" novalidate @submit.prevent="submitAdjust">
                 <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -579,16 +583,16 @@ function submitAdjust(): void {
                         </FormField>
                     </div>
                 </div>
-                <button
+                <ShadButton
                     type="submit"
                     class="inline-flex items-center justify-center rounded-lg border border-border bg-card px-4 py-2 text-sm font-medium text-foreground hover:bg-accent disabled:cursor-not-allowed disabled:opacity-60"
                     :disabled="adjustForm.processing"
                     :aria-busy="adjustForm.processing ? 'true' : 'false'"
                 >
                     {{ labels.ledger_adjustment }}
-                </button>
+                </ShadButton>
             </form>
-        </section>
+        </ShadCard>
 
         <section class="space-y-3">
             <h2 class="text-base font-semibold text-foreground">{{ labels.invoices }}</h2>

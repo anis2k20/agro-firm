@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ShadCard from '@/components/ui/card/Card.vue';
 import { computed } from 'vue';
 import { Head, Link } from '@inertiajs/vue3';
 import AdminLayout from '@/layouts/AdminLayout.vue';
@@ -84,7 +85,7 @@ function display(value: string | null | undefined): string {
         </span>
     </div>
 
-    <section class="mb-4 rounded-xl border border-border bg-card p-5 shadow-sm">
+    <ShadCard as="section" class="mb-4 rounded-xl border border-border bg-card p-5 shadow-sm block ring-0 gap-0 overflow-visible">
         <h2 class="mb-4 text-lg font-semibold text-foreground">{{ labels.summary }}</h2>
         <dl class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <div>
@@ -126,9 +127,9 @@ function display(value: string | null | undefined): string {
                 </div>
             </template>
         </dl>
-    </section>
+    </ShadCard>
 
-    <section class="mb-4 rounded-xl border border-border bg-card p-5 shadow-sm">
+    <ShadCard as="section" class="mb-4 rounded-xl border border-border bg-card p-5 shadow-sm block ring-0 gap-0 overflow-visible">
         <h2 class="mb-4 text-lg font-semibold text-foreground">{{ labels.items }}</h2>
 
         <p v-if="items.length === 0" class="text-sm text-muted-foreground">{{ labels.no_items }}</p>
@@ -141,9 +142,9 @@ function display(value: string | null | undefined): string {
                 {{ display(row.item_name) }}
             </template>
         </DataTable>
-    </section>
+    </ShadCard>
 
-    <section v-if="can.void" class="rounded-xl border border-border bg-card p-5 shadow-sm">
+    <ShadCard as="section" v-if="can.void" class="rounded-xl border border-border bg-card p-5 shadow-sm block ring-0 gap-0 overflow-visible">
         <h2 class="text-lg font-semibold text-foreground">{{ labels.void_action }}</h2>
         <p class="mb-3 text-sm text-muted-foreground">{{ labels.void_hint }}</p>
 
@@ -155,5 +156,5 @@ function display(value: string | null | undefined): string {
             :confirm-message="labels.void_hint"
             :cancel-label="labels.cancel"
         />
-    </section>
+    </ShadCard>
 </template>

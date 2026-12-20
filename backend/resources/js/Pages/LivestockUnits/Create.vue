@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import ShadButton from '@/components/ui/button/Button.vue';
+import ShadCard from '@/components/ui/card/Card.vue';
 import { computed } from 'vue';
 import { Head, Link, useForm } from '@inertiajs/vue3';
 import AdminLayout from '@/layouts/AdminLayout.vue';
@@ -140,7 +142,7 @@ function submit(): void {
 
     <p class="mb-4 text-sm text-muted-foreground">{{ hint }}</p>
 
-    <div class="max-w-4xl rounded-xl border border-border bg-card p-6 shadow-sm">
+    <ShadCard as="div" class="max-w-4xl rounded-xl border border-border bg-card p-6 shadow-sm block ring-0 gap-0 overflow-visible">
         <form class="space-y-5" novalidate @submit.prevent="submit">
             <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 <FormField :label="labels.code" for-id="code" :error="form.errors.code" required>
@@ -362,37 +364,37 @@ function submit(): void {
                     </FormField>
 
                     <div class="flex items-end">
-                        <button
+                        <ShadButton
                             type="button"
                             class="rounded-lg border border-border bg-card px-3 py-2 text-sm font-medium text-foreground hover:bg-accent disabled:opacity-60"
                             :disabled="!isPondCycle"
                             @click="removeStocking(index)"
                         >
                             {{ labels.delete }}
-                        </button>
+                        </ShadButton>
                     </div>
                 </div>
 
                 <div>
-                    <button
+                    <ShadButton
                         type="button"
                         class="rounded-lg border border-border bg-card px-3 py-2 text-sm font-medium text-foreground hover:bg-accent"
                         @click="addStocking"
                     >
                         {{ labels.add_stocking }}
-                    </button>
+                    </ShadButton>
                 </div>
             </section>
 
             <div class="flex flex-wrap items-center gap-2 pt-2">
-                <button
+                <ShadButton
                     type="submit"
                     class="inline-flex items-center justify-center rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-60"
                     :disabled="form.processing"
                     :aria-busy="form.processing ? 'true' : 'false'"
                 >
                     {{ labels.save }}
-                </button>
+                </ShadButton>
                 <Link
                     :href="urls.index"
                     class="rounded-lg border border-border bg-card px-3 py-2 text-sm font-medium text-foreground hover:bg-accent"
@@ -401,5 +403,5 @@ function submit(): void {
                 </Link>
             </div>
         </form>
-    </div>
+    </ShadCard>
 </template>

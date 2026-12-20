@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ShadCard from '@/components/ui/card/Card.vue';
 import { computed } from 'vue';
 import { Head, Link } from '@inertiajs/vue3';
 import AdminLayout from '@/layouts/AdminLayout.vue';
@@ -151,7 +152,7 @@ const columns = computed<TableColumn[]>(() => [
         </section>
     </template>
 
-    <div v-else class="rounded-xl border border-border bg-card p-6 text-center text-muted-foreground">
+    <ShadCard as="div" v-else class="rounded-xl border border-border bg-card p-6 text-center text-muted-foreground block ring-0 gap-0 overflow-visible">
         {{ labels.empty }}
-    </div>
+    </ShadCard>
 </template>

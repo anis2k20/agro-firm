@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import ShadButton from '@/components/ui/button/Button.vue';
+import ShadCard from '@/components/ui/card/Card.vue';
 import { computed } from 'vue';
 import { Link, useForm } from '@inertiajs/vue3';
 import PageHeader from '@/components/app/PageHeader.vue';
@@ -87,7 +89,7 @@ function submit(): void {
 
     <p class="-mt-3 mb-4 text-sm text-muted-foreground">{{ labels.form_hint }}</p>
 
-    <div class="max-w-3xl rounded-xl border border-border bg-card p-6 shadow-sm">
+    <ShadCard as="div" class="max-w-3xl rounded-xl border border-border bg-card p-6 shadow-sm block ring-0 gap-0 overflow-visible">
         <form class="space-y-4" novalidate @submit.prevent="submit">
             <div class="grid gap-4 sm:grid-cols-2">
                 <FormField :label="labels.name" for-id="customer-name" :error="form.errors.name" required>
@@ -167,14 +169,14 @@ function submit(): void {
             </div>
 
             <div class="flex flex-wrap items-center gap-2 pt-2">
-                <button
+                <ShadButton
                     type="submit"
                     class="inline-flex items-center justify-center rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground shadow-sm hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-60"
                     :disabled="form.processing"
                     :aria-busy="form.processing ? 'true' : 'false'"
                 >
                     {{ labels.save }}
-                </button>
+                </ShadButton>
                 <Link
                     :href="urls.index"
                     class="rounded-lg border border-border bg-card px-3 py-2 text-sm font-medium text-foreground hover:bg-accent"
@@ -183,5 +185,5 @@ function submit(): void {
                 </Link>
             </div>
         </form>
-    </div>
+    </ShadCard>
 </template>

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ShadButton from '@/components/ui/button/Button.vue';
 import { Head, useForm } from '@inertiajs/vue3';
 import GuestLayout from '@/layouts/GuestLayout.vue';
 import FormField from '@/components/app/FormField.vue';
@@ -70,13 +71,13 @@ function submit(): void {
 
         <Checkbox id="remember" v-model="form.remember" :label="labels.remember" />
 
-        <button
+        <ShadButton
             type="submit"
             class="inline-flex w-full items-center justify-center rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:ring-offset-background disabled:cursor-not-allowed disabled:opacity-60"
             :disabled="form.processing"
             :aria-busy="form.processing ? 'true' : 'false'"
         >
             {{ form.processing ? labels.submitting : labels.submit }}
-        </button>
+        </ShadButton>
     </form>
 </template>

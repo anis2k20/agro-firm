@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ShadButton from '@/components/ui/button/Button.vue';
 import { computed, ref } from 'vue';
 import { Head, Link, router } from '@inertiajs/vue3';
 import AdminLayout from '@/layouts/AdminLayout.vue';
@@ -94,14 +95,14 @@ function confirmDelete(): void {
                 >
                     {{ labels.edit }}
                 </Link>
-                <button
+                <ShadButton
                     v-if="can.delete && row.destroy_url"
                     type="button"
                     class="rounded-lg bg-destructive px-3 py-1.5 text-sm font-medium text-destructive-foreground hover:bg-destructive/90"
                     @click="deleteTarget = row"
                 >
                     {{ labels.delete }}
-                </button>
+                </ShadButton>
             </div>
         </template>
     </DataTable>

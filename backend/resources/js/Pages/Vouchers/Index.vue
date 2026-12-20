@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ShadButton from '@/components/ui/button/Button.vue';
 import { computed, ref } from 'vue';
 import { Head, Link, router } from '@inertiajs/vue3';
 import AdminLayout from '@/layouts/AdminLayout.vue';
@@ -29,7 +30,8 @@ const props = defineProps<{
     title: string;
     hint: string;
     filters: { q: string; status: string };
-    options: { statuses: Record<string, string> };
+    options: { statuses: Record<string, string>
+ };
     records: Paginator<VoucherRow>;
     can: { issue: boolean };
     urls: { index: string; create: string };
@@ -138,20 +140,20 @@ function scheduleSearch(): void {
             <span class="sr-only">{{ labels.status }}</span>
             <Select id="voucher-status" v-model="status" :options="statusOptions" :placeholder="labels.none" />
         </label>
-        <button
+        <ShadButton
             type="submit"
             class="rounded-lg border border-border bg-card px-3 py-2 text-sm font-medium text-foreground hover:bg-accent"
         >
             {{ labels.search }}
-        </button>
-        <button
+        </ShadButton>
+        <ShadButton
             v-if="filters.q !== '' || filters.status !== ''"
             type="button"
             class="rounded-lg border border-border bg-card px-3 py-2 text-sm font-medium text-foreground hover:bg-accent"
             @click="resetFilters"
         >
             {{ labels.reset }}
-        </button>
+        </ShadButton>
     </form>
 
     <DataTable :columns="columns" :rows="records.data" :loading="loading" :empty="labels.empty">

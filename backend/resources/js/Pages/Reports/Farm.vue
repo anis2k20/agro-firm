@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ShadCard from '@/components/ui/card/Card.vue';
 import { computed } from 'vue';
 import { Head, Link } from '@inertiajs/vue3';
 import AdminLayout from '@/layouts/AdminLayout.vue';
@@ -176,7 +177,7 @@ const groupColumns = computed<TableColumn[]>(() => [
         :labels="labels.filters"
     />
 
-    <section class="mb-4 rounded-xl border border-border bg-card p-5 shadow-sm">
+    <ShadCard as="section" class="mb-4 rounded-xl border border-border bg-card p-5 shadow-sm block ring-0 gap-0 overflow-visible">
         <h2 class="mb-4 text-lg font-semibold text-foreground">{{ labels.summary_title }}</h2>
         <dl class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <div v-for="item in summaryItems" :key="item.label">
@@ -193,9 +194,9 @@ const groupColumns = computed<TableColumn[]>(() => [
                 </dd>
             </div>
         </dl>
-    </section>
+    </ShadCard>
 
-    <section class="mb-4 rounded-xl border border-border bg-card p-5 shadow-sm">
+    <ShadCard as="section" class="mb-4 rounded-xl border border-border bg-card p-5 shadow-sm block ring-0 gap-0 overflow-visible">
         <h2 class="mb-4 text-lg font-semibold text-foreground">{{ labels.cash_title }}</h2>
         <dl class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <div v-for="item in cashItems" :key="item.label">
@@ -206,7 +207,7 @@ const groupColumns = computed<TableColumn[]>(() => [
                 </dd>
             </div>
         </dl>
-    </section>
+    </ShadCard>
 
     <template v-if="report.groups.length > 0">
         <section v-for="group in report.groups" :key="group.value" class="mb-4">
@@ -249,7 +250,7 @@ const groupColumns = computed<TableColumn[]>(() => [
         </section>
     </template>
 
-    <div v-else class="rounded-xl border border-border bg-card p-6 text-center text-muted-foreground">
+    <ShadCard as="div" v-else class="rounded-xl border border-border bg-card p-6 text-center text-muted-foreground block ring-0 gap-0 overflow-visible">
         {{ labels.empty }}
-    </div>
+    </ShadCard>
 </template>

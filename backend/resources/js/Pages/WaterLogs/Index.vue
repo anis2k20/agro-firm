@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import ShadButton from '@/components/ui/button/Button.vue';
+import ShadCard from '@/components/ui/card/Card.vue';
 import { computed } from 'vue';
 import { Head, Link, useForm } from '@inertiajs/vue3';
 import AdminLayout from '@/layouts/AdminLayout.vue';
@@ -99,7 +101,7 @@ function submit(): void {
     <PageHeader :title="title" />
     <p class="-mt-3 mb-4 text-sm text-muted-foreground">{{ hint }}</p>
 
-    <section v-if="can.manage" class="mb-4 rounded-xl border border-border bg-card p-5 shadow-sm">
+    <ShadCard as="section" v-if="can.manage" class="mb-4 rounded-xl border border-border bg-card p-5 shadow-sm block ring-0 gap-0 overflow-visible">
         <h2 class="mb-4 text-lg font-semibold text-foreground">{{ labels.quick_entry }}</h2>
 
         <form class="space-y-4" novalidate @submit.prevent="submit">
@@ -196,15 +198,15 @@ function submit(): void {
                 </div>
             </div>
 
-            <button
+            <ShadButton
                 type="submit"
                 class="inline-flex items-center justify-center rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-60"
                 :disabled="form.processing"
             >
                 {{ labels.record }}
-            </button>
+            </ShadButton>
         </form>
-    </section>
+    </ShadCard>
 
     <section>
         <h2 class="mb-3 text-lg font-semibold text-foreground">{{ labels.list_title }}</h2>

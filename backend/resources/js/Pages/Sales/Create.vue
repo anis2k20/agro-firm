@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import ShadButton from '@/components/ui/button/Button.vue';
+import ShadCard from '@/components/ui/card/Card.vue';
 import { computed } from 'vue';
 import { Head, Link, useForm } from '@inertiajs/vue3';
 import AdminLayout from '@/layouts/AdminLayout.vue';
@@ -232,7 +234,7 @@ function submit(): void {
     <p class="-mt-3 mb-4 text-sm text-muted-foreground">{{ hint }}</p>
 
     <form class="space-y-6" novalidate @submit.prevent="submit">
-        <section class="rounded-xl border border-border bg-card p-5 shadow-sm">
+        <ShadCard as="section" class="rounded-xl border border-border bg-card p-5 shadow-sm block ring-0 gap-0 overflow-visible">
             <h2 class="mb-4 text-base font-semibold text-foreground">{{ labels.header }}</h2>
             <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 <FormField :label="labels.customer" for-id="sale-customer" :error="form.errors.customer_id">
@@ -271,9 +273,9 @@ function submit(): void {
                     </FormField>
                 </div>
             </div>
-        </section>
+        </ShadCard>
 
-        <section class="rounded-xl border border-border bg-card p-5 shadow-sm">
+        <ShadCard as="section" class="rounded-xl border border-border bg-card p-5 shadow-sm block ring-0 gap-0 overflow-visible">
             <h2 class="text-base font-semibold text-foreground">{{ labels.items }}</h2>
             <p class="mt-1 text-xs text-muted-foreground">{{ labels.items_hint }}</p>
             <p v-if="errorFor('items')" class="mt-2 text-xs font-medium text-destructive" role="alert">
@@ -419,30 +421,30 @@ function submit(): void {
                     </div>
 
                     <div>
-                        <button
+                        <ShadButton
                             type="button"
                             class="rounded-lg border border-border bg-card px-3 py-1.5 text-sm font-medium text-foreground hover:bg-accent disabled:opacity-60"
                             :disabled="form.items.length <= 1"
                             @click="removeItem(index)"
                         >
                             {{ labels.delete }}
-                        </button>
+                        </ShadButton>
                     </div>
                 </div>
             </div>
 
             <div class="mt-4">
-                <button
+                <ShadButton
                     type="button"
                     class="rounded-lg border border-border bg-card px-3 py-2 text-sm font-medium text-foreground hover:bg-accent"
                     @click="addItem"
                 >
                     {{ labels.add_item }}
-                </button>
+                </ShadButton>
             </div>
-        </section>
+        </ShadCard>
 
-        <section class="rounded-xl border border-border bg-card p-5 shadow-sm">
+        <ShadCard as="section" class="rounded-xl border border-border bg-card p-5 shadow-sm block ring-0 gap-0 overflow-visible">
             <h2 class="mb-4 text-base font-semibold text-foreground">{{ labels.discount }}</h2>
             <div class="grid gap-4 sm:grid-cols-2">
                 <FormField
@@ -476,9 +478,9 @@ function submit(): void {
                     />
                 </FormField>
             </div>
-        </section>
+        </ShadCard>
 
-        <section class="rounded-xl border border-border bg-card p-5 shadow-sm">
+        <ShadCard as="section" class="rounded-xl border border-border bg-card p-5 shadow-sm block ring-0 gap-0 overflow-visible">
             <h2 class="text-base font-semibold text-foreground">{{ labels.payments }}</h2>
             <p class="mt-1 text-xs text-muted-foreground">{{ labels.payments_hint }}</p>
             <p v-if="errorFor('payments')" class="mt-2 text-xs font-medium text-destructive" role="alert">
@@ -570,47 +572,47 @@ function submit(): void {
                     </div>
 
                     <div>
-                        <button
+                        <ShadButton
                             type="button"
                             class="rounded-lg border border-border bg-card px-3 py-1.5 text-sm font-medium text-foreground hover:bg-accent disabled:opacity-60"
                             :disabled="form.payments.length <= 1"
                             @click="removePayment(index)"
                         >
                             {{ labels.delete }}
-                        </button>
+                        </ShadButton>
                     </div>
                 </div>
             </div>
 
             <div class="mt-4">
-                <button
+                <ShadButton
                     type="button"
                     class="rounded-lg border border-border bg-card px-3 py-2 text-sm font-medium text-foreground hover:bg-accent"
                     @click="addPayment"
                 >
                     {{ labels.add_payment }}
-                </button>
+                </ShadButton>
             </div>
-        </section>
+        </ShadCard>
 
-        <section class="rounded-xl border border-border bg-card p-5 shadow-sm">
+        <ShadCard as="section" class="rounded-xl border border-border bg-card p-5 shadow-sm block ring-0 gap-0 overflow-visible">
             <h2 class="mb-3 text-base font-semibold text-foreground">{{ labels.withdrawal }}</h2>
             <Checkbox v-model="form.confirm_withdrawal" :label="labels.confirm_withdrawal" />
             <p class="mt-2 text-xs text-muted-foreground">{{ labels.confirm_withdrawal_hint }}</p>
             <p v-if="errorFor('withdrawal')" class="mt-2 text-xs font-medium text-destructive" role="alert">
                 {{ errorFor('withdrawal') }}
             </p>
-        </section>
+        </ShadCard>
 
         <div class="flex flex-wrap items-center gap-2">
-            <button
+            <ShadButton
                 type="submit"
                 class="inline-flex items-center justify-center rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-60"
                 :disabled="form.processing"
                 :aria-busy="form.processing ? 'true' : 'false'"
             >
                 {{ labels.record }}
-            </button>
+            </ShadButton>
             <Link
                 :href="urls.index"
                 class="rounded-lg border border-border bg-card px-3 py-2 text-sm font-medium text-foreground hover:bg-accent"

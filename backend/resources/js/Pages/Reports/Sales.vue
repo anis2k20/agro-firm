@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ShadCard from '@/components/ui/card/Card.vue';
 import { computed } from 'vue';
 import { Head, Link } from '@inertiajs/vue3';
 import AdminLayout from '@/layouts/AdminLayout.vue';
@@ -105,7 +106,7 @@ const summaryItems = computed(() => {
         :labels="labels.filters"
     />
 
-    <section class="mb-4 rounded-xl border border-border bg-card p-5 shadow-sm">
+    <ShadCard as="section" class="mb-4 rounded-xl border border-border bg-card p-5 shadow-sm block ring-0 gap-0 overflow-visible">
         <dl class="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
             <div v-for="item in summaryItems" :key="item.label">
                 <dt class="text-sm text-muted-foreground">{{ item.label }}</dt>
@@ -115,7 +116,7 @@ const summaryItems = computed(() => {
                 </dd>
             </div>
         </dl>
-    </section>
+    </ShadCard>
 
     <DataTable :columns="columns" :rows="report.rows" :empty="labels.empty" row-key="id">
         <template #cell-invoice_no="{ row }">

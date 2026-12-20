@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import ShadButton from '@/components/ui/button/Button.vue';
+import ShadCard from '@/components/ui/card/Card.vue';
 import { computed, ref } from 'vue';
 import { Head, Link, useForm, usePage } from '@inertiajs/vue3';
 import AdminLayout from '@/layouts/AdminLayout.vue';
@@ -455,7 +457,7 @@ function display(value: string | number | null | undefined): string {
         </a>
     </nav>
 
-    <section id="overview" class="mb-4 rounded-xl border border-border bg-card p-5 shadow-sm">
+    <ShadCard as="section" id="overview" class="mb-4 rounded-xl border border-border bg-card p-5 shadow-sm block ring-0 gap-0 overflow-visible">
         <h2 class="mb-4 text-lg font-semibold text-foreground">{{ labels.overview }}</h2>
 
         <dl class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -552,13 +554,13 @@ function display(value: string | number | null | undefined): string {
                 <p v-if="closeErrors.status" class="text-xs font-medium text-destructive" role="alert">
                     {{ closeErrors.status }}
                 </p>
-                <button
+                <ShadButton
                     type="submit"
                     class="rounded-lg bg-destructive px-3 py-1.5 text-sm font-medium text-destructive-foreground hover:bg-destructive/90 disabled:opacity-60"
                     :disabled="closeForm.processing"
                 >
                     {{ labels.close_action }}
-                </button>
+                </ShadButton>
 
                 <ConfirmDialog
                     :show="closeConfirming"
@@ -573,9 +575,9 @@ function display(value: string | number | null | undefined): string {
                 />
             </form>
         </section>
-    </section>
+    </ShadCard>
 
-    <section id="events" class="mb-4 rounded-xl border border-border bg-card p-5 shadow-sm">
+    <ShadCard as="section" id="events" class="mb-4 rounded-xl border border-border bg-card p-5 shadow-sm block ring-0 gap-0 overflow-visible">
         <h2 class="mb-4 text-lg font-semibold text-foreground">{{ labels.events }}</h2>
 
         <section class="mb-6 space-y-4">
@@ -806,14 +808,14 @@ function display(value: string | number | null | undefined): string {
                     </p>
 
                     <div>
-                        <button
+                        <ShadButton
                             type="submit"
                             class="inline-flex items-center justify-center rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground shadow-sm hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-60"
                             :disabled="eventForm.processing"
                             :aria-busy="eventForm.processing ? 'true' : 'false'"
                         >
                             {{ labels.record_event }}
-                        </button>
+                        </ShadButton>
                     </div>
                 </form>
             </template>
@@ -859,9 +861,9 @@ function display(value: string | number | null | undefined): string {
                 </template>
             </DataTable>
         </section>
-    </section>
+    </ShadCard>
 
-    <section v-if="can.seeFeedings" id="feedings" class="mb-4 rounded-xl border border-border bg-card p-5 shadow-sm">
+    <ShadCard as="section" v-if="can.seeFeedings" id="feedings" class="mb-4 rounded-xl border border-border bg-card p-5 shadow-sm block ring-0 gap-0 overflow-visible">
         <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
             <h2 class="text-lg font-semibold text-foreground">{{ labels.feedings }}</h2>
             <Link
@@ -897,9 +899,9 @@ function display(value: string | number | null | undefined): string {
                 />
             </template>
         </DataTable>
-    </section>
+    </ShadCard>
 
-    <section v-if="can.seeTreatments" id="treatments" class="mb-4 rounded-xl border border-border bg-card p-5 shadow-sm">
+    <ShadCard as="section" v-if="can.seeTreatments" id="treatments" class="mb-4 rounded-xl border border-border bg-card p-5 shadow-sm block ring-0 gap-0 overflow-visible">
         <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
             <h2 class="text-lg font-semibold text-foreground">{{ labels.treatments }}</h2>
             <Link
@@ -944,9 +946,9 @@ function display(value: string | number | null | undefined): string {
                 />
             </template>
         </DataTable>
-    </section>
+    </ShadCard>
 
-    <section v-if="can.seeProductions" id="productions" class="mb-4 rounded-xl border border-border bg-card p-5 shadow-sm">
+    <ShadCard as="section" v-if="can.seeProductions" id="productions" class="mb-4 rounded-xl border border-border bg-card p-5 shadow-sm block ring-0 gap-0 overflow-visible">
         <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
             <h2 class="text-lg font-semibold text-foreground">{{ labels.productions }}</h2>
             <Link
@@ -986,9 +988,9 @@ function display(value: string | number | null | undefined): string {
                 />
             </template>
         </DataTable>
-    </section>
+    </ShadCard>
 
-    <section v-if="can.see_costs && costs" id="costs" class="mb-4 rounded-xl border border-border bg-card p-5 shadow-sm">
+    <ShadCard as="section" v-if="can.see_costs && costs" id="costs" class="mb-4 rounded-xl border border-border bg-card p-5 shadow-sm block ring-0 gap-0 overflow-visible">
         <h2 class="text-lg font-semibold text-foreground">{{ labels.costs }}</h2>
         <p class="mb-4 text-sm text-muted-foreground">{{ labels.costs_hint }}</p>
 
@@ -1018,5 +1020,5 @@ function display(value: string | number | null | undefined): string {
                 <dd class="text-sm font-semibold text-foreground">{{ costs.total }}</dd>
             </div>
         </dl>
-    </section>
+    </ShadCard>
 </template>

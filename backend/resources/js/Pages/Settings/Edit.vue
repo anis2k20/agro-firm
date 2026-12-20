@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import ShadButton from '@/components/ui/button/Button.vue';
+import ShadCard from '@/components/ui/card/Card.vue';
 import { Head, useForm } from '@inertiajs/vue3';
 import AdminLayout from '@/layouts/AdminLayout.vue';
 import PageHeader from '@/components/app/PageHeader.vue';
@@ -49,7 +51,7 @@ function submit(): void {
     <Head :title="title" />
     <PageHeader :title="labels.title" />
 
-    <div class="max-w-2xl rounded-xl border border-border bg-card p-6 shadow-sm">
+    <ShadCard as="div" class="max-w-2xl rounded-xl border border-border bg-card p-6 shadow-sm block ring-0 gap-0 overflow-visible">
         <form class="space-y-4" novalidate @submit.prevent="submit">
             <FormField :label="labels.farm_name" for-id="farm_name" :error="form.errors.farm_name" required>
                 <TextInput
@@ -127,15 +129,15 @@ function submit(): void {
             </FormField>
 
             <div class="flex flex-wrap items-center gap-2 pt-2">
-                <button
+                <ShadButton
                     type="submit"
                     class="inline-flex items-center justify-center rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground shadow-sm hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-60"
                     :disabled="form.processing"
                     :aria-busy="form.processing ? 'true' : 'false'"
                 >
                     {{ labels.save }}
-                </button>
+                </ShadButton>
             </div>
         </form>
-    </div>
+    </ShadCard>
 </template>

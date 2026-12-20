@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ShadButton from '@/components/ui/button/Button.vue';
 import { computed } from 'vue';
 import { Head, Link, useForm } from '@inertiajs/vue3';
 import AdminLayout from '@/layouts/AdminLayout.vue';
@@ -27,7 +28,8 @@ const props = defineProps<{
         issued_on: string;
         expires_on: string;
     };
-    options: { customers: Record<string, string> };
+    options: { customers: Record<string, string>
+ };
     urls: { store: string; index: string };
     labels: Record<string, string>;
 }>();
@@ -134,14 +136,14 @@ function submit(): void {
         </div>
 
         <div class="mt-5 flex flex-wrap items-center gap-2">
-            <button
+            <ShadButton
                 type="submit"
                 class="inline-flex items-center justify-center rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-60"
                 :disabled="form.processing"
                 :aria-busy="form.processing ? 'true' : 'false'"
             >
                 {{ labels.submit }}
-            </button>
+            </ShadButton>
             <Link
                 :href="urls.index"
                 class="rounded-lg border border-border bg-card px-3 py-2 text-sm font-medium text-foreground hover:bg-accent"

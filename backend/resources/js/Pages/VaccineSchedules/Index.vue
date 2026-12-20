@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import ShadButton from '@/components/ui/button/Button.vue';
+import ShadCard from '@/components/ui/card/Card.vue';
 import { computed, ref } from 'vue';
 import { Head, Link, router, useForm } from '@inertiajs/vue3';
 import AdminLayout from '@/layouts/AdminLayout.vue';
@@ -134,7 +136,7 @@ function statusClass(status: string): string {
     <PageHeader :title="title" />
     <p class="-mt-3 mb-4 text-sm text-muted-foreground">{{ hint }}</p>
 
-    <section v-if="can.manage" class="mb-4 rounded-xl border border-border bg-card p-5 shadow-sm">
+    <ShadCard as="section" v-if="can.manage" class="mb-4 rounded-xl border border-border bg-card p-5 shadow-sm block ring-0 gap-0 overflow-visible">
         <h2 class="mb-4 text-lg font-semibold text-foreground">{{ labels.new }}</h2>
 
         <form class="space-y-4" novalidate @submit.prevent="submit">
@@ -187,15 +189,15 @@ function statusClass(status: string): string {
                 </FormField>
             </div>
 
-            <button
+            <ShadButton
                 type="submit"
                 class="inline-flex items-center justify-center rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-60"
                 :disabled="form.processing"
             >
                 {{ labels.save }}
-            </button>
+            </ShadButton>
         </form>
-    </section>
+    </ShadCard>
 
     <section>
         <h2 class="mb-3 text-lg font-semibold text-foreground">{{ labels.list_title }}</h2>
@@ -227,22 +229,22 @@ function statusClass(status: string): string {
             </template>
             <template #cell-actions="{ row }">
                 <div v-if="row.status_url" class="flex flex-wrap items-center gap-2">
-                    <button
+                    <ShadButton
                         type="button"
                         class="rounded-lg bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-60"
                         :disabled="processingId === row.id"
                         @click="updateStatus(row, 'done')"
                     >
                         {{ labels.mark_done }}
-                    </button>
-                    <button
+                    </ShadButton>
+                    <ShadButton
                         type="button"
                         class="rounded-lg border border-border bg-card px-3 py-1.5 text-sm font-medium text-foreground hover:bg-accent disabled:opacity-60"
                         :disabled="processingId === row.id"
                         @click="updateStatus(row, 'skipped')"
                     >
                         {{ labels.mark_skipped }}
-                    </button>
+                    </ShadButton>
                 </div>
             </template>
         </DataTable>

@@ -1,4 +1,12 @@
 <script setup lang="ts">
+import ShadButton from '@/components/ui/button/Button.vue';
+import ShadCard from '@/components/ui/card/Card.vue';
+import ShadTable from '@/components/ui/table/Table.vue';
+import ShadTableBody from '@/components/ui/table/TableBody.vue';
+import ShadTableCell from '@/components/ui/table/TableCell.vue';
+import ShadTableHead from '@/components/ui/table/TableHead.vue';
+import ShadTableHeader from '@/components/ui/table/TableHeader.vue';
+import ShadTableRow from '@/components/ui/table/TableRow.vue';
 import { computed, ref } from 'vue';
 import { Head, Link, useForm } from '@inertiajs/vue3';
 import AdminLayout from '@/layouts/AdminLayout.vue';
@@ -218,7 +226,7 @@ function confirmCancel(): void {
         </span>
     </div>
 
-    <section class="mb-4 rounded-xl border border-border bg-card p-5 shadow-sm">
+    <ShadCard as="section" class="mb-4 rounded-xl border border-border bg-card p-5 shadow-sm block ring-0 gap-0 overflow-visible">
         <h2 class="mb-4 text-base font-semibold text-foreground">{{ labels.header }}</h2>
         <dl class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <div>
@@ -256,7 +264,7 @@ function confirmCancel(): void {
                 <dd class="text-sm text-foreground">{{ sale.notes || '—' }}</dd>
             </div>
         </dl>
-    </section>
+    </ShadCard>
 
     <section class="mb-4">
         <h2 class="mb-2 text-base font-semibold text-foreground">{{ labels.items }}</h2>
@@ -298,7 +306,7 @@ function confirmCancel(): void {
         </DataTable>
     </section>
 
-    <section class="mb-4 rounded-xl border border-border bg-card p-5 shadow-sm">
+    <ShadCard as="section" class="mb-4 rounded-xl border border-border bg-card p-5 shadow-sm block ring-0 gap-0 overflow-visible">
         <h2 class="mb-4 text-base font-semibold text-foreground">{{ labels.totals }}</h2>
         <dl class="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
             <div>
@@ -327,7 +335,7 @@ function confirmCancel(): void {
                 <dd class="text-sm text-foreground">{{ sale.totals.due_amount }}</dd>
             </div>
         </dl>
-    </section>
+    </ShadCard>
 
     <section class="mb-4">
         <h2 class="mb-2 text-base font-semibold text-foreground">{{ labels.payments }}</h2>
@@ -367,31 +375,31 @@ function confirmCancel(): void {
         </DataTable>
     </section>
 
-    <section class="mb-4 rounded-xl border border-border bg-card p-5 shadow-sm">
+    <ShadCard as="section" class="mb-4 rounded-xl border border-border bg-card p-5 shadow-sm block ring-0 gap-0 overflow-visible">
         <h2 class="mb-3 text-base font-semibold text-foreground">{{ labels.returns }}</h2>
         <p v-if="sale.returns.length === 0" class="text-sm text-muted-foreground">{{ labels.no_returns }}</p>
         <div v-else class="overflow-x-auto">
-            <table class="min-w-full divide-y divide-border text-sm">
-                <thead class="bg-muted">
-                    <tr>
-                        <th
+            <ShadTable class="min-w-full divide-y divide-border text-sm">
+                <ShadTableHeader class="bg-muted">
+                    <ShadTableRow>
+                        <ShadTableHead
                             v-for="column in returnColumns"
                             :key="column.key"
                             scope="col"
                             class="px-4 py-3 text-left font-medium text-muted-foreground"
                         >
                             {{ column.label }}
-                        </th>
-                    </tr>
-                </thead>
-                <tbody class="divide-y divide-border">
-                    <tr v-for="ret in sale.returns" :key="ret.return_no">
-                        <td class="px-4 py-3 text-foreground">{{ ret.return_no }}</td>
-                        <td class="px-4 py-3 text-foreground">{{ ret.returned_on ?? '—' }}</td>
-                        <td class="px-4 py-3 text-foreground">{{ ret.refund_method_label }}</td>
-                        <td class="px-4 py-3 text-foreground">{{ ret.total }}</td>
-                        <td class="px-4 py-3 text-foreground">{{ ret.reason }}</td>
-                        <td class="px-4 py-3 text-foreground">
+                        </ShadTableHead>
+                    </ShadTableRow>
+                </ShadTableHeader>
+                <ShadTableBody class="divide-y divide-border">
+                    <ShadTableRow v-for="ret in sale.returns" :key="ret.return_no">
+                        <ShadTableCell class="px-4 py-3 text-foreground">{{ ret.return_no }}</ShadTableCell>
+                        <ShadTableCell class="px-4 py-3 text-foreground">{{ ret.returned_on ?? '—' }}</ShadTableCell>
+                        <ShadTableCell class="px-4 py-3 text-foreground">{{ ret.refund_method_label }}</ShadTableCell>
+                        <ShadTableCell class="px-4 py-3 text-foreground">{{ ret.total }}</ShadTableCell>
+                        <ShadTableCell class="px-4 py-3 text-foreground">{{ ret.reason }}</ShadTableCell>
+                        <ShadTableCell class="px-4 py-3 text-foreground">
                             <template v-if="ret.voucher_code">
                                 <Link
                                     v-if="ret.voucher_show_url"
@@ -403,14 +411,14 @@ function confirmCancel(): void {
                                 <template v-else>{{ ret.voucher_code }}</template>
                             </template>
                             <template v-else>—</template>
-                        </td>
-                    </tr>
-                </tbody>
-            </table>
+                        </ShadTableCell>
+                    </ShadTableRow>
+                </ShadTableBody>
+            </ShadTable>
         </div>
-    </section>
+    </ShadCard>
 
-    <section v-if="canCancelNow" class="rounded-xl border border-border bg-card p-5 shadow-sm">
+    <ShadCard as="section" v-if="canCancelNow" class="rounded-xl border border-border bg-card p-5 shadow-sm block ring-0 gap-0 overflow-visible">
         <h2 class="mb-3 text-base font-semibold text-foreground">{{ labels.cancel }}</h2>
         <form class="flex flex-wrap items-start gap-2" novalidate @submit.prevent="askCancel">
             <div class="w-full max-w-sm">
@@ -432,13 +440,13 @@ function confirmCancel(): void {
                     {{ cancelForm.errors.cancel_reason }}
                 </p>
             </div>
-            <button
+            <ShadButton
                 type="submit"
                 class="rounded-lg bg-destructive px-3 py-2 text-sm font-medium text-destructive-foreground hover:bg-destructive/90 disabled:opacity-60"
                 :disabled="cancelForm.processing"
             >
                 {{ labels.cancel_action }}
-            </button>
+            </ShadButton>
         </form>
 
         <ConfirmDialog
@@ -452,5 +460,5 @@ function confirmCancel(): void {
             @confirm="confirmCancel"
             @cancel="confirmingCancel = false"
         />
-    </section>
+    </ShadCard>
 </template>

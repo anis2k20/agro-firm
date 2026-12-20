@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ShadButton from '@/components/ui/button/Button.vue';
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import { Head, Link, router } from '@inertiajs/vue3';
 import AdminLayout from '@/layouts/AdminLayout.vue';
@@ -151,20 +152,20 @@ onBeforeUnmount(() => {
                 :placeholder="labels.search_hint"
             />
         </div>
-        <button
+        <ShadButton
             type="submit"
             class="rounded-lg border border-border bg-card px-3 py-2 text-sm font-medium text-foreground hover:bg-accent"
         >
             {{ labels.search }}
-        </button>
-        <button
+        </ShadButton>
+        <ShadButton
             v-if="filters.q !== ''"
             type="button"
             class="rounded-lg border border-border bg-card px-3 py-2 text-sm font-medium text-foreground hover:bg-accent"
             @click="resetSearch"
         >
             {{ labels.reset }}
-        </button>
+        </ShadButton>
     </form>
 
     <DataTable :columns="columns" :rows="records.data" :loading="loading" :empty="labels.empty">
