@@ -1,0 +1,165 @@
+/* Design-system aliases resolve through the active AFMS theme swatch. */
+:root {
+  --brand-50: var(--secondary);
+  --brand-100: var(--accent);
+  --brand-200: var(--secondary);
+  --brand-300: var(--primary);
+  --brand-400: var(--primary);
+  --brand-500: var(--primary);
+  --brand-600: var(--primary);
+  --brand-700: var(--primary);
+  --brand-800: var(--primary);
+  --brand-900: var(--primary);
+  --brand-950: var(--primary);
+
+  --gray-50: var(--background);
+  --gray-100: var(--muted);
+  --gray-200: var(--border);
+  --gray-300: var(--input);
+  --gray-400: var(--muted-foreground);
+  --gray-500: var(--muted-foreground);
+  --gray-600: var(--muted-foreground);
+  --gray-700: var(--foreground);
+  --gray-800: var(--foreground);
+  --gray-900: var(--foreground);
+  --gray-950: var(--foreground);
+
+  --success-50: var(--success-soft);
+  --success-100: var(--success-soft);
+  --success-500: var(--success);
+  --success-600: var(--success);
+  --success-700: var(--success-soft-foreground);
+
+  --warning-50: var(--warning-soft);
+  --warning-100: var(--warning-soft);
+  --warning-500: var(--warning);
+  --warning-600: var(--warning-soft-foreground);
+  --warning-700: var(--warning-soft-foreground);
+
+  --error-50: var(--destructive-soft);
+  --error-100: var(--destructive-soft);
+  --error-500: var(--destructive);
+  --error-600: var(--destructive);
+  --error-700: var(--destructive-soft-foreground);
+
+  --info-50: var(--info-soft);
+  --info-100: var(--info-soft);
+  --info-500: var(--info);
+  --info-600: var(--info);
+  --info-700: var(--info-soft-foreground);
+
+  --bg-app: var(--background);
+  --bg-canvas: var(--background);
+  --bg-panel: var(--card);
+  --bg-elevated: var(--muted);
+  --bg-elevated-2: var(--accent);
+  --bg-input: var(--card);
+  --bg-hover: var(--accent);
+  --bg-active: var(--secondary);
+
+  --fg-primary: var(--foreground);
+  --fg-secondary: var(--muted-foreground);
+  --fg-tertiary: var(--muted-foreground);
+  --fg-quaternary: var(--muted-foreground);
+  --fg-disabled: var(--muted-foreground);
+
+  --border-strong: var(--input);
+  --border-faint: var(--border);
+
+  --accent-fg: var(--accent-foreground);
+  --accent-bg: var(--accent);
+  --accent-border: var(--border);
+  --accent-solid: var(--primary);
+  --accent-on: var(--primary-foreground);
+
+  --sh-xs: 0 1px 1px color-mix(in srgb, var(--foreground) 4%, transparent);
+  --sh-sm:
+    0 1px 2px color-mix(in srgb, var(--foreground) 6%, transparent),
+    0 0 0 1px color-mix(in srgb, var(--foreground) 4%, transparent);
+  --sh-md:
+    0 4px 12px color-mix(in srgb, var(--foreground) 6%, transparent),
+    0 1px 3px color-mix(in srgb, var(--foreground) 4%, transparent);
+  --sh-lg:
+    0 16px 40px -8px color-mix(in srgb, var(--foreground) 12%, transparent),
+    0 0 0 1px color-mix(in srgb, var(--foreground) 4%, transparent);
+  --sh-glow: 0 0 0 3px color-mix(in srgb, var(--primary) 20%, transparent);
+
+  --pattern-color-light: color-mix(in srgb, var(--foreground) 10%, transparent);
+  --pattern-color-dark: color-mix(in srgb, var(--foreground) 10%, transparent);
+}
+
+@theme inline {
+  --color-brand-50: var(--brand-50);
+  --color-brand-100: var(--brand-100);
+  --color-brand-200: var(--brand-200);
+  --color-brand-300: var(--brand-300);
+  --color-brand-400: var(--brand-400);
+  --color-brand-500: var(--brand-500);
+  --color-brand-600: var(--brand-600);
+  --color-brand-700: var(--brand-700);
+  --color-brand-800: var(--brand-800);
+  --color-brand-900: var(--brand-900);
+  --color-brand-950: var(--brand-950);
+
+  --color-gray-50: var(--gray-50);
+  --color-gray-100: var(--gray-100);
+  --color-gray-200: var(--gray-200);
+  --color-gray-300: var(--gray-300);
+  --color-gray-400: var(--gray-400);
+  --color-gray-500: var(--gray-500);
+  --color-gray-600: var(--gray-600);
+  --color-gray-700: var(--gray-700);
+  --color-gray-800: var(--gray-800);
+  --color-gray-900: var(--gray-900);
+  --color-gray-950: var(--gray-950);
+
+  --color-success: var(--success-500);
+  --color-success-50: var(--success-50);
+  --color-success-100: var(--success-100);
+  --color-success-500: var(--success-500);
+  --color-success-600: var(--success-600);
+  --color-success-700: var(--success-700);
+  --color-warning: var(--warning-500);
+  --color-warning-50: var(--warning-50);
+  --color-warning-100: var(--warning-100);
+  --color-warning-500: var(--warning-500);
+  --color-warning-600: var(--warning-600);
+  --color-error: var(--error-500);
+  --color-error-50: var(--error-50);
+  --color-error-100: var(--error-100);
+  --color-error-500: var(--error-500);
+  --color-error-600: var(--error-600);
+  --color-info: var(--info-500);
+  --color-info-50: var(--info-50);
+  --color-info-100: var(--info-100);
+  --color-info-500: var(--info-500);
+  --color-info-600: var(--info-600);
+
+  --color-app: var(--bg-app);
+  --color-canvas: var(--bg-canvas);
+  --color-panel: var(--bg-panel);
+  --color-elevated: var(--bg-elevated);
+  --color-elevated-2: var(--bg-elevated-2);
+  --color-hover: var(--bg-hover);
+  --color-active: var(--bg-active);
+
+  --color-fg-primary: var(--fg-primary);
+  --color-fg-secondary: var(--fg-secondary);
+  --color-fg-tertiary: var(--fg-tertiary);
+  --color-fg-quaternary: var(--fg-quaternary);
+  --color-fg-disabled: var(--fg-disabled);
+
+  --color-border-strong: var(--border-strong);
+  --color-border-faint: var(--border-faint);
+
+  --color-accent-bg: var(--accent-bg);
+  --color-accent-border: var(--accent-border);
+  --color-accent-solid: var(--accent-solid);
+  --color-accent-on: var(--accent-on);
+
+  --shadow-xs: var(--sh-xs);
+  --shadow-sm: var(--sh-sm);
+  --shadow-md: var(--sh-md);
+  --shadow-lg: var(--sh-lg);
+  --shadow-glow: var(--sh-glow);
+}

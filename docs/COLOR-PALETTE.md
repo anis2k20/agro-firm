@@ -81,7 +81,7 @@ The admin navbar also offers these swatches:
 | Violet | `#7E22CE` | `#C084FC` |
 | Teal | `#0F766E` | `#2DD4BF` |
 
-The selected accent palette is stored separately in `localStorage` key `afms-color-palette`, shared with the customer portal on the same origin. It changes primary, focus, secondary/accent and active-sidebar colors while preserving status and sector colors. Components never use `dark:` color classes. Print/receipt layouts never apply the `dark` class (always light).
+The selected palette is stored separately in `localStorage` key `afms-color-palette`, shared with the customer portal on the same origin. It changes the page and sidebar surfaces, muted/table surfaces, primary, focus, secondary/accent and active-sidebar colors while preserving status and sector colors. Table headers and footers use the palette-aware `muted` token. Components never use `dark:` color classes. Print/receipt layouts never apply the `dark` class (always light).
 
 ## Install checklist
 1. Keep the shared `theme.css` at `backend/public/css/theme.css`; backend and portal import this single source.

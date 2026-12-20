@@ -226,7 +226,7 @@ function logout(): void {
                 </button>
             </div>
 
-            <nav class="flex-1 space-y-4 overflow-y-auto px-2 py-4">
+            <nav class="admin-sidebar-nav flex-1 space-y-4 overflow-y-auto px-2 py-4">
                 <div v-for="(group, index) in visibleGroups" :key="index">
                     <p
                         v-if="group.label"
