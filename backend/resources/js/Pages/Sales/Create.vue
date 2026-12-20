@@ -233,7 +233,9 @@ function submit(): void {
 
     <p class="-mt-3 mb-4 text-sm text-muted-foreground">{{ hint }}</p>
 
-    <form class="space-y-6" novalidate @submit.prevent="submit">
+    <form class="space-y-5" novalidate @submit.prevent="submit">
+        <div class="grid gap-5 xl:grid-cols-[minmax(0,1fr)_22rem] xl:items-start">
+            <div class="space-y-5">
         <ShadCard as="section" class="rounded-xl border border-border bg-card p-5 shadow-sm block ring-0 gap-0 overflow-visible">
             <h2 class="mb-4 text-base font-semibold text-foreground">{{ labels.header }}</h2>
             <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -276,8 +278,19 @@ function submit(): void {
         </ShadCard>
 
         <ShadCard as="section" class="rounded-xl border border-border bg-card p-5 shadow-sm block ring-0 gap-0 overflow-visible">
-            <h2 class="text-base font-semibold text-foreground">{{ labels.items }}</h2>
-            <p class="mt-1 text-xs text-muted-foreground">{{ labels.items_hint }}</p>
+            <div class="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                    <h2 class="text-base font-semibold text-foreground">{{ labels.items }}</h2>
+                    <p class="mt-1 text-xs text-muted-foreground">{{ labels.items_hint }}</p>
+                </div>
+                <ShadButton
+                    type="button"
+                    class="rounded-lg border border-border bg-card px-3 py-2 text-sm font-medium text-foreground hover:bg-accent"
+                    @click="addItem"
+                >
+                    {{ labels.add_item }}
+                </ShadButton>
+            </div>
             <p v-if="errorFor('items')" class="mt-2 text-xs font-medium text-destructive" role="alert">
                 {{ errorFor('items') }}
             </p>
@@ -286,9 +299,9 @@ function submit(): void {
                 <div
                     v-for="(row, index) in form.items"
                     :key="index"
-                    class="space-y-3 rounded-lg border border-border bg-muted/40 p-3"
+                    class="space-y-3 rounded-lg border border-border bg-background p-4"
                 >
-                    <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                    <div class="grid gap-3 sm:grid-cols-2 2xl:grid-cols-3">
                         <FormField
                             :label="`${labels.product} #${index + 1}`"
                             :for-id="`sale-item-product-${index}`"
@@ -433,17 +446,11 @@ function submit(): void {
                 </div>
             </div>
 
-            <div class="mt-4">
-                <ShadButton
-                    type="button"
-                    class="rounded-lg border border-border bg-card px-3 py-2 text-sm font-medium text-foreground hover:bg-accent"
-                    @click="addItem"
-                >
-                    {{ labels.add_item }}
-                </ShadButton>
-            </div>
         </ShadCard>
 
+            </div>
+
+            <aside class="space-y-5 xl:sticky xl:top-24">
         <ShadCard as="section" class="rounded-xl border border-border bg-card p-5 shadow-sm block ring-0 gap-0 overflow-visible">
             <h2 class="mb-4 text-base font-semibold text-foreground">{{ labels.discount }}</h2>
             <div class="grid gap-4 sm:grid-cols-2">
@@ -491,9 +498,9 @@ function submit(): void {
                 <div
                     v-for="(row, index) in form.payments"
                     :key="index"
-                    class="space-y-3 rounded-lg border border-border bg-muted/40 p-3"
+                    class="space-y-3 rounded-lg border border-border bg-background p-4"
                 >
-                    <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                    <div class="flex flex-col gap-3">
                         <FormField
                             :label="`${labels.payment_method} #${index + 1}`"
                             :for-id="`sale-payment-method-${index}`"
@@ -604,10 +611,10 @@ function submit(): void {
             </p>
         </ShadCard>
 
-        <div class="flex flex-wrap items-center gap-2">
+        <div class="grid gap-2">
             <ShadButton
                 type="submit"
-                class="inline-flex items-center justify-center rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-60"
+                class="inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-60"
                 :disabled="form.processing"
                 :aria-busy="form.processing ? 'true' : 'false'"
             >
@@ -615,10 +622,12 @@ function submit(): void {
             </ShadButton>
             <Link
                 :href="urls.index"
-                class="rounded-lg border border-border bg-card px-3 py-2 text-sm font-medium text-foreground hover:bg-accent"
+                class="inline-flex min-h-10 items-center justify-center rounded-lg border border-border bg-card px-3 py-2 text-sm font-medium text-foreground hover:bg-accent"
             >
                 {{ labels.cancel }}
             </Link>
+        </div>
+            </aside>
         </div>
     </form>
 </template>
