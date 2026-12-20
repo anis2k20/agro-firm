@@ -32,6 +32,7 @@ use App\Services\Reports\SalesReportService;
 use App\Services\Reports\StockReportService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
+use Inertia\Testing\AssertableInertia as Assert;
 use Tests\Support\CreatesM1Users;
 use Tests\TestCase;
 
@@ -410,9 +411,20 @@ class ReportPagesTest extends TestCase
         $this->actingAs($owner)->get(route('reports.fcr'))
             ->assertOk()
             ->assertSee('FCR-OK')
-            ->assertSee('0.89')
             ->assertSee('FCR-NO-WEIGHT')
-            ->assertSee('—');
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Reports/Fcr')
+                ->where('report.rows', function ($rows): bool {
+                    $rows = collect($rows)->keyBy('code');
+
+                    return $rows['FCR-OK']['fcr'] === '0.89'
+                        && $rows['FCR-OK']['gain'] === '90.000'
+                        && $rows['FCR-NO-WEIGHT']['initial_biomass'] === null
+                        && $rows['FCR-NO-WEIGHT']['estimated_biomass'] === null
+                        && $rows['FCR-NO-WEIGHT']['gain'] === null
+                        && $rows['FCR-NO-WEIGHT']['fcr'] === null;
+                })
+                ->where('report.totals.fcr', null));
     }
 
     public function test_dues_report_uses_ledger_as_of_date_period_activity_and_open_invoices(): void

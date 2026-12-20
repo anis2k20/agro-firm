@@ -77,6 +77,9 @@ function rowKeyValue(row: T, key: string): string | number {
                     </tr>
                 </template>
             </tbody>
+            <tfoot v-if="$slots.footer" class="border-t border-border bg-muted/50">
+                <slot name="footer" />
+            </tfoot>
         </table>
     </div>
 </template>
