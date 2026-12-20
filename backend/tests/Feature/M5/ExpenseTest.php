@@ -65,7 +65,9 @@ class ExpenseTest extends TestCase
         $this->assertSame('100.00', $expense->allocatedTotal());
         $this->assertSame('0.00', $expense->unallocatedAmount());
 
-        $allocations = $expense->allocations->sortBy('sector')->values();
+        $allocations = $expense->allocations
+            ->sortBy(fn (ExpenseAllocation $allocation): string => $allocation->sector->value)
+            ->values();
         $this->assertCount(2, $allocations);
         $this->assertSame('fish', $allocations[0]->sector->value);
         $this->assertSame('33.33', $allocations[0]->amount);
