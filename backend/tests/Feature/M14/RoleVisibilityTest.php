@@ -231,7 +231,24 @@ class RoleVisibilityTest extends TestCase
             ->assertSee('300.00');
         $this->assertNoCostOrProfitLeak($customerResponse, route('customers.show', $customer));
         $customerResponse->assertDontSee(__('admin.customers.fields.credit_limit'))
-            ->assertDontSee('5000.00');
+            ->assertDontSee('5000.00')
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Customers/Show')
+                ->where('can.manage', true)
+                ->where('can.manage_portal_account', false)
+                ->where('can.collect_due', true)
+                ->where('can.issue_voucher', false)
+                ->where('can.adjust_ledger', false)
+                ->where('can.view_vouchers', false)
+                ->missing('customer.credit_limit')
+                ->missing('labels.credit_limit')
+                ->missing('portal')
+                ->missing('urls.adjust_ledger')
+                ->where('sales', fn ($sales): bool => collect($sales)->isNotEmpty()
+                    && collect($sales)->every(fn (array $sale): bool => isset($sale['show_url'])))
+                ->where('vouchers', fn ($vouchers): bool => collect($vouchers)->every(
+                    fn (array $voucher): bool => ! array_key_exists('show_url', $voucher)
+                )));
         foreach ([
             route('customers.create'),
             route('customers.edit', $customer),
@@ -239,7 +256,12 @@ class RoleVisibilityTest extends TestCase
             $this->actingAs($cashier)->get($url)
                 ->assertOk()
                 ->assertDontSee(__('admin.customers.fields.credit_limit'))
-                ->assertDontSee('5000.00');
+                ->assertDontSee('5000.00')
+                ->assertInertia(fn (Assert $page) => $page
+                    ->where('canSetCreditLimit', false)
+                    ->missing('record.credit_limit')
+                    ->missing('labels.credit_limit')
+                    ->missing('labels.credit_limit_hint'));
         }
 
         $saleResponse = $this->actingAs($cashier)->get(route('sales.show', $sale))

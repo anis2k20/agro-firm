@@ -6,6 +6,7 @@ use App\Models\Customer;
 use App\Models\CustomerAccount;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
+use Inertia\Testing\AssertableInertia as Assert;
 use Tests\Support\BuildsPortalData;
 use Tests\Support\CreatesM1Users;
 use Tests\TestCase;
@@ -40,7 +41,12 @@ class PortalAccountAdminTest extends TestCase
 
         $this->actingAs($owner)->get(route('customers.show', $customer))
             ->assertOk()
-            ->assertSee(__('admin.customers.portal.create'));
+            ->assertSee(__('admin.customers.portal.create'))
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Customers/Show')
+                ->where('portal.account', null)
+                ->where('can.manage_portal_account', true)
+                ->where('urls.portal_store', route('customers.portal-account.store', $customer)));
 
         $this->actingAs($owner)->post(route('customers.portal-account.store', $customer), [
             'phone' => '01712345678',
@@ -64,7 +70,13 @@ class PortalAccountAdminTest extends TestCase
         $this->actingAs($owner)->get(route('customers.show', $customer))
             ->assertOk()
             ->assertSee(__('admin.customers.portal.reset'))
-            ->assertSee('01712345678');
+            ->assertSee('01712345678')
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('portal.account.phone', '01712345678')
+                ->where('portal.account.is_active', true)
+                ->where('urls.portal_reset', route('customers.portal-account.reset', $customer))
+                ->missing('portal.account.password')
+                ->missing('portal.account.remember_token'));
     }
 
     public function test_manager_can_create_and_reset_but_cashier_and_worker_cannot(): void

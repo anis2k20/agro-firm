@@ -13,6 +13,7 @@ use App\Models\Sale;
 use App\Services\Accounting\CustomerLedgerService;
 use App\Services\Accounting\VoucherService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Inertia\Testing\AssertableInertia as Assert;
 use Tests\Support\BuildsSaleData;
 use Tests\Support\CreatesM1Users;
 use Tests\TestCase;
@@ -365,7 +366,17 @@ class CustomerLedgerTest extends TestCase
             ->assertSee('300.00')
             ->assertSee(__('admin.customers.due_collection'))
             ->assertSee(__('admin.customers.ledger'))
-            ->assertSee(route('customers.collect-due', $customer));
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Customers/Show')
+                ->where('urls.collect_due', route('customers.collect-due', $customer))
+                ->where('urls.adjust_ledger', route('customers.ledger-adjustments.store', $customer))
+                ->where('summary.current_due', '500.00')
+                ->where('summary.voucher_balance', '300.00')
+                ->has('sales', 1)
+                ->has('ledger_entries', 1)
+                ->has('vouchers', 1)
+                ->missing('customerLedger')
+                ->missing('paymentMethodOptions'));
 
         $empty = Customer::factory()->create(['name' => 'Empty Customer']);
 
