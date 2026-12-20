@@ -18,6 +18,7 @@
 }
 
 .admin-sidebar-nav {
+    font-family: 'Geist', 'Noto Sans Bengali', ui-sans-serif, system-ui, sans-serif;
     scrollbar-color: var(--sidebar-border) transparent;
     scrollbar-width: thin;
 }

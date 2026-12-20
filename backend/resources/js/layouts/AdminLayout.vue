@@ -242,11 +242,15 @@ function logout(): void {
                 </button>
             </div>
 
-            <nav class="admin-sidebar-nav flex-1 space-y-4 overflow-y-auto px-2 py-4">
-                <div v-for="(group, index) in visibleGroups" :key="index">
+            <nav class="admin-sidebar-nav flex-1 overflow-y-auto px-2 py-4">
+                <div
+                    v-for="(group, index) in visibleGroups"
+                    :key="index"
+                    :class="index > 0 ? 'mt-3 border-t border-sidebar-border pt-3' : ''"
+                >
                     <p
                         v-if="group.label"
-                        class="px-3 pb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground"
+                        class="px-3 pb-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground"
                     >
                         {{ label(group.label) }}
                     </p>
@@ -254,7 +258,7 @@ function logout(): void {
                         v-for="item in group.items"
                         :key="item.href"
                         :href="item.href"
-                        class="block rounded-lg px-3 py-2 text-sm font-medium transition-colors"
+                        class="block rounded-lg px-3 py-2 text-[13px] font-medium transition-colors"
                         :class="
                             isActive(item.href)
                                 ? 'bg-sidebar-primary text-sidebar-primary-foreground'
