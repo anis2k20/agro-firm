@@ -1,0 +1,310 @@
+/* =====================================================================
+   AFMS THEME — the ONLY place colors are defined.
+   - Light + dark values for every token (keep both blocks in sync).
+   - Tailwind's default palette is removed below, so classes like
+     bg-blue-500 or text-red-600 do not exist. Use token classes only.
+   - Colors only. Fonts and radius stay where the starter kit defines them.
+   ===================================================================== */
+
+@custom-variant dark (&:is(.dark *));
+
+:root {
+  --background: #F8FAF5;
+  --foreground: #14231A;
+  --card: #FFFFFF;
+  --card-foreground: #14231A;
+  --popover: #FFFFFF;
+  --popover-foreground: #14231A;
+  --primary: #2E7D32;
+  --primary-foreground: #FFFFFF;
+  --secondary: #E6EFE1;
+  --secondary-foreground: #1E3A24;
+  --muted: #EEF2EA;
+  --muted-foreground: #566657;
+  --accent: #E1EEDD;
+  --accent-foreground: #1E3A24;
+  --border: #D5DFD0;
+  --input: #C5D2BF;
+  --ring: #2E7D32;
+  --destructive: #C62828;
+  --destructive-foreground: #FFFFFF;
+  --destructive-soft: #FDE4E4;
+  --destructive-soft-foreground: #8E1B1B;
+  --success: #047857;
+  --success-foreground: #FFFFFF;
+  --success-soft: #DDF3E9;
+  --success-soft-foreground: #065F46;
+  --warning: #B45309;
+  --warning-foreground: #FFFFFF;
+  --warning-soft: #FEF3C7;
+  --warning-soft-foreground: #78350F;
+  --info: #0369A1;
+  --info-foreground: #FFFFFF;
+  --info-soft: #DFF0FA;
+  --info-soft-foreground: #0C4A6E;
+  --sector-fish: #1E5FC0;
+  --sector-poultry: #C2620A;
+  --sector-waterfowl: #12806F;
+  --sector-goat: #8E4FB5;
+  --sector-cattle: #8B5E3C;
+  --sidebar: #EFF4EB;
+  --sidebar-foreground: #1E3A24;
+  --sidebar-primary: #2E7D32;
+  --sidebar-primary-foreground: #FFFFFF;
+  --sidebar-accent: #DDE9D8;
+  --sidebar-accent-foreground: #1E3A24;
+  --sidebar-border: #D5DFD0;
+  --sidebar-ring: #2E7D32;
+  --overlay: rgb(0 0 0 / 0.5);
+  --overlay-backdrop: rgb(0 0 0 / 0.45);
+  --palette-agro-swatch: #2E7D32;
+  --palette-ocean-swatch: #1D4ED8;
+  --palette-amber-swatch: #B45309;
+  --palette-violet-swatch: #7E22CE;
+  --palette-teal-swatch: #0F766E;
+}
+
+.dark {
+  --background: #0E1611;
+  --foreground: #E6EEE7;
+  --card: #151F18;
+  --card-foreground: #E6EEE7;
+  --popover: #151F18;
+  --popover-foreground: #E6EEE7;
+  --primary: #6CCB74;
+  --primary-foreground: #0A1A0D;
+  --secondary: #1E2D22;
+  --secondary-foreground: #D7E6D9;
+  --muted: #1A261D;
+  --muted-foreground: #9DB1A0;
+  --accent: #223527;
+  --accent-foreground: #E6EEE7;
+  --border: #2A3A2E;
+  --input: #34463A;
+  --ring: #6CCB74;
+  --destructive: #F28B8B;
+  --destructive-foreground: #2A0808;
+  --destructive-soft: #3A1414;
+  --destructive-soft-foreground: #FCA5A5;
+  --success: #34D399;
+  --success-foreground: #04221A;
+  --success-soft: #0F2E22;
+  --success-soft-foreground: #A7F3D0;
+  --warning: #FBBF24;
+  --warning-foreground: #2B1A00;
+  --warning-soft: #33260A;
+  --warning-soft-foreground: #FDE68A;
+  --info: #60A5FA;
+  --info-foreground: #06182E;
+  --info-soft: #0F2740;
+  --info-soft-foreground: #BFDBFE;
+  --sector-fish: #6AA6F0;
+  --sector-poultry: #F59E0B;
+  --sector-waterfowl: #3DBFA9;
+  --sector-goat: #C093E6;
+  --sector-cattle: #C79A74;
+  --sidebar: #111B14;
+  --sidebar-foreground: #D7E6D9;
+  --sidebar-primary: #6CCB74;
+  --sidebar-primary-foreground: #0A1A0D;
+  --sidebar-accent: #1E2D22;
+  --sidebar-accent-foreground: #E6EEE7;
+  --sidebar-border: #24342A;
+  --sidebar-ring: #6CCB74;
+  --overlay: rgb(0 0 0 / 0.5);
+  --overlay-backdrop: rgb(0 0 0 / 0.45);
+  --palette-agro-swatch: #2E7D32;
+  --palette-ocean-swatch: #1D4ED8;
+  --palette-amber-swatch: #B45309;
+  --palette-violet-swatch: #7E22CE;
+  --palette-teal-swatch: #0F766E;
+}
+
+:root[data-color-palette='ocean'] {
+  --primary: #1D4ED8;
+  --primary-foreground: #FFFFFF;
+  --secondary: #DBEAFE;
+  --secondary-foreground: #1E3A8A;
+  --accent: #DBEAFE;
+  --accent-foreground: #1E3A8A;
+  --ring: #1D4ED8;
+  --sidebar-primary: #1D4ED8;
+  --sidebar-primary-foreground: #FFFFFF;
+  --sidebar-accent: #DBEAFE;
+  --sidebar-accent-foreground: #1E3A8A;
+  --sidebar-ring: #1D4ED8;
+}
+
+.dark[data-color-palette='ocean'] {
+  --primary: #60A5FA;
+  --primary-foreground: #0E1B31;
+  --secondary: #1E293B;
+  --secondary-foreground: #DBEAFE;
+  --accent: #1E293B;
+  --accent-foreground: #DBEAFE;
+  --ring: #60A5FA;
+  --sidebar-primary: #60A5FA;
+  --sidebar-primary-foreground: #0E1B31;
+  --sidebar-accent: #1E293B;
+  --sidebar-accent-foreground: #DBEAFE;
+  --sidebar-ring: #60A5FA;
+}
+
+:root[data-color-palette='amber'] {
+  --primary: #B45309;
+  --primary-foreground: #FFFFFF;
+  --secondary: #FEF3C7;
+  --secondary-foreground: #78350F;
+  --accent: #FEF3C7;
+  --accent-foreground: #78350F;
+  --ring: #B45309;
+  --sidebar-primary: #B45309;
+  --sidebar-primary-foreground: #FFFFFF;
+  --sidebar-accent: #FEF3C7;
+  --sidebar-accent-foreground: #78350F;
+  --sidebar-ring: #B45309;
+}
+
+.dark[data-color-palette='amber'] {
+  --primary: #FBBF24;
+  --primary-foreground: #2B1A00;
+  --secondary: #33260A;
+  --secondary-foreground: #FDE68A;
+  --accent: #33260A;
+  --accent-foreground: #FDE68A;
+  --ring: #FBBF24;
+  --sidebar-primary: #FBBF24;
+  --sidebar-primary-foreground: #2B1A00;
+  --sidebar-accent: #33260A;
+  --sidebar-accent-foreground: #FDE68A;
+  --sidebar-ring: #FBBF24;
+}
+
+:root[data-color-palette='violet'] {
+  --primary: #7E22CE;
+  --primary-foreground: #FFFFFF;
+  --secondary: #F3E8FF;
+  --secondary-foreground: #581C87;
+  --accent: #F3E8FF;
+  --accent-foreground: #581C87;
+  --ring: #7E22CE;
+  --sidebar-primary: #7E22CE;
+  --sidebar-primary-foreground: #FFFFFF;
+  --sidebar-accent: #F3E8FF;
+  --sidebar-accent-foreground: #581C87;
+  --sidebar-ring: #7E22CE;
+}
+
+.dark[data-color-palette='violet'] {
+  --primary: #C084FC;
+  --primary-foreground: #27103F;
+  --secondary: #2E1A40;
+  --secondary-foreground: #E9D5FF;
+  --accent: #2E1A40;
+  --accent-foreground: #E9D5FF;
+  --ring: #C084FC;
+  --sidebar-primary: #C084FC;
+  --sidebar-primary-foreground: #27103F;
+  --sidebar-accent: #2E1A40;
+  --sidebar-accent-foreground: #E9D5FF;
+  --sidebar-ring: #C084FC;
+}
+
+:root[data-color-palette='teal'] {
+  --primary: #0F766E;
+  --primary-foreground: #FFFFFF;
+  --secondary: #CCFBF1;
+  --secondary-foreground: #134E4A;
+  --accent: #CCFBF1;
+  --accent-foreground: #134E4A;
+  --ring: #0F766E;
+  --sidebar-primary: #0F766E;
+  --sidebar-primary-foreground: #FFFFFF;
+  --sidebar-accent: #CCFBF1;
+  --sidebar-accent-foreground: #134E4A;
+  --sidebar-ring: #0F766E;
+}
+
+.dark[data-color-palette='teal'] {
+  --primary: #2DD4BF;
+  --primary-foreground: #042F2E;
+  --secondary: #123B38;
+  --secondary-foreground: #99F6E4;
+  --accent: #123B38;
+  --accent-foreground: #99F6E4;
+  --ring: #2DD4BF;
+  --sidebar-primary: #2DD4BF;
+  --sidebar-primary-foreground: #042F2E;
+  --sidebar-accent: #123B38;
+  --sidebar-accent-foreground: #99F6E4;
+  --sidebar-ring: #2DD4BF;
+}
+
+@theme {
+  --color-*: initial;
+}
+
+@theme inline {
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --color-white: #ffffff;
+  --color-black: #000000;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-destructive-soft: var(--destructive-soft);
+  --color-destructive-soft-foreground: var(--destructive-soft-foreground);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-success-soft: var(--success-soft);
+  --color-success-soft-foreground: var(--success-soft-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-warning-soft: var(--warning-soft);
+  --color-warning-soft-foreground: var(--warning-soft-foreground);
+  --color-info: var(--info);
+  --color-info-foreground: var(--info-foreground);
+  --color-info-soft: var(--info-soft);
+  --color-info-soft-foreground: var(--info-soft-foreground);
+  --color-sector-fish: var(--sector-fish);
+  --color-sector-poultry: var(--sector-poultry);
+  --color-sector-waterfowl: var(--sector-waterfowl);
+  --color-sector-goat: var(--sector-goat);
+  --color-sector-cattle: var(--sector-cattle);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-overlay: var(--overlay);
+  --color-overlay-backdrop: var(--overlay-backdrop);
+  --color-chart-1: var(--sector-fish);
+  --color-chart-2: var(--sector-poultry);
+  --color-chart-3: var(--sector-waterfowl);
+  --color-chart-4: var(--sector-goat);
+  --color-chart-5: var(--sector-cattle);
+}
+
+@layer base {
+  * { border-color: var(--border); }
+  body { background-color: var(--background); color: var(--foreground); }
+}

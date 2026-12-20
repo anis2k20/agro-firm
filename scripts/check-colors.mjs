@@ -9,12 +9,13 @@ import { join, resolve, dirname, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const ADMIN_THEME = 'backend/resources/css/theme.css';
+const ADMIN_THEME = 'backend/public/css/theme.css';
+const ADMIN_THEME_IMPORT = 'backend/resources/css/theme.css';
 const PORTAL_THEME = 'frontend/src/styles/theme.css';
 const SCAN_DIRS = ['backend/resources/js', 'backend/resources/views', 'backend/resources/css', 'frontend/src', 'frontend/index.html'];
 const EXTS = ['.vue', '.ts', '.js', '.css', '.html', '.blade.php'];
 const SKIP_DIRS = new Set(['node_modules', 'vendor', 'dist', 'build', '.git']);
-const THEME_FILES = new Set([ADMIN_THEME, PORTAL_THEME]);
+const THEME_FILES = new Set([ADMIN_THEME, ADMIN_THEME_IMPORT, PORTAL_THEME]);
 
 const PALETTE_NAMES =
   '(?:slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)';
@@ -68,7 +69,20 @@ for (const rel of files) {
   });
 }
 
-// Theme integrity: both themes define the same tokens; portal copy identical.
+// Theme integrity: both applications and the print stylesheet import one source.
+function checkImport(file, expected) {
+  const abs = join(ROOT, file);
+  if (!existsSync(abs) || readFileSync(abs, 'utf8').trim() !== expected) {
+    problems.push(`${file}  [theme] must import ${expected}`);
+  }
+}
+
+checkImport(ADMIN_THEME_IMPORT, "@import '../../public/css/theme.css';");
+checkImport(PORTAL_THEME, "@import '../../../backend/public/css/theme.css';");
+if (!readFileSync(join(ROOT, 'backend/public/css/admin.css'), 'utf8').includes("@import url('./theme.css');")) {
+  problems.push('backend/public/css/admin.css  [theme] must import ./theme.css');
+}
+
 function tokens(css, selector) {
   const start = css.indexOf(`${selector} {`);
   if (start === -1) return null;
@@ -83,9 +97,6 @@ if (existsSync(join(ROOT, ADMIN_THEME))) {
   else {
     for (const t of light) if (!dark.has(t)) problems.push(`${ADMIN_THEME}  [theme] token --${t} missing in .dark`);
     for (const t of dark) if (!light.has(t)) problems.push(`${ADMIN_THEME}  [theme] token --${t} missing in :root`);
-  }
-  if (existsSync(join(ROOT, PORTAL_THEME)) && readFileSync(join(ROOT, PORTAL_THEME), 'utf8') !== css) {
-    problems.push(`${PORTAL_THEME}  [theme] differs from ${ADMIN_THEME}: copy it over`);
   }
 } else {
   problems.push(`${ADMIN_THEME}  [theme] file not found`);

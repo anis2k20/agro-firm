@@ -2,7 +2,7 @@
 import { computed, ref } from 'vue';
 import { Link, router, usePage } from '@inertiajs/vue3';
 import FlashBanner from '@/components/app/FlashBanner.vue';
-import { useTheme, type ThemeMode } from '@/composables/useTheme';
+import { colorPalettes, useTheme, type ThemeMode } from '@/composables/useTheme';
 import type { AppPageProps } from '@/types';
 
 interface NavItem {
@@ -17,7 +17,7 @@ interface NavGroup {
 }
 
 const page = usePage<AppPageProps>();
-const { mode, setTheme } = useTheme();
+const { mode, palette, setPalette, setTheme } = useTheme();
 
 const sidebarOpen = ref(false);
 
@@ -32,6 +32,7 @@ const copy = computed(() => ({
     closeMenu: isBn.value ? 'মেনু বন্ধ করুন' : 'Close menu',
     language: isBn.value ? 'ভাষা' : 'Language',
     theme: isBn.value ? 'থিম' : 'Theme',
+    palette: isBn.value ? 'রঙের প্যালেট' : 'Color palette',
     logout: isBn.value ? 'লগ আউট' : 'Log out',
     errorsSummary: isBn.value ? 'হাইলাইট করা ঘরগুলো ঠিক করুন।' : 'Please fix the highlighted fields.',
     light: isBn.value ? 'লাইট' : 'Light',
@@ -201,7 +202,7 @@ function logout(): void {
     <div class="min-h-screen bg-background text-foreground">
         <div
             v-if="sidebarOpen"
-            class="fixed inset-0 z-30 bg-black/50 lg:hidden"
+            class="fixed inset-0 z-30 bg-overlay lg:hidden"
             aria-hidden="true"
             @click="closeSidebar"
         />
@@ -267,7 +268,7 @@ function logout(): void {
 
         <div class="lg:pl-64">
             <header
-                class="sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-border bg-background/95 px-4 backdrop-blur"
+                class="sticky top-0 z-20 flex h-auto min-h-16 flex-wrap items-center gap-3 border-b border-border bg-background/95 px-4 py-2 backdrop-blur"
             >
                 <button
                     type="button"
@@ -280,7 +281,7 @@ function logout(): void {
                     ☰
                 </button>
 
-                <div class="ml-auto flex items-center gap-3">
+                <div class="ml-auto flex flex-wrap items-center justify-end gap-3">
                     <div
                         class="flex items-center gap-1 rounded-lg border border-border bg-muted p-0.5"
                         role="group"
@@ -333,6 +334,45 @@ function logout(): void {
                         </button>
                     </div>
 
+                    <details class="relative">
+                        <summary
+                            class="flex cursor-pointer list-none items-center gap-2 rounded-lg border border-border bg-card px-2 py-1.5 text-xs font-medium text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                            :aria-label="copy.palette"
+                        >
+                            {{ isBn ? 'রং' : 'Color' }}
+                            <span
+                                class="h-4 w-4 rounded-full border border-border"
+                                :style="{
+                                    backgroundColor:
+                                        colorPalettes.find((option) => option.value === palette)?.swatch,
+                                }"
+                                aria-hidden="true"
+                            />
+                        </summary>
+                        <div
+                            class="absolute right-0 z-50 mt-2 grid min-w-40 gap-1 rounded-lg border border-border bg-card p-2 shadow-lg"
+                            role="group"
+                            :aria-label="copy.palette"
+                        >
+                            <button
+                                v-for="option in colorPalettes"
+                                :key="option.value"
+                                type="button"
+                                class="flex items-center gap-2 rounded-md px-2 py-1.5 text-left text-xs font-medium text-foreground hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                :aria-pressed="palette === option.value"
+                                :aria-label="label(option.label)"
+                                @click="setPalette(option.value)"
+                            >
+                                <span
+                                    class="h-4 w-4 shrink-0 rounded-full border border-border"
+                                    :style="{ backgroundColor: option.swatch }"
+                                    aria-hidden="true"
+                                />
+                                {{ label(option.label) }}
+                            </button>
+                        </div>
+                    </details>
+
                     <span class="hidden text-sm text-muted-foreground sm:inline">{{ user?.name }}</span>
                     <button
                         type="button"
@@ -344,7 +384,7 @@ function logout(): void {
                 </div>
             </header>
 
-            <main class="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+            <main class="mx-auto w-full px-5 py-6">
                 <FlashBanner :errors-summary="copy.errorsSummary" />
                 <slot />
             </main>

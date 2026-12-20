@@ -100,6 +100,19 @@ final class ReceiptPdfService
         }
 
         $css = (string) file_get_contents($cssPath);
+        $themePath = public_path('css/theme.css');
+
+        if (! is_file($themePath)) {
+            throw new RuntimeException('Theme stylesheet was not found.');
+        }
+
+        $theme = file_get_contents($themePath);
+
+        if ($theme === false) {
+            throw new RuntimeException('Theme stylesheet could not be read.');
+        }
+
+        $css = $theme."\n".str_replace("@import url('./theme.css');", '', $css);
         $style = '<style>'.$css.'</style>';
 
         $replaced = preg_replace(

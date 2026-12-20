@@ -1,6 +1,6 @@
-# AFMS Color Palette (closed set)
+# AFMS Color Palettes (closed set)
 
-Single source of truth: `backend/resources/css/theme.css`. This file is the human-readable copy; if they disagree, the CSS wins and this file must be fixed.
+Single source of truth: `backend/public/css/theme.css`. This file is the human-readable copy; if they disagree, the CSS wins and this file must be fixed.
 **Nothing outside this table may be used as a color.** Tailwind's default palette is disabled, so `bg-blue-500` does not exist.
 
 ## Tokens
@@ -68,11 +68,23 @@ Opacity modifiers on tokens are allowed (`bg-primary/90`, `border-border/60`). `
 ## Contrast (WCAG, verified when generated)
 All text pairs (foreground on its background, including `*-soft`) are at least 4.5:1 in light and dark. Sector colors and status colors are at least 3:1 against `card` (charts/icons).
 
-## Theme switch
-Modes: Light, Dark, System (default). Stored in `localStorage` key `afms-theme`; the `dark` class on `<html>` flips every token. Components never use `dark:` color classes. Print/receipt layouts never apply the `dark` class (always light).
+## Theme and palette switch
+Modes: Light, Dark, System (default), stored in `localStorage` key `afms-theme`. The `dark` class on `<html>` flips the base tokens.
+
+The admin navbar also offers these swatches:
+
+| Palette | Primary (light) | Primary (dark) |
+|---|---|---|
+| Agro green (default) | `#2E7D32` | `#6CCB74` |
+| Ocean blue | `#1D4ED8` | `#60A5FA` |
+| Amber | `#B45309` | `#FBBF24` |
+| Violet | `#7E22CE` | `#C084FC` |
+| Teal | `#0F766E` | `#2DD4BF` |
+
+The selected accent palette is stored separately in `localStorage` key `afms-color-palette`, shared with the customer portal on the same origin. It changes primary, focus, secondary/accent and active-sidebar colors while preserving status and sector colors. Components never use `dark:` color classes. Print/receipt layouts never apply the `dark` class (always light).
 
 ## Install checklist
-1. Put `theme.css` at `backend/resources/css/theme.css`; in `backend/resources/css/app.css` keep `@import "tailwindcss";` then `@import "./theme.css";` and DELETE the starter kit's duplicate color variables / `@theme inline` color mappings (keep fonts, radius, plugins).
+1. Keep the shared `theme.css` at `backend/public/css/theme.css`; backend and portal import this single source.
 2. Pre-paint script in `backend/resources/views/app.blade.php` `<head>` (replace the starter kit's appearance script) and in `frontend/index.html`:
 ```html
 <script>
@@ -81,7 +93,7 @@ Modes: Light, Dark, System (default). Stored in `localStorage` key `afms-theme`;
 ```
 3. Add `<meta name="theme-color" content="#F8FAF5">` to `frontend/index.html` (updated automatically by `useTheme`).
 4. Reuse or replace the starter kit's appearance composable with `backend/resources/js/composables/useTheme.ts`; call `initTheme()` once in the app entry (`app.ts` and `frontend/src/main.ts`). Put `<ThemeToggle />` in the header/user menu.
-5. Copy `theme.css`, `useTheme.ts`, `useThemeColors.ts`, `ThemeToggle.vue` into the portal (`frontend/src/styles/theme.css`, `frontend/src/composables/*`, `frontend/src/components/ThemeToggle.vue`); the portal needs the `@/` alias.
+5. Keep the portal's `frontend/src/styles/theme.css` import and theme composable connected to the shared CSS and persisted settings.
 6. Add i18n keys: `theme.label` (থিম / Theme), `theme.light` (লাইট / Light), `theme.dark` (ডার্ক / Dark), `theme.system` (সিস্টেম / System).
 7. `package.json`: `"check:colors": "node scripts/check-colors.mjs"`; run it with lint and in every milestone.
 8. After applying, run `npm run build` and visually scan every shadcn component in light and dark on `/dev/components`. If a component used a removed default color (e.g. `text-white`, `bg-black/50`), fix it with a token; do not re-enable the default palette.

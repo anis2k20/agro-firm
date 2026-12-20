@@ -1,75 +1,7 @@
-/* M1 server-rendered admin layout. Token values mirror resources/css/theme.css. */
-:root {
-    --background: #F8FAF5;
-    --foreground: #14231A;
-    --card: #FFFFFF;
-    --card-foreground: #14231A;
-    --primary: #2E7D32;
-    --primary-foreground: #FFFFFF;
-    --secondary: #E6EFE1;
-    --secondary-foreground: #1E3A24;
-    --muted: #EEF2EA;
-    --muted-foreground: #566657;
-    --border: #D5DFD0;
-    --input: #C5D2BF;
-    --ring: #2E7D32;
-    --destructive: #C62828;
-    --destructive-foreground: #FFFFFF;
-    --destructive-soft: #FDE4E4;
-    --destructive-soft-foreground: #8E1B1B;
-    --success-soft: #DDF3E9;
-    --success-soft-foreground: #065F46;
-    --warning: #B45309;
-    --warning-foreground: #FFFFFF;
-    --warning-soft: #FEF3C7;
-    --warning-soft-foreground: #78350F;
-    --sidebar: #EFF4EB;
-    --sidebar-foreground: #1E3A24;
-    --sidebar-accent: #DDE9D8;
-    --sidebar-border: #D5DFD0;
-    --radius: 0.5rem;
-    --chart-1: #2E7D32;
-    --chart-2: #B45309;
-    --chart-3: #1D4ED8;
-    --chart-4: #C62828;
-    --chart-5: #7E22CE;
-    --chart-6: #0F766E;
-}
+@import url('./theme.css');
 
-.dark {
-    --background: #0E1611;
-    --foreground: #E6EEE7;
-    --card: #151F18;
-    --card-foreground: #E6EEE7;
-    --primary: #6CCB74;
-    --primary-foreground: #0A1A0D;
-    --secondary: #1E2D22;
-    --secondary-foreground: #D7E6D9;
-    --muted: #1A261D;
-    --muted-foreground: #9DB1A0;
-    --border: #2A3A2E;
-    --input: #34463A;
-    --ring: #6CCB74;
-    --destructive: #F28B8B;
-    --destructive-foreground: #2A0808;
-    --destructive-soft: #3A1414;
-    --destructive-soft-foreground: #FCA5A5;
-    --success-soft: #0F2E22;
-    --success-soft-foreground: #A7F3D0;
-    --warning: #FBBF24;
-    --warning-foreground: #2B1A00;
-    --warning-soft: #33260A;
-    --warning-soft-foreground: #FDE68A;
-    --sidebar: #111B14;
-    --sidebar-foreground: #D7E6D9;
-    --sidebar-accent: #1E2D22;
-    --sidebar-border: #24342A;
-    --chart-1: #6CCB74;
-    --chart-2: #FBBF24;
-    --chart-3: #60A5FA;
-    --chart-4: #F28B8B;
-    --chart-5: #C084FC;
-    --chart-6: #2DD4BF;
+:root {
+    --radius: 0.5rem;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -112,7 +44,7 @@ body.sidebar-open .sidebar { transform: translateX(0); }
     position: fixed;
     inset: 0;
     z-index: 30;
-    background: rgb(0 0 0 / 0.45);
+    background: var(--overlay-backdrop);
 }
 
 .sidebar-backdrop[hidden] { display: none; }
