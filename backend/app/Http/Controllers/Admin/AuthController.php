@@ -31,6 +31,7 @@ class AuthController extends Controller
                 'remember' => __('admin.auth.remember'),
                 'submit' => __('admin.auth.submit'),
                 'submitting' => __('admin.auth.submit').'…',
+                'signed_in' => __('admin.auth.signed_in'),
             ],
         ]);
     }

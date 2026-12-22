@@ -8,12 +8,14 @@ import LoadingState from '@/components/LoadingState.vue'
 import StatusBadge from '@/components/StatusBadge.vue'
 import { useFormat } from '@/composables/useFormat'
 import { useI18n } from '@/composables/useI18n'
+import { useNotify } from '@/composables/useNotify'
 import { extractApiError } from '@/services/api'
 import { listPurchases } from '@/services/purchaseService'
 import type { PaginationMeta, Purchase } from '@/types/portal'
 
 const { t } = useI18n()
 const { formatDate, formatMoney } = useFormat()
+const notify = useNotify()
 
 const purchases = ref<Purchase[]>([])
 const meta = ref<PaginationMeta | null>(null)
@@ -33,6 +35,7 @@ async function load(target = page.value): Promise<void> {
     const details = extractApiError(caught)
     if (details.status !== 401) {
       error.value = details.message || t('common.error')
+      notify.error(error.value)
     }
   } finally {
     loading.value = false

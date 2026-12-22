@@ -73,8 +73,15 @@
     "paidOn": "Paid on",
     "receipt": "View receipt",
     "receiptLoading": "Preparing receipt...",
+    "receiptOpened": "Receipt opened in a new tab.",
     "receiptError": "Could not load the receipt.",
     "notFound": "Purchase not found."
+  },
+  "toast": {
+    "welcome": "Signed in successfully.",
+    "loggedOut": "You have been logged out.",
+    "sessionExpired": "Your session has expired. Please sign in again.",
+    "error": "Something went wrong. Please try again."
   },
   "vouchers": {
     "title": "Vouchers",

@@ -9,7 +9,7 @@
     "preview": "vite preview",
     "build-only": "vite build",
     "type-check": "vue-tsc --build",
-    "lint": "vue-tsc --build --force && prettier --check src/App.vue src/main.ts src/router src/services src/stores src/types src/views src/components/AppButton.vue src/components/AppInput.vue src/components/AppLayout.vue src/components/LocaleSwitch.vue src/components/LoadingState.vue src/components/EmptyState.vue src/components/ErrorState.vue src/components/StatusBadge.vue src/lang/en.json src/lang/bn.json src/composables/useFormat.ts",
+    "lint": "vue-tsc --build --force && prettier --check src/App.vue src/main.ts src/router src/services src/stores src/types src/views src/components/AppButton.vue src/components/AppInput.vue src/components/AppLayout.vue src/components/LocaleSwitch.vue src/components/LoadingState.vue src/components/EmptyState.vue src/components/ErrorState.vue src/components/StatusBadge.vue src/lang/en.json src/lang/bn.json src/composables/useFormat.ts src/composables/useNotify.ts",
     "format": "prettier --write --experimental-cli src/"
   },
   "dependencies": {
@@ -18,7 +18,8 @@
     "pinia": "^4.1.0",
     "tailwindcss": "^4.3.5",
     "vue": "^3.5.47",
-    "vue-router": "^5.6.1"
+    "vue-router": "^5.6.1",
+    "vue-toastification": "^2.0.0-rc.5"
   },
   "devDependencies": {
     "@tsconfig/node26": "^26.0.2",

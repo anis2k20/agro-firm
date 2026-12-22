@@ -88,6 +88,7 @@ return [
         'inactive' => 'This account has been deactivated.',
         'throttle' => 'Too many login attempts. Please try again in :seconds seconds.',
         'logout_success' => 'You have been logged out.',
+        'signed_in' => 'Signed in successfully.',
     ],
     'dashboard' => [
         'title' => 'Dashboard',

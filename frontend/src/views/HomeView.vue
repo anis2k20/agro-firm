@@ -5,11 +5,13 @@ import LoadingState from '@/components/LoadingState.vue'
 import ErrorState from '@/components/ErrorState.vue'
 import { useI18n } from '@/composables/useI18n'
 import { useFormat } from '@/composables/useFormat'
+import { useNotify } from '@/composables/useNotify'
 import { extractApiError } from '@/services/api'
 import { useAuthStore } from '@/stores/auth'
 
 const { t } = useI18n()
 const { formatMoney } = useFormat()
+const notify = useNotify()
 const auth = useAuthStore()
 
 const loading = ref(true)
@@ -25,6 +27,7 @@ async function load(): Promise<void> {
     const details = extractApiError(caught)
     if (details.status !== 401) {
       error.value = details.message || t('common.error')
+      notify.error(error.value)
     }
   } finally {
     loading.value = false

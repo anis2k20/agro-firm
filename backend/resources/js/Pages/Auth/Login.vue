@@ -5,10 +5,11 @@ import GuestLayout from '@/layouts/GuestLayout.vue';
 import FormField from '@/components/app/FormField.vue';
 import TextInput from '@/components/app/TextInput.vue';
 import Checkbox from '@/components/app/Checkbox.vue';
+import { useNotify } from '@/composables/useNotify';
 
 defineOptions({ layout: GuestLayout });
 
-defineProps<{
+const props = defineProps<{
     labels: {
         title: string;
         subtitle: string;
@@ -17,8 +18,11 @@ defineProps<{
         remember: string;
         submit: string;
         submitting: string;
+        signed_in: string;
     };
 }>();
+
+const notify = useNotify();
 
 const form = useForm({
     email: '',
@@ -30,6 +34,7 @@ function submit(): void {
     form.post('/login', {
         preserveState: true,
         preserveScroll: true,
+        onSuccess: () => notify.success(props.labels.signed_in),
         onFinish: () => form.reset('password'),
     });
 }

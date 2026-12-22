@@ -5,12 +5,14 @@ import ErrorState from '@/components/ErrorState.vue'
 import LoadingState from '@/components/LoadingState.vue'
 import { useFormat } from '@/composables/useFormat'
 import { useI18n } from '@/composables/useI18n'
+import { useNotify } from '@/composables/useNotify'
 import { extractApiError } from '@/services/api'
 import { listStock } from '@/services/stockService'
 import type { StockProduct } from '@/types/portal'
 
 const { t } = useI18n()
 const { formatMoney, formatQuantity } = useFormat()
+const notify = useNotify()
 
 const products = ref<StockProduct[]>([])
 const loading = ref(true)
@@ -31,6 +33,7 @@ async function load(): Promise<void> {
     const details = extractApiError(caught)
     if (details.status !== 401) {
       error.value = details.message || t('common.error')
+      notify.error(error.value)
     }
   } finally {
     loading.value = false

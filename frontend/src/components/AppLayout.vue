@@ -3,11 +3,13 @@ import { RouterLink, RouterView, useRoute, useRouter } from 'vue-router'
 import AppButton from './AppButton.vue'
 import LocaleSwitch from './LocaleSwitch.vue'
 import { useI18n } from '@/composables/useI18n'
+import { useNotify } from '@/composables/useNotify'
 import { useAuthStore } from '@/stores/auth'
 
 const router = useRouter()
 const route = useRoute()
 const { t } = useI18n()
+const notify = useNotify()
 const auth = useAuthStore()
 
 const navItems = [
@@ -23,6 +25,7 @@ function isNavItemActive(name: (typeof navItems)[number]['name']): boolean {
 
 async function handleLogout(): Promise<void> {
   await auth.logout()
+  notify.success(t('toast.loggedOut'))
   await router.replace({ name: 'login' })
 }
 </script>

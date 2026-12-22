@@ -8,6 +8,7 @@ import LoadingState from '@/components/LoadingState.vue'
 import StatusBadge from '@/components/StatusBadge.vue'
 import { useFormat } from '@/composables/useFormat'
 import { useI18n } from '@/composables/useI18n'
+import { useNotify } from '@/composables/useNotify'
 import { extractApiError } from '@/services/api'
 import { getPurchase, getPurchaseReceipt } from '@/services/purchaseService'
 import type { PurchaseDetail } from '@/types/portal'
@@ -15,6 +16,7 @@ import type { PurchaseDetail } from '@/types/portal'
 const route = useRoute()
 const { t } = useI18n()
 const { formatDate, formatMoney, formatQuantity } = useFormat()
+const notify = useNotify()
 
 const purchase = ref<PurchaseDetail | null>(null)
 const loading = ref(true)
@@ -40,6 +42,7 @@ async function load(): Promise<void> {
     loading.value = false
     purchase.value = null
     error.value = t('purchases.notFound')
+    notify.error(error.value)
     return
   }
 
@@ -55,6 +58,7 @@ async function load(): Promise<void> {
     if (details.status !== 401) {
       error.value =
         details.status === 404 ? t('purchases.notFound') : details.message || t('common.error')
+      notify.error(error.value)
     }
   } finally {
     loading.value = false
@@ -71,6 +75,7 @@ async function openReceipt(): Promise<void> {
     const blob = await getPurchaseReceipt(purchase.value.id)
     if (!blob.type.startsWith('application/pdf')) {
       receiptError.value = t('purchases.receiptError')
+      notify.error(receiptError.value)
       return
     }
     const url = URL.createObjectURL(blob)
@@ -79,11 +84,13 @@ async function openReceipt(): Promise<void> {
     link.target = '_blank'
     link.rel = 'noopener noreferrer'
     link.click()
+    notify.success(t('purchases.receiptOpened'))
     window.setTimeout(() => URL.revokeObjectURL(url), 60000)
   } catch (caught) {
     const details = extractApiError(caught)
     if (details.status !== 401) {
       receiptError.value = details.message || t('purchases.receiptError')
+      notify.error(receiptError.value)
     }
   } finally {
     receiptLoading.value = false

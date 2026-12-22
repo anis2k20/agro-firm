@@ -5,12 +5,14 @@ import AppButton from '@/components/AppButton.vue'
 import AppInput from '@/components/AppInput.vue'
 import LocaleSwitch from '@/components/LocaleSwitch.vue'
 import { useI18n } from '@/composables/useI18n'
+import { useNotify } from '@/composables/useNotify'
 import { extractApiError } from '@/services/api'
 import { useAuthStore } from '@/stores/auth'
 
 const route = useRoute()
 const router = useRouter()
 const { t } = useI18n()
+const notify = useNotify()
 const auth = useAuthStore()
 
 const phone = ref('')
@@ -42,6 +44,7 @@ async function submit(): Promise<void> {
 
   try {
     await auth.login(phone.value.trim(), password.value)
+    notify.success(t('toast.welcome'))
     await router.replace(safeRedirect())
   } catch (error) {
     const details = extractApiError(error)
@@ -53,9 +56,11 @@ async function submit(): Promise<void> {
       }
     }
     errors.value = mapped
-    if (Object.keys(mapped).length === 0) {
+    const firstError = Object.values(mapped)[0]
+    if (!firstError) {
       formError.value = details.message || t('auth.invalid')
     }
+    notify.error(firstError || formError.value || t('auth.invalid'))
   } finally {
     processing.value = false
   }
