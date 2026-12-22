@@ -27,6 +27,7 @@ import {
     HeartPulseIcon,
     HistoryIcon,
     LayoutDashboardIcon,
+    MoonIcon,
     PackageIcon,
     PillIcon,
     RabbitIcon,
@@ -36,6 +37,7 @@ import {
     ShoppingCartIcon,
     SproutIcon,
     StethoscopeIcon,
+    SunIcon,
     SyringeIcon,
     TrendingUpIcon,
     TruckIcon,
@@ -225,9 +227,9 @@ const roleLabel = computed(() => {
     return roles[role] ? label(roles[role]) : role;
 });
 
-const themeOptions: { value: ThemeMode; label: 'light' | 'dark' }[] = [
-    { value: 'light', label: 'light' },
-    { value: 'dark', label: 'dark' },
+const themeOptions: { value: ThemeMode; label: 'light' | 'dark'; icon: Component }[] = [
+    { value: 'light', label: 'light', icon: SunIcon },
+    { value: 'dark', label: 'dark', icon: MoonIcon },
 ];
 
 function label(value: { en: string; bn: string } | undefined): string {
@@ -346,9 +348,10 @@ function logout(): void {
 
                     <div class="flex items-center gap-1 rounded-lg border border-border bg-muted p-0.5" role="group"
                         :aria-label="copy.theme">
-                        <Button v-for="option in themeOptions" :key="option.value" type="button" size="sm"
+                        <Button v-for="option in themeOptions" :key="option.value" type="button" size="icon-sm"
+                            :aria-label="copy[option.label]" :aria-pressed="mode === option.value"
                             :variant="mode === option.value ? 'secondary' : 'ghost'" @click="setTheme(option.value)">
-                            {{ copy[option.label] }}
+                            <component :is="option.icon" class="size-4" aria-hidden="true" />
                         </Button>
                     </div>
 
@@ -375,9 +378,6 @@ function logout(): void {
                     </DropdownMenu>
 
                     <span class="hidden text-sm text-muted-foreground sm:inline">{{ user?.name }}</span>
-                    <Button type="button" variant="outline" size="sm" @click="logout">
-                        {{ copy.logout }}
-                    </Button>
                 </div>
             </header>
 
