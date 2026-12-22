@@ -1,13 +1,12 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue';
 import AlertDialog from '@/components/ui/alert-dialog/AlertDialog.vue';
-import AlertDialogAction from '@/components/ui/alert-dialog/AlertDialogAction.vue';
 import AlertDialogCancel from '@/components/ui/alert-dialog/AlertDialogCancel.vue';
 import AlertDialogContent from '@/components/ui/alert-dialog/AlertDialogContent.vue';
 import AlertDialogDescription from '@/components/ui/alert-dialog/AlertDialogDescription.vue';
 import AlertDialogFooter from '@/components/ui/alert-dialog/AlertDialogFooter.vue';
 import AlertDialogHeader from '@/components/ui/alert-dialog/AlertDialogHeader.vue';
 import AlertDialogTitle from '@/components/ui/alert-dialog/AlertDialogTitle.vue';
+import Button from '@/components/ui/button/Button.vue';
 
 const props = withDefaults(
     defineProps<{
@@ -32,25 +31,8 @@ const emit = defineEmits<{
     cancel: [];
 }>();
 
-const confirmationRequested = ref(false);
-
-watch(
-    () => props.show,
-    (show) => {
-        if (!show) {
-            confirmationRequested.value = false;
-        }
-    },
-);
-
 function handleOpenChange(open: boolean): void {
     if (open) {
-        return;
-    }
-
-    if (confirmationRequested.value) {
-        confirmationRequested.value = false;
-
         return;
     }
 
@@ -60,7 +42,10 @@ function handleOpenChange(open: boolean): void {
 }
 
 function confirm(): void {
-    confirmationRequested.value = true;
+    if (props.processing) {
+        return;
+    }
+
     emit('confirm');
 }
 </script>
@@ -77,13 +62,14 @@ function confirm(): void {
                 <AlertDialogCancel :disabled="processing">
                     {{ cancelLabel }}
                 </AlertDialogCancel>
-                <AlertDialogAction
+                <Button
+                    type="button"
                     :disabled="processing"
                     :variant="destructive ? 'destructive' : 'default'"
                     @click="confirm"
                 >
                     {{ confirmLabel }}
-                </AlertDialogAction>
+                </Button>
             </AlertDialogFooter>
         </AlertDialogContent>
     </AlertDialog>

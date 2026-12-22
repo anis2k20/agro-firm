@@ -20,7 +20,7 @@ const model = defineModel<boolean>({ default: false });
 
 <template>
     <div class="inline-flex items-center gap-2">
-        <Checkbox :id="id ?? generatedId" v-model:checked="model" :disabled="disabled" />
+        <Checkbox :id="id ?? generatedId" v-model="model" :disabled="disabled" />
         <Label :for="id ?? generatedId">{{ label }}</Label>
     </div>
 </template>
