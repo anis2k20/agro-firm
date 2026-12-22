@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed, ref, type Component } from 'vue';
 import { Link, router, usePage } from '@inertiajs/vue3';
 import FlashBanner from '@/components/app/FlashBanner.vue';
 import { colorPalettes, useTheme, type ThemeMode } from '@/composables/useTheme';
@@ -10,12 +10,47 @@ import DropdownMenuRadioGroup from '@/components/ui/dropdown-menu/DropdownMenuRa
 import DropdownMenuRadioItem from '@/components/ui/dropdown-menu/DropdownMenuRadioItem.vue';
 import DropdownMenuTrigger from '@/components/ui/dropdown-menu/DropdownMenuTrigger.vue';
 import type { AppPageProps } from '@/types';
-import { SproutIcon } from '@lucide/vue';
+import {
+    BadgeDollarSignIcon,
+    BeefIcon,
+    BoxesIcon,
+    Building2Icon,
+    ChartColumnIcon,
+    ChartPieIcon,
+    ClipboardListIcon,
+    DnaIcon,
+    DropletsIcon,
+    EggIcon,
+    FileTextIcon,
+    GaugeIcon,
+    HandCoinsIcon,
+    HeartPulseIcon,
+    HistoryIcon,
+    LayoutDashboardIcon,
+    PackageIcon,
+    PillIcon,
+    RabbitIcon,
+    ReceiptIcon,
+    SettingsIcon,
+    ShoppingBagIcon,
+    ShoppingCartIcon,
+    SproutIcon,
+    StethoscopeIcon,
+    SyringeIcon,
+    TrendingUpIcon,
+    TruckIcon,
+    UserCogIcon,
+    UsersIcon,
+    UtensilsIcon,
+    WarehouseIcon,
+    WavesIcon,
+} from '@lucide/vue';
 
 interface NavItem {
     label: { en: string; bn: string };
     href: string;
     permission?: string;
+    icon: Component;
 }
 
 interface NavGroup {
@@ -54,23 +89,25 @@ const copy = computed(() => ({
     errorsSummary: isBn.value ? 'হাইলাইট করা ঘরগুলো ঠিক করুন।' : 'Please fix the highlighted fields.',
     light: isBn.value ? 'লাইট' : 'Light',
     dark: isBn.value ? 'ডার্ক' : 'Dark',
-    system: isBn.value ? 'সিস্টেম' : 'System',
+    sales: isBn.value ? 'বিক্রয়' : 'Sales',
 }));
 
 const groups: NavGroup[] = [
     {
-        items: [{ label: { en: 'Dashboard', bn: 'ড্যাশবোর্ড' }, href: '/dashboard' }],
+        items: [
+            { label: { en: 'Dashboard', bn: 'ড্যাশবোর্ড' }, href: '/dashboard', icon: LayoutDashboardIcon },
+        ],
     },
     {
         label: { en: 'Master data', bn: 'মৌলিক তথ্য' },
         items: [
-            { label: { en: 'Species', bn: 'প্রজাতি' }, href: '/species', permission: 'species.view' },
-            { label: { en: 'Breeds', bn: 'জাত' }, href: '/breeds', permission: 'breeds.view' },
-            { label: { en: 'Sheds', bn: 'শেড' }, href: '/sheds', permission: 'sheds.view' },
-            { label: { en: 'Ponds', bn: 'পুকুর' }, href: '/ponds', permission: 'ponds.view' },
-            { label: { en: 'Suppliers', bn: 'সরবরাহকারী' }, href: '/suppliers', permission: 'suppliers.view' },
-            { label: { en: 'Items', bn: 'মালামাল' }, href: '/items', permission: 'items.view' },
-            { label: { en: 'Products', bn: 'পণ্য' }, href: '/products', permission: 'products.view' },
+            { label: { en: 'Species', bn: 'প্রজাতি' }, href: '/species', permission: 'species.view', icon: DnaIcon },
+            { label: { en: 'Breeds', bn: 'জাত' }, href: '/breeds', permission: 'breeds.view', icon: RabbitIcon },
+            { label: { en: 'Sheds', bn: 'শেড' }, href: '/sheds', permission: 'sheds.view', icon: WarehouseIcon },
+            { label: { en: 'Ponds', bn: 'পুকুর' }, href: '/ponds', permission: 'ponds.view', icon: WavesIcon },
+            { label: { en: 'Suppliers', bn: 'সরবরাহকারী' }, href: '/suppliers', permission: 'suppliers.view', icon: TruckIcon },
+            { label: { en: 'Items', bn: 'মালামাল' }, href: '/items', permission: 'items.view', icon: PackageIcon },
+            { label: { en: 'Products', bn: 'পণ্য' }, href: '/products', permission: 'products.view', icon: ShoppingBagIcon },
         ],
     },
     {
@@ -80,70 +117,75 @@ const groups: NavGroup[] = [
                 label: { en: 'Livestock units', bn: 'প্রাণিসম্পদ একক' },
                 href: '/livestock-units',
                 permission: 'livestock_units.view',
+                icon: BeefIcon,
             },
         ],
     },
     {
         label: { en: 'Daily entry', bn: 'দৈনিক এন্ট্রি' },
         items: [
-            { label: { en: 'Feedings', bn: 'খাদ্য প্রদান' }, href: '/feedings', permission: 'feedings.view' },
-            { label: { en: 'Treatments', bn: 'চিকিৎসা' }, href: '/treatments', permission: 'treatments.view' },
+            { label: { en: 'Feedings', bn: 'খাদ্য প্রদান' }, href: '/feedings', permission: 'feedings.view', icon: UtensilsIcon },
+            { label: { en: 'Treatments', bn: 'চিকিৎসা' }, href: '/treatments', permission: 'treatments.view', icon: StethoscopeIcon },
             {
                 label: { en: 'Vaccine schedules', bn: 'টিকা সময়সূচি' },
                 href: '/vaccine-schedules',
                 permission: 'treatments.view',
+                icon: SyringeIcon,
             },
-            { label: { en: 'Expenses', bn: 'খরচ' }, href: '/expenses', permission: 'expenses.view' },
-            { label: { en: 'Production', bn: 'উৎপাদন' }, href: '/productions', permission: 'productions.view' },
-            { label: { en: 'Water logs', bn: 'পানির লগ' }, href: '/water-logs', permission: 'water_logs.view' },
+            { label: { en: 'Expenses', bn: 'খরচ' }, href: '/expenses', permission: 'expenses.view', icon: ReceiptIcon },
+            { label: { en: 'Production', bn: 'উৎপাদন' }, href: '/productions', permission: 'productions.view', icon: EggIcon },
+            { label: { en: 'Water logs', bn: 'পানির লগ' }, href: '/water-logs', permission: 'water_logs.view', icon: DropletsIcon },
         ],
     },
     {
         label: { en: 'Stock', bn: 'স্টক' },
         items: [
-            { label: { en: 'Stock overview', bn: 'স্টক ওভারভিউ' }, href: '/stock', permission: 'stock.view' },
-            { label: { en: 'Purchases', bn: 'ক্রয়' }, href: '/purchases', permission: 'purchases.view' },
+            { label: { en: 'Stock overview', bn: 'স্টক ওভারভিউ' }, href: '/stock', permission: 'stock.view', icon: BoxesIcon },
+            { label: { en: 'Purchases', bn: 'ক্রয়' }, href: '/purchases', permission: 'purchases.view', icon: ShoppingCartIcon },
         ],
     },
     {
         label: { en: 'Sales & customers', bn: 'বিক্রয় ও ক্রেতা' },
         items: [
-            { label: { en: 'Customers', bn: 'ক্রেতা' }, href: '/customers', permission: 'customers.view' },
-            { label: { en: 'Sales', bn: 'বিক্রয়' }, href: '/sales', permission: 'sales.view' },
-            { label: { en: 'Vouchers', bn: 'ভাউচার' }, href: '/vouchers', permission: 'vouchers.view' },
+            { label: { en: 'Customers', bn: 'ক্রেতা' }, href: '/customers', permission: 'customers.view', icon: UsersIcon },
+            { label: { en: 'Sales', bn: 'বিক্রয়' }, href: '/sales', permission: 'sales.view', icon: BadgeDollarSignIcon },
+            { label: { en: 'Vouchers', bn: 'ভাউচার' }, href: '/vouchers', permission: 'vouchers.view', icon: FileTextIcon },
         ],
     },
     {
         label: { en: 'Reports', bn: 'রিপোর্ট' },
         items: [
-            { label: { en: 'Unit report', bn: 'একক রিপোর্ট' }, href: '/reports/units', permission: 'reports.profit' },
-            { label: { en: 'Sector report', bn: 'খাত রিপোর্ট' }, href: '/reports/sectors', permission: 'reports.profit' },
-            { label: { en: 'Farm report', bn: 'খামার রিপোর্ট' }, href: '/reports/farm', permission: 'reports.profit' },
-            { label: { en: 'FCR', bn: 'এফসিআর' }, href: '/reports/fcr', permission: 'reports.profit' },
-            { label: { en: 'Dues', bn: 'বকেয়া' }, href: '/reports/dues', permission: 'reports.profit' },
-            { label: { en: 'Sales report', bn: 'বিক্রয় রিপোর্ট' }, href: '/reports/sales', permission: 'reports.profit' },
+            { label: { en: 'Unit report', bn: 'একক রিপোর্ট' }, href: '/reports/units', permission: 'reports.profit', icon: ChartColumnIcon },
+            { label: { en: 'Sector report', bn: 'খাত রিপোর্ট' }, href: '/reports/sectors', permission: 'reports.profit', icon: ChartPieIcon },
+            { label: { en: 'Farm report', bn: 'খামার রিপোর্ট' }, href: '/reports/farm', permission: 'reports.profit', icon: Building2Icon },
+            { label: { en: 'FCR', bn: 'এফসিআর' }, href: '/reports/fcr', permission: 'reports.profit', icon: GaugeIcon },
+            { label: { en: 'Dues', bn: 'বকেয়া' }, href: '/reports/dues', permission: 'reports.profit', icon: HandCoinsIcon },
+            { label: { en: 'Sales report', bn: 'বিক্রয় রিপোর্ট' }, href: '/reports/sales', permission: 'reports.profit', icon: TrendingUpIcon },
             {
                 label: { en: 'Feed & medicine usage', bn: 'খাদ্য ও ওষুধ ব্যবহার' },
                 href: '/reports/usage',
                 permission: 'reports.operational',
+                icon: PillIcon,
             },
             {
                 label: { en: 'Mortality', bn: 'মৃত্যুহার' },
                 href: '/reports/mortality',
                 permission: 'reports.operational',
+                icon: HeartPulseIcon,
             },
             {
                 label: { en: 'Stock report', bn: 'স্টক রিপোর্ট' },
                 href: '/reports/stock',
                 permission: 'reports.operational',
+                icon: ClipboardListIcon,
             },
         ],
     },
     {
-        items: [{ label: { en: 'Users', bn: 'ব্যবহারকারী' }, href: '/users', permission: 'users.view' }],
+        items: [{ label: { en: 'Users', bn: 'ব্যবহারকারী' }, href: '/users', permission: 'users.view', icon: UserCogIcon }],
     },
     {
-        items: [{ label: { en: 'Settings', bn: 'সেটিংস' }, href: '/settings', permission: 'settings.view' }],
+        items: [{ label: { en: 'Settings', bn: 'সেটিংস' }, href: '/settings', permission: 'settings.view', icon: SettingsIcon }],
     },
     {
         items: [
@@ -151,6 +193,7 @@ const groups: NavGroup[] = [
                 label: { en: 'Activity log', bn: 'কার্যকলাপ লগ' },
                 href: '/activity-log',
                 permission: 'activity_log.view',
+                icon: HistoryIcon,
             },
         ],
     },
@@ -182,10 +225,9 @@ const roleLabel = computed(() => {
     return roles[role] ? label(roles[role]) : role;
 });
 
-const themeOptions: { value: ThemeMode; label: 'light' | 'dark' | 'system' }[] = [
+const themeOptions: { value: ThemeMode; label: 'light' | 'dark' }[] = [
     { value: 'light', label: 'light' },
     { value: 'dark', label: 'dark' },
-    { value: 'system', label: 'system' },
 ];
 
 function label(value: { en: string; bn: string } | undefined): string {
@@ -246,11 +288,12 @@ function logout(): void {
                         {{ label(group.label) }}
                     </p>
                     <Link v-for="item in group.items" :key="item.href" :href="item.href"
-                        class="block rounded-lg px-3 py-2 text-[13px] font-medium transition-colors" :class="isActive(item.href)
+                        class="flex items-center gap-2.5 rounded-lg px-3 py-2 text-[13px] font-medium transition-colors" :class="isActive(item.href)
                                 ? 'bg-sidebar-primary text-sidebar-primary-foreground'
                                 : 'text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground'
                             " @click="closeSidebar">
-                        {{ label(item.label) }}
+                        <component :is="item.icon" class="size-4 shrink-0" aria-hidden="true" />
+                        <span class="truncate">{{ label(item.label) }}</span>
                     </Link>
                 </div>
             </nav>
@@ -278,6 +321,13 @@ function logout(): void {
                 </button>
 
                 <div class="ml-auto flex flex-wrap items-center justify-end gap-3">
+                    <Button v-if="permissions.has('sales.view')" as-child size="sm">
+                        <Link href="/sales">
+                            <ShoppingCartIcon class="size-4" aria-hidden="true" />
+                            {{ copy.sales }}
+                        </Link>
+                    </Button>
+
                     <div class="flex items-center gap-1 rounded-lg border border-border bg-muted p-0.5" role="group"
                         :aria-label="copy.language">
                         <button type="button" class="rounded-md px-2 py-1 text-xs font-semibold" :class="page.props.locale === 'en'

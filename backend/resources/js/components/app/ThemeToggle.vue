@@ -7,7 +7,6 @@ const { mode, setTheme } = useTheme();
 const options: { value: ThemeMode; label: string }[] = [
     { value: 'light', label: 'Light' },
     { value: 'dark', label: 'Dark' },
-    { value: 'system', label: 'System' },
 ];
 </script>
 

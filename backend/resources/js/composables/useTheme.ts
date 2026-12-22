@@ -1,6 +1,6 @@
 import { readonly, ref } from 'vue';
 
-export type ThemeMode = 'light' | 'dark' | 'system';
+export type ThemeMode = 'light' | 'dark';
 export type ResolvedTheme = 'light' | 'dark';
 export const colorPalettes = [
     {
@@ -21,7 +21,7 @@ export type ColorPalette = (typeof colorPalettes)[number]['value'];
 
 const STORAGE_KEY = 'afms-theme';
 const PALETTE_STORAGE_KEY = 'afms-color-palette';
-const mode = ref<ThemeMode>('system');
+const mode = ref<ThemeMode>('light');
 const resolved = ref<ResolvedTheme>('light');
 const palette = ref<ColorPalette>('agro');
 let initialized = false;
@@ -30,12 +30,8 @@ function isColorPalette(value: string | null): value is ColorPalette {
     return colorPalettes.some((option) => option.value === value);
 }
 
-function systemPrefersDark(): boolean {
-    return window.matchMedia('(prefers-color-scheme: dark)').matches;
-}
-
 function apply(): void {
-    const dark = mode.value === 'dark' || (mode.value === 'system' && systemPrefersDark());
+    const dark = mode.value === 'dark';
     const root = document.documentElement;
     root.classList.toggle('dark', dark);
     root.dataset.colorPalette = palette.value;
@@ -54,22 +50,19 @@ export function initTheme(): void {
     initialized = true;
     try {
         const saved = localStorage.getItem(STORAGE_KEY);
-        if (saved === 'light' || saved === 'dark' || saved === 'system') mode.value = saved;
+        mode.value = saved === 'dark' ? 'dark' : 'light';
         const savedPalette = localStorage.getItem(PALETTE_STORAGE_KEY);
         if (isColorPalette(savedPalette)) palette.value = savedPalette;
+        if (saved !== null && saved !== 'light' && saved !== 'dark') {
+            localStorage.setItem(STORAGE_KEY, 'light');
+        }
     } catch {
         // Keep the in-memory defaults when storage is unavailable.
     }
     apply();
-    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
-        if (mode.value === 'system') apply();
-    });
     window.addEventListener('storage', (event) => {
         if (event.key === STORAGE_KEY) {
-            mode.value =
-                event.newValue === 'light' || event.newValue === 'dark' || event.newValue === 'system'
-                    ? event.newValue
-                    : 'system';
+            mode.value = event.newValue === 'dark' ? 'dark' : 'light';
             apply();
         }
         if (event.key === PALETTE_STORAGE_KEY) {
