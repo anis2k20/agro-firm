@@ -126,6 +126,9 @@ class SalesInertiaTest extends TestCase
                 ->where('options.discount_types.none', __('admin.enums.none'))
                 ->where('labels.add_item', __('admin.sales.fields.add_item'))
                 ->where('labels.add_payment', __('admin.sales.fields.add_payment'))
+                ->where('labels.line_total', __('admin.sales.fields.line_total'))
+                ->where('labels.total', __('admin.sales.fields.total'))
+                ->where('labels.due_amount', __('admin.sales.fields.due_amount'))
                 ->where('labels.cancel', __('admin.common.cancel'))
                 ->has('products', 2)
                 ->where('products', function ($products) use ($egg, $direct): bool {
