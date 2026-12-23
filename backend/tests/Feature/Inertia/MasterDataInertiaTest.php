@@ -622,6 +622,8 @@ class MasterDataInertiaTest extends TestCase
 
     public function test_products_index_edit_and_create_whitelist_fields_and_serialize_unit_options(): void
     {
+        $this->assertSame('গরু', __('admin.enums.cow', [], 'bn'));
+
         $owner = $this->userWithRole('owner');
         $product = Product::factory()->create([
             'name_bn' => 'ডিম',
@@ -643,6 +645,7 @@ class MasterDataInertiaTest extends TestCase
             ->assertInertia(fn (Assert $page) => $page
                 ->component('Products/Index')
                 ->where('enumLabels.egg', __('admin.enums.egg'))
+                ->where('enumLabels.cow', 'Cow')
                 ->where('enumLabels.lot', __('admin.enums.lot'))
                 ->where('enumLabels.piece', __('admin.enums.piece'))
                 ->where('enumLabels.quantity', __('admin.enums.quantity'))

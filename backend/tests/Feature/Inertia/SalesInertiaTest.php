@@ -101,6 +101,11 @@ class SalesInertiaTest extends TestCase
 
     public function test_create_props_are_whitelisted_and_products_exclude_cost(): void
     {
+        $this->assertSame(
+            'বিক্রয় রেকর্ড করতে পণ্য ও পরিশোধের তথ্য দিন। স্টক লট থেকে FIFO পদ্ধতিতে অথবা সরাসরি প্রাণিসম্পদ একক থেকে বরাদ্দ হয়।',
+            __('admin.sales.create_hint', [], 'bn'),
+        );
+
         $owner = $this->userWithRole('owner');
         $unit = LivestockUnit::factory()->create(['code' => 'HEN-102']);
         $egg = $this->lotProduct('Farm Egg', ProductKind::Egg, BaseUnit::Piece, null, '10.00');
@@ -113,7 +118,7 @@ class SalesInertiaTest extends TestCase
             ->assertInertia(fn (Assert $page) => $page
                 ->component('Sales/Create')
                 ->where('title', __('admin.sales.create_title'))
-                ->where('hint', __('admin.sales.create_hint'))
+                ->where('hint', 'Add products and payment details to record a sale. Stock is allocated FIFO from lots or directly from live units.')
                 ->where('today', now()->toDateString())
                 ->where('can.override_withdrawal', true)
                 ->where('urls.store', route('sales.store'))
