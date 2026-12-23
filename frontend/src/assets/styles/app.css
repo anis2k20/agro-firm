@@ -13,6 +13,7 @@ html[data-scroll-locked] [data-scroll-root] {
 }
 
 body {
+  font-family: var(--font-sans);
   font-size: 14px;
   line-height: 20px;
   letter-spacing: -0.005em;
@@ -126,7 +127,7 @@ a {
 }
 
 .focus-ring:focus-visible {
-  outline: 2px solid var(--primary);
+  outline: 2px solid var(--brand-500);
   outline-offset: 1px;
 }
 

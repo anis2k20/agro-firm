@@ -1,322 +1,296 @@
-/* =====================================================================
-   AFMS THEME — the ONLY place colors are defined.
-   - Light + dark values for every token (keep both blocks in sync).
-   - Tailwind's default palette is removed below, so classes like
-     bg-blue-500 or text-red-600 do not exist. Use token classes only.
-   - Colors only. Fonts and radius stay where the starter kit defines them.
-   ===================================================================== */
+/* ============================================================================
+   9bx DESIGN TOKENS — the ONLY place colors are defined for admin + portal.
+   - Brand palettes: theme_1 (blue), theme_2 (green), theme_3 (violet),
+     theme_4 (orange). Set via <html data-theme="theme_N">.
+   - Light + dark values for every semantic token. Dark is activated by the
+     `dark` class (existing behaviour) or `data-mode="dark"`.
+   - Tailwind's default palette is removed below, so classes like bg-blue-500
+     do not exist. Use token classes only.
+   - Legacy AFMS semantic tokens (background, primary, card, ...) are kept as
+     aliases so every existing component keeps working.
+   ============================================================================ */
 
-@custom-variant dark (&:is(.dark *));
+@custom-variant dark (&:where(.dark, .dark *, [data-mode='dark'], [data-mode='dark'] *));
 
 :root {
-  --background: #F8FAF5;
-  --foreground: #14231A;
-  --card: #FFFFFF;
-  --card-foreground: #14231A;
-  --popover: #FFFFFF;
-  --popover-foreground: #14231A;
-  --primary: #2E7D32;
-  --primary-foreground: #FFFFFF;
-  --secondary: #E6EFE1;
-  --secondary-foreground: #1E3A24;
-  --muted: #EEF2EA;
-  --muted-foreground: #566657;
-  --accent: #E1EEDD;
-  --accent-foreground: #1E3A24;
-  --border: #D5DFD0;
-  --input: var(--border);
-  --ring: #2E7D32;
-  --destructive: #C62828;
-  --destructive-foreground: #FFFFFF;
-  --destructive-soft: #FDE4E4;
-  --destructive-soft-foreground: #8E1B1B;
-  --success: #047857;
-  --success-foreground: #FFFFFF;
-  --success-soft: #DDF3E9;
-  --success-soft-foreground: #065F46;
-  --warning: #B45309;
-  --warning-foreground: #FFFFFF;
-  --warning-soft: #FEF3C7;
-  --warning-soft-foreground: #78350F;
-  --info: #0369A1;
-  --info-foreground: #FFFFFF;
-  --info-soft: #DFF0FA;
-  --info-soft-foreground: #0C4A6E;
-  --sector-fish: #1E5FC0;
-  --sector-poultry: #C2620A;
-  --sector-waterfowl: #12806F;
-  --sector-goat: #8E4FB5;
-  --sector-cattle: #8B5E3C;
-  --sidebar: #EFF4EB;
-  --sidebar-foreground: #1E3A24;
-  --sidebar-primary: #2E7D32;
-  --sidebar-primary-foreground: #FFFFFF;
-  --sidebar-accent: #DDE9D8;
-  --sidebar-accent-foreground: #1E3A24;
-  --sidebar-border: #D5DFD0;
-  --sidebar-ring: #2E7D32;
+  /* -- Default brand palette = theme_1 (blue) --------------------------- */
+  --brand-50:  #e9f0fc;
+  --brand-100: #bbd1f4;
+  --brand-200: #9abaef;
+  --brand-300: #6c9be8;
+  --brand-400: #5087e4;
+  --brand-500: #2469dd;
+  --brand-600: #2160c9;
+  --brand-700: #143a7a;
+  --brand-800: #0f2c5d;
+  --brand-900: #312e81;
+  --brand-950: #093073;
+
+  /* -- Shared raw scales (mode-independent) ----------------------------- */
+  --gray-50:  #f8fafc;
+  --gray-100: #f1f5f9;
+  --gray-200: #e2e8f0;
+  --gray-300: #cbd5e1;
+  --gray-400: #94a3b8;
+  --gray-500: #64748b;
+  --gray-600: #475569;
+  --gray-700: #334155;
+  --gray-800: #1e293b;
+  --gray-900: #0f172a;
+  --gray-950: #020617;
+
+  --success-50:  #f0fdf4;
+  --success-100: #dcfce7;
+  --success-500: #22c55e;
+  --success-600: #16a34a;
+  --success-700: #15803d;
+
+  --warning-50:  #fffbeb;
+  --warning-100: #fef3c7;
+  --warning-500: #f59e0b;
+  --warning-600: #d97706;
+  --warning-700: #b45309;
+
+  --error-50:    #fef2f2;
+  --error-100:   #fee2e2;
+  --error-500:   #ef4444;
+  --error-600:   #dc2626;
+  --error-700:   #b91c1c;
+
+  --info-50:     #eff6ff;
+  --info-100:    #dbeafe;
+  --info-500:    #3b82f6;
+  --info-600:    #2563eb;
+  --info-700:    #1d4ed8;
+
+  /* -- Light mode (default) --------------------------------------------- */
+  --bg-app:        #fafbfc;
+  --bg-canvas:     #ffffff;
+  --bg-panel:      #ffffff;
+  --bg-elevated:   #f8fafc;
+  --bg-elevated-2: #f1f5f9;
+  --bg-input:      #ffffff;
+  --bg-hover:      rgba(15, 23, 42, 0.04);
+  --bg-active:     rgba(15, 23, 42, 0.06);
+
+  --border:        #e2e8f0;
+  --border-strong: #cbd5e1;
+  --border-faint:  #f1f5f9;
+
+  --fg-primary:    #0f172a;
+  --fg-secondary:  #334155;
+  --fg-tertiary:   #64748b;
+  --fg-quaternary: #94a3b8;
+  --fg-disabled:   #cbd5e1;
+
+  --accent-fg:     var(--brand-700);
+  --accent-bg:     var(--brand-50);
+  --accent-border: var(--brand-200);
+  --accent-solid:  var(--brand-600);
+  --accent-on:     #ffffff;
+
+  --sh-xs:   0 1px 1px rgba(15, 23, 42, 0.04);
+  --sh-sm:   0 1px 2px rgba(15, 23, 42, 0.06), 0 0 0 1px rgba(15, 23, 42, 0.04);
+  --sh-md:   0 4px 12px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.04);
+  --sh-lg:   0 16px 40px -8px rgba(15, 23, 42, 0.12), 0 0 0 1px rgba(15, 23, 42, 0.04);
+  --sh-glow: 0 0 0 3px var(--brand-100);
+
+  /* -- Legacy AFMS semantic aliases ------------------------------------- */
+  --background: var(--bg-app);
+  --foreground: var(--fg-primary);
+  --card: var(--bg-panel);
+  --card-foreground: var(--fg-primary);
+  --popover: var(--bg-panel);
+  --popover-foreground: var(--fg-primary);
+  --primary: var(--accent-solid);
+  --primary-foreground: var(--accent-on);
+  --secondary: var(--bg-elevated-2);
+  --secondary-foreground: var(--fg-primary);
+  --muted: var(--bg-elevated);
+  --muted-foreground: var(--fg-tertiary);
+  --accent: var(--bg-active);
+  --accent-foreground: var(--fg-primary);
+  --input: var(--border-strong);
+  --ring: var(--brand-500);
+
+  --destructive: var(--error-600);
+  --destructive-foreground: #ffffff;
+  --destructive-soft: var(--error-50);
+  --destructive-soft-foreground: var(--error-700);
+  --error: var(--destructive);
+
+  --success: var(--success-700);
+  --success-foreground: #ffffff;
+  --success-soft: var(--success-50);
+  --success-soft-foreground: var(--success-700);
+
+  --warning: var(--warning-700);
+  --warning-foreground: #ffffff;
+  --warning-soft: var(--warning-50);
+  --warning-soft-foreground: var(--warning-700);
+
+  --info: var(--info-600);
+  --info-foreground: #ffffff;
+  --info-soft: var(--info-50);
+  --info-soft-foreground: var(--info-700);
+
+  /* Sector colors use fixed palette steps so they stay stable per sector. */
+  --sector-fish: #2160c9;
+  --sector-poultry: #ea580c;
+  --sector-waterfowl: #059669;
+  --sector-goat: #7c3aed;
+  --sector-cattle: #9a3412;
+
+  --sidebar: var(--bg-elevated);
+  --sidebar-foreground: var(--fg-secondary);
+  --sidebar-primary: var(--brand-600);
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: var(--bg-elevated-2);
+  --sidebar-accent-foreground: var(--fg-primary);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--brand-500);
+
   --overlay: rgb(0 0 0 / 0.5);
   --overlay-backdrop: rgb(0 0 0 / 0.45);
-  --palette-agro-swatch: #2E7D32;
-  --palette-ocean-swatch: #1D4ED8;
-  --palette-amber-swatch: #B45309;
-  --palette-violet-swatch: #7E22CE;
-  --palette-teal-swatch: #0F766E;
+
+  --palette-theme-1-swatch: #2469dd;
+  --palette-theme-2-swatch: #10b981;
+  --palette-theme-3-swatch: #8b5cf6;
+  --palette-theme-4-swatch: #f97316;
+
+  --pattern-color-light: rgba(15, 23, 42, 0.1);
+  --pattern-color-dark: rgba(255, 255, 255, 0.1);
 }
 
-:root.dark {
-  --background: #0E1611;
-  --foreground: #E6EEE7;
-  --card: #151F18;
-  --card-foreground: #E6EEE7;
-  --popover: #151F18;
-  --popover-foreground: #E6EEE7;
-  --primary: #6CCB74;
-  --primary-foreground: #0A1A0D;
-  --secondary: #1E2D22;
-  --secondary-foreground: #D7E6D9;
-  --muted: #1A261D;
-  --muted-foreground: #9DB1A0;
-  --accent: #223527;
-  --accent-foreground: #E6EEE7;
-  --border: #2A3A2E;
-  --ring: #6CCB74;
-  --destructive: #F28B8B;
-  --destructive-foreground: #2A0808;
-  --destructive-soft: #3A1414;
-  --destructive-soft-foreground: #FCA5A5;
-  --success: #34D399;
-  --success-foreground: #04221A;
-  --success-soft: #0F2E22;
-  --success-soft-foreground: #A7F3D0;
-  --warning: #FBBF24;
-  --warning-foreground: #2B1A00;
-  --warning-soft: #33260A;
-  --warning-soft-foreground: #FDE68A;
-  --info: #60A5FA;
-  --info-foreground: #06182E;
-  --info-soft: #0F2740;
-  --info-soft-foreground: #BFDBFE;
-  --sector-fish: #6AA6F0;
-  --sector-poultry: #F59E0B;
-  --sector-waterfowl: #3DBFA9;
-  --sector-goat: #C093E6;
-  --sector-cattle: #C79A74;
-  --sidebar: #111B14;
-  --sidebar-foreground: #D7E6D9;
-  --sidebar-primary: #6CCB74;
-  --sidebar-primary-foreground: #0A1A0D;
-  --sidebar-accent: #1E2D22;
-  --sidebar-accent-foreground: #E6EEE7;
-  --sidebar-border: #24342A;
-  --sidebar-ring: #6CCB74;
+/* -- Brand palettes ---------------------------------------------------- */
+[data-theme='theme_1'] {
+  --brand-50:  #e9f0fc;
+  --brand-100: #bbd1f4;
+  --brand-200: #9abaef;
+  --brand-300: #6c9be8;
+  --brand-400: #5087e4;
+  --brand-500: #2469dd;
+  --brand-600: #2160c9;
+  --brand-700: #143a7a;
+  --brand-800: #0f2c5d;
+  --brand-900: #312e81;
+  --brand-950: #093073;
+}
+[data-theme='theme_2'] {
+  --brand-50:  #ecfdf5;
+  --brand-100: #d1fae5;
+  --brand-200: #a7f3d0;
+  --brand-300: #6ee7b7;
+  --brand-400: #34d399;
+  --brand-500: #10b981;
+  --brand-600: #059669;
+  --brand-700: #047857;
+  --brand-800: #065f46;
+  --brand-900: #064e3b;
+  --brand-950: #022c22;
+}
+[data-theme='theme_3'] {
+  --brand-50:  #f5f3ff;
+  --brand-100: #ede9fe;
+  --brand-200: #ddd6fe;
+  --brand-300: #c4b5fd;
+  --brand-400: #a78bfa;
+  --brand-500: #8b5cf6;
+  --brand-600: #7c3aed;
+  --brand-700: #6d28d9;
+  --brand-800: #5b21b6;
+  --brand-900: #4c1d95;
+  --brand-950: #2e1065;
+}
+[data-theme='theme_4'] {
+  --brand-50:  #fff7ed;
+  --brand-100: #ffedd5;
+  --brand-200: #fed7aa;
+  --brand-300: #fdba74;
+  --brand-400: #fb923c;
+  --brand-500: #f97316;
+  --brand-600: #ea580c;
+  --brand-700: #c2410c;
+  --brand-800: #9a3412;
+  --brand-900: #7c2d12;
+  --brand-950: #431407;
+}
+
+/* -- Dark mode --------------------------------------------------------- */
+:root.dark,
+[data-mode='dark'] {
+  /* Native controls (time/date picker icons, scrollbars) follow dark mode */
+  color-scheme: dark;
+  --bg-app:        #08090b;
+  --bg-canvas:     #0a0b0e;
+  --bg-panel:      #0f1014;
+  --bg-elevated:   #15171c;
+  --bg-elevated-2: #1a1c22;
+  --bg-input:      #15171c;
+  --bg-hover:      rgba(255, 255, 255, 0.04);
+  --bg-active:     rgba(255, 255, 255, 0.07);
+
+  --border:        #1c1f26;
+  --border-strong: #2a2e38;
+  --border-faint:  #14161b;
+
+  --fg-primary:    #ecedef;
+  --fg-secondary:  #b4b7be;
+  --fg-tertiary:   #82868f;
+  --fg-quaternary: #5b5f68;
+  --fg-disabled:   #3b3f47;
+
+  --accent-fg:     var(--brand-300);
+  --accent-bg:     color-mix(in srgb, var(--brand-500) 15%, transparent);
+  --accent-border: color-mix(in srgb, var(--brand-500) 30%, transparent);
+  --accent-solid:  var(--brand-500);
+  --accent-on:     #0a0b0e;
+
+  --sh-xs:   0 1px 2px rgba(0, 0, 0, 0.4);
+  --sh-sm:   0 2px 4px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(0, 0, 0, 0.2);
+  --sh-md:   0 8px 24px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(0, 0, 0, 0.2);
+  --sh-lg:   0 16px 48px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(0, 0, 0, 0.3);
+  --sh-glow: 0 0 0 3px color-mix(in srgb, var(--brand-500) 25%, transparent);
+
+  --destructive: var(--error-500);
+  --destructive-foreground: #2a0808;
+  --destructive-soft: color-mix(in srgb, var(--error-500) 16%, var(--bg-panel));
+  --destructive-soft-foreground: var(--error-100);
+
+  --success: var(--success-500);
+  --success-foreground: #052e16;
+  --success-soft: color-mix(in srgb, var(--success-500) 16%, var(--bg-panel));
+  --success-soft-foreground: var(--success-100);
+
+  --warning: var(--warning-500);
+  --warning-foreground: #2b1a00;
+  --warning-soft: color-mix(in srgb, var(--warning-500) 16%, var(--bg-panel));
+  --warning-soft-foreground: var(--warning-100);
+
+  --info: var(--info-500);
+  --info-foreground: #0b1220;
+  --info-soft: color-mix(in srgb, var(--info-500) 16%, var(--bg-panel));
+  --info-soft-foreground: var(--info-100);
+
+  --sector-fish: #5087e4;
+  --sector-poultry: #fb923c;
+  --sector-waterfowl: #34d399;
+  --sector-goat: #a78bfa;
+  --sector-cattle: #fdba74;
+
+  --sidebar: #0f1014;
+  --sidebar-foreground: var(--fg-secondary);
+  --sidebar-primary: var(--brand-500);
+  --sidebar-primary-foreground: #0a0b0e;
+  --sidebar-accent: var(--bg-elevated-2);
+  --sidebar-accent-foreground: var(--fg-primary);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--brand-500);
+
   --overlay: rgb(0 0 0 / 0.5);
   --overlay-backdrop: rgb(0 0 0 / 0.45);
-  --palette-agro-swatch: #2E7D32;
-  --palette-ocean-swatch: #1D4ED8;
-  --palette-amber-swatch: #B45309;
-  --palette-violet-swatch: #7E22CE;
-  --palette-teal-swatch: #0F766E;
-}
 
-:root[data-color-palette='ocean'] {
-  --background: #F5F8FF;
-  --foreground: #172033;
-  --muted: #EAF1FC;
-  --muted-foreground: #52627A;
-  --border: #D8E2F2;
-  --sidebar: #EDF3FF;
-  --sidebar-foreground: #1E2A3D;
-  --sidebar-border: #D8E2F2;
-  --primary: #1D4ED8;
-  --primary-foreground: #FFFFFF;
-  --secondary: #DBEAFE;
-  --secondary-foreground: #1E3A8A;
-  --accent: #DBEAFE;
-  --accent-foreground: #1E3A8A;
-  --ring: #1D4ED8;
-  --sidebar-primary: #1D4ED8;
-  --sidebar-primary-foreground: #FFFFFF;
-  --sidebar-accent: #DBEAFE;
-  --sidebar-accent-foreground: #1E3A8A;
-  --sidebar-ring: #1D4ED8;
-}
-
-:root.dark[data-color-palette='ocean'] {
-  --background: #0E1522;
-  --foreground: #E4ECFA;
-  --card: #152238;
-  --card-foreground: #E4ECFA;
-  --popover: #152238;
-  --popover-foreground: #E4ECFA;
-  --muted: #172338;
-  --muted-foreground: #A5B5D0;
-  --border: #29384F;
-  --sidebar: #111C2E;
-  --sidebar-foreground: #D8E5FA;
-  --sidebar-border: #29384F;
-  --primary: #60A5FA;
-  --primary-foreground: #0E1B31;
-  --secondary: #1E293B;
-  --secondary-foreground: #DBEAFE;
-  --accent: #1E293B;
-  --accent-foreground: #DBEAFE;
-  --ring: #60A5FA;
-  --sidebar-primary: #60A5FA;
-  --sidebar-primary-foreground: #0E1B31;
-  --sidebar-accent: #1E293B;
-  --sidebar-accent-foreground: #DBEAFE;
-  --sidebar-ring: #60A5FA;
-}
-
-:root[data-color-palette='amber'] {
-  --background: #FFFAF2;
-  --foreground: #302719;
-  --muted: #F8EEDC;
-  --muted-foreground: #665238;
-  --border: #EADCC4;
-  --sidebar: #FFF4E2;
-  --sidebar-foreground: #3F2B15;
-  --sidebar-border: #EADCC4;
-  --primary: #B45309;
-  --primary-foreground: #FFFFFF;
-  --secondary: #FEF3C7;
-  --secondary-foreground: #78350F;
-  --accent: #FEF3C7;
-  --accent-foreground: #78350F;
-  --ring: #B45309;
-  --sidebar-primary: #B45309;
-  --sidebar-primary-foreground: #FFFFFF;
-  --sidebar-accent: #FEF3C7;
-  --sidebar-accent-foreground: #78350F;
-  --sidebar-ring: #B45309;
-}
-
-:root.dark[data-color-palette='amber'] {
-  --background: #1A150C;
-  --foreground: #F2E9D8;
-  --card: #241C0E;
-  --card-foreground: #F2E9D8;
-  --popover: #241C0E;
-  --popover-foreground: #F2E9D8;
-  --muted: #2A2112;
-  --muted-foreground: #C3B391;
-  --border: #3A2D17;
-  --sidebar: #21190D;
-  --sidebar-foreground: #F0E2C7;
-  --sidebar-border: #3A2D17;
-  --primary: #FBBF24;
-  --primary-foreground: #2B1A00;
-  --secondary: #33260A;
-  --secondary-foreground: #FDE68A;
-  --accent: #33260A;
-  --accent-foreground: #FDE68A;
-  --ring: #FBBF24;
-  --sidebar-primary: #FBBF24;
-  --sidebar-primary-foreground: #2B1A00;
-  --sidebar-accent: #33260A;
-  --sidebar-accent-foreground: #FDE68A;
-  --sidebar-ring: #FBBF24;
-}
-
-:root[data-color-palette='violet'] {
-  --background: #FBF7FF;
-  --foreground: #2C2037;
-  --muted: #F1E9F8;
-  --muted-foreground: #63516F;
-  --border: #E4D8F0;
-  --sidebar: #F5EDFF;
-  --sidebar-foreground: #352044;
-  --sidebar-border: #E4D8F0;
-  --primary: #7E22CE;
-  --primary-foreground: #FFFFFF;
-  --secondary: #F3E8FF;
-  --secondary-foreground: #581C87;
-  --accent: #F3E8FF;
-  --accent-foreground: #581C87;
-  --ring: #7E22CE;
-  --sidebar-primary: #7E22CE;
-  --sidebar-primary-foreground: #FFFFFF;
-  --sidebar-accent: #F3E8FF;
-  --sidebar-accent-foreground: #581C87;
-  --sidebar-ring: #7E22CE;
-}
-
-:root.dark[data-color-palette='violet'] {
-  --background: #17101F;
-  --foreground: #F0E6FA;
-  --card: #21162B;
-  --card-foreground: #F0E6FA;
-  --popover: #21162B;
-  --popover-foreground: #F0E6FA;
-  --muted: #281B34;
-  --muted-foreground: #B8A7C9;
-  --border: #392748;
-  --sidebar: #20162B;
-  --sidebar-foreground: #E9DDF5;
-  --sidebar-border: #392748;
-  --primary: #C084FC;
-  --primary-foreground: #27103F;
-  --secondary: #2E1A40;
-  --secondary-foreground: #E9D5FF;
-  --accent: #2E1A40;
-  --accent-foreground: #E9D5FF;
-  --ring: #C084FC;
-  --sidebar-primary: #C084FC;
-  --sidebar-primary-foreground: #27103F;
-  --sidebar-accent: #2E1A40;
-  --sidebar-accent-foreground: #E9D5FF;
-  --sidebar-ring: #C084FC;
-}
-
-:root[data-color-palette='teal'] {
-  --background: #F2FBFA;
-  --foreground: #193331;
-  --muted: #E4F2EF;
-  --muted-foreground: #4B6864;
-  --border: #CFE4E1;
-  --sidebar: #E6F5F3;
-  --sidebar-foreground: #173A37;
-  --sidebar-border: #CFE4E1;
-  --primary: #0F766E;
-  --primary-foreground: #FFFFFF;
-  --secondary: #CCFBF1;
-  --secondary-foreground: #134E4A;
-  --accent: #CCFBF1;
-  --accent-foreground: #134E4A;
-  --ring: #0F766E;
-  --sidebar-primary: #0F766E;
-  --sidebar-primary-foreground: #FFFFFF;
-  --sidebar-accent: #CCFBF1;
-  --sidebar-accent-foreground: #134E4A;
-  --sidebar-ring: #0F766E;
-}
-
-:root.dark[data-color-palette='teal'] {
-  --background: #0C1918;
-  --foreground: #DDEDEA;
-  --card: #132321;
-  --card-foreground: #DDEDEA;
-  --popover: #132321;
-  --popover-foreground: #DDEDEA;
-  --muted: #142A27;
-  --muted-foreground: #A0BCB6;
-  --border: #1D3935;
-  --sidebar: #102321;
-  --sidebar-foreground: #D4E9E5;
-  --sidebar-border: #1D3935;
-  --primary: #2DD4BF;
-  --primary-foreground: #042F2E;
-  --secondary: #123B38;
-  --secondary-foreground: #99F6E4;
-  --accent: #123B38;
-  --accent-foreground: #99F6E4;
-  --ring: #2DD4BF;
-  --sidebar-primary: #2DD4BF;
-  --sidebar-primary-foreground: #042F2E;
-  --sidebar-accent: #123B38;
-  --sidebar-accent-foreground: #99F6E4;
-  --sidebar-ring: #2DD4BF;
+  --pattern-color-light: var(--pattern-color-dark);
 }
 
 @theme {
@@ -328,6 +302,63 @@
   --color-current: currentColor;
   --color-white: #ffffff;
   --color-black: #000000;
+
+  /* Brand */
+  --color-brand-50: var(--brand-50);
+  --color-brand-100: var(--brand-100);
+  --color-brand-200: var(--brand-200);
+  --color-brand-300: var(--brand-300);
+  --color-brand-400: var(--brand-400);
+  --color-brand-500: var(--brand-500);
+  --color-brand-600: var(--brand-600);
+  --color-brand-700: var(--brand-700);
+  --color-brand-800: var(--brand-800);
+  --color-brand-900: var(--brand-900);
+  --color-brand-950: var(--brand-950);
+
+  /* Gray */
+  --color-gray-50: var(--gray-50);
+  --color-gray-100: var(--gray-100);
+  --color-gray-200: var(--gray-200);
+  --color-gray-300: var(--gray-300);
+  --color-gray-400: var(--gray-400);
+  --color-gray-500: var(--gray-500);
+  --color-gray-600: var(--gray-600);
+  --color-gray-700: var(--gray-700);
+  --color-gray-800: var(--gray-800);
+  --color-gray-900: var(--gray-900);
+  --color-gray-950: var(--gray-950);
+
+  /* Semantic single + ramps */
+  --color-success: var(--success);
+  --color-success-50: var(--success-50);
+  --color-success-100: var(--success-100);
+  --color-success-500: var(--success-500);
+  --color-success-600: var(--success-600);
+  --color-success-700: var(--success-700);
+
+  --color-warning: var(--warning);
+  --color-warning-50: var(--warning-50);
+  --color-warning-100: var(--warning-100);
+  --color-warning-500: var(--warning-500);
+  --color-warning-600: var(--warning-600);
+  --color-warning-700: var(--warning-700);
+
+  --color-error: var(--error);
+  --color-error-50: var(--error-50);
+  --color-error-100: var(--error-100);
+  --color-error-500: var(--error-500);
+  --color-error-600: var(--error-600);
+  --color-error-700: var(--error-700);
+
+  --color-info: var(--info);
+  --color-info-50: var(--info-50);
+  --color-info-100: var(--info-100);
+  --color-info-500: var(--info-500);
+  --color-info-600: var(--info-600);
+  --color-info-700: var(--info-700);
+
+  /* Legacy AFMS semantic tokens */
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -343,21 +374,18 @@
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-border: var(--border);
-  --color-input: var(--input);
+  --color-input: var(--bg-input);
   --color-ring: var(--ring);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
   --color-destructive-soft: var(--destructive-soft);
   --color-destructive-soft-foreground: var(--destructive-soft-foreground);
-  --color-success: var(--success);
   --color-success-foreground: var(--success-foreground);
   --color-success-soft: var(--success-soft);
   --color-success-soft-foreground: var(--success-soft-foreground);
-  --color-warning: var(--warning);
   --color-warning-foreground: var(--warning-foreground);
   --color-warning-soft: var(--warning-soft);
   --color-warning-soft-foreground: var(--warning-soft-foreground);
-  --color-info: var(--info);
   --color-info-foreground: var(--info-foreground);
   --color-info-soft: var(--info-soft);
   --color-info-soft-foreground: var(--info-soft-foreground);
@@ -381,9 +409,43 @@
   --color-chart-3: var(--sector-waterfowl);
   --color-chart-4: var(--sector-goat);
   --color-chart-5: var(--sector-cattle);
+
+  /* 9bx surface tokens */
+  --color-app: var(--bg-app);
+  --color-canvas: var(--bg-canvas);
+  --color-panel: var(--bg-panel);
+  --color-elevated: var(--bg-elevated);
+  --color-elevated-2: var(--bg-elevated-2);
+  --color-hover: var(--bg-hover);
+  --color-active: var(--bg-active);
+
+  /* 9bx ink tokens */
+  --color-fg-primary: var(--fg-primary);
+  --color-fg-secondary: var(--fg-secondary);
+  --color-fg-tertiary: var(--fg-tertiary);
+  --color-fg-quaternary: var(--fg-quaternary);
+  --color-fg-disabled: var(--fg-disabled);
+
+  /* 9bx border tokens */
+  --color-border-strong: var(--border-strong);
+  --color-border-faint: var(--border-faint);
+
+  /* 9bx accent tokens */
+  --color-accent-fg: var(--accent-fg);
+  --color-accent-bg: var(--accent-bg);
+  --color-accent-border: var(--accent-border);
+  --color-accent-solid: var(--accent-solid);
+  --color-accent-on: var(--accent-on);
+
+  /* Shadows */
+  --shadow-xs: var(--sh-xs);
+  --shadow-sm: var(--sh-sm);
+  --shadow-md: var(--sh-md);
+  --shadow-lg: var(--sh-lg);
+  --shadow-glow: var(--sh-glow);
 }
 
 @layer base {
   * { border-color: var(--border); }
-  body { background-color: var(--background); color: var(--foreground); }
+  body { background-color: var(--bg-app); color: var(--fg-primary); }
 }

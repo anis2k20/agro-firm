@@ -36,8 +36,8 @@ withDefaults(
       :required="required"
       :aria-invalid="Boolean(error)"
       :aria-describedby="error ? `${id}-error` : undefined"
-      class="min-h-11 w-full rounded-lg border bg-card px-3 text-base text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-      :class="error ? 'border-destructive' : 'border-input'"
+      class="min-h-11 w-full rounded-lg border bg-input px-3 text-base text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      :class="error ? 'border-destructive' : 'border-border-strong'"
     />
     <p v-if="error" :id="`${id}-error`" class="text-sm text-destructive">{{ error }}</p>
   </div>

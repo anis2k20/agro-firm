@@ -14,7 +14,7 @@
 }
 
 .rounded-xl.bg-card.shadow-sm {
-    box-shadow: 0 1px 2px rgb(0 0 0 / 0.035);
+    box-shadow: 0 1px 2px color-mix(in srgb, var(--foreground) 4%, transparent);
 }
 
 .admin-sidebar-nav {
@@ -57,7 +57,7 @@
     font-family: var(--font-sans);
     font-size: 0.875rem;
     line-height: 1.4;
-    box-shadow: 0 10px 25px rgb(0 0 0 / 0.12);
+    box-shadow: 0 10px 25px color-mix(in srgb, var(--foreground) 12%, transparent);
 }
 
 .Toastify__toast--success {

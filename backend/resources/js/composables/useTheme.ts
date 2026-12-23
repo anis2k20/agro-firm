@@ -4,18 +4,17 @@ export type ThemeMode = 'light' | 'dark';
 export type ResolvedTheme = 'light' | 'dark';
 export const colorPalettes = [
     {
-        value: 'agro',
-        swatch: 'var(--palette-agro-swatch)',
-        label: { en: 'Agro green', bn: 'এগ্রো সবুজ' },
+        value: 'theme_1',
+        swatch: 'var(--palette-theme-1-swatch)',
+        label: { en: 'Blue', bn: 'নীল' },
     },
     {
-        value: 'ocean',
-        swatch: 'var(--palette-ocean-swatch)',
-        label: { en: 'Ocean blue', bn: 'সমুদ্র নীল' },
+        value: 'theme_2',
+        swatch: 'var(--palette-theme-2-swatch)',
+        label: { en: 'Green', bn: 'সবুজ' },
     },
-    { value: 'amber', swatch: 'var(--palette-amber-swatch)', label: { en: 'Amber', bn: 'অ্যাম্বার' } },
-    { value: 'violet', swatch: 'var(--palette-violet-swatch)', label: { en: 'Violet', bn: 'বেগুনি' } },
-    { value: 'teal', swatch: 'var(--palette-teal-swatch)', label: { en: 'Teal', bn: 'নীলাভ সবুজ' } },
+    { value: 'theme_3', swatch: 'var(--palette-theme-3-swatch)', label: { en: 'Violet', bn: 'বেগুনি' } },
+    { value: 'theme_4', swatch: 'var(--palette-theme-4-swatch)', label: { en: 'Orange', bn: 'কমলা' } },
 ] as const;
 export type ColorPalette = (typeof colorPalettes)[number]['value'];
 
@@ -23,7 +22,7 @@ const STORAGE_KEY = 'afms-theme';
 const PALETTE_STORAGE_KEY = 'afms-color-palette';
 const mode = ref<ThemeMode>('light');
 const resolved = ref<ResolvedTheme>('light');
-const palette = ref<ColorPalette>('agro');
+const palette = ref<ColorPalette>('theme_1');
 let initialized = false;
 
 function isColorPalette(value: string | null): value is ColorPalette {
@@ -34,13 +33,14 @@ function apply(): void {
     const dark = mode.value === 'dark';
     const root = document.documentElement;
     root.classList.toggle('dark', dark);
-    root.dataset.colorPalette = palette.value;
+    root.dataset.mode = dark ? 'dark' : 'light';
+    root.dataset.theme = palette.value;
     root.style.colorScheme = dark ? 'dark' : 'light';
     resolved.value = dark ? 'dark' : 'light';
     // Keep the PWA / mobile browser bar in the page color.
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) {
-        meta.setAttribute('content', getComputedStyle(root).getPropertyValue('--background').trim());
+        meta.setAttribute('content', getComputedStyle(root).getPropertyValue('--bg-app').trim());
     }
 }
 
@@ -66,7 +66,7 @@ export function initTheme(): void {
             apply();
         }
         if (event.key === PALETTE_STORAGE_KEY) {
-            palette.value = isColorPalette(event.newValue) ? event.newValue : 'agro';
+            palette.value = isColorPalette(event.newValue) ? event.newValue : 'theme_1';
             apply();
         }
     });

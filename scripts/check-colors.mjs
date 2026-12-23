@@ -83,20 +83,57 @@ if (!readFileSync(join(ROOT, 'backend/public/css/admin.css'), 'utf8').includes("
   problems.push('backend/public/css/admin.css  [theme] must import ./theme.css');
 }
 
-function tokens(css, selector) {
-  const start = css.indexOf(`${selector} {`);
-  if (start === -1) return null;
-  const end = css.indexOf('}', start);
-  return new Set([...css.slice(start, end).matchAll(/--([a-z0-9-]+)\s*:/g)].map((m) => m[1]));
+function topLevelBlocks(css) {
+  const blocks = [];
+  let i = 0;
+  while (i < css.length) {
+    const open = css.indexOf('{', i);
+    if (open === -1) break;
+    const selector = css
+      .slice(i, open)
+      .replace(/\/\*[\s\S]*?\*\//g, '')
+      .split(';')
+      .pop()
+      .trim();
+    let depth = 1;
+    let j = open + 1;
+    while (j < css.length && depth > 0) {
+      if (css[j] === '{') depth += 1;
+      else if (css[j] === '}') depth -= 1;
+      j += 1;
+    }
+    blocks.push({ selector, body: css.slice(open + 1, j - 1) });
+    i = j;
+  }
+  return blocks;
 }
+
+function tokensOf(body) {
+  return new Set([...body.matchAll(/--([a-z0-9-]+)\s*:/g)].map((m) => m[1]));
+}
+
 if (existsSync(join(ROOT, ADMIN_THEME))) {
   const css = readFileSync(join(ROOT, ADMIN_THEME), 'utf8');
-  const light = tokens(css, ':root');
-  const dark = tokens(css, '.dark');
-  if (!light || !dark) problems.push(`${ADMIN_THEME}  [theme] missing :root or .dark block`);
+  const blocks = topLevelBlocks(css);
+  const lightBlock = blocks.find(
+    (b) => /(^|,)\s*:root\s*(,|$)/.test(b.selector) && !/\.dark\b|data-mode/.test(b.selector),
+  );
+  const darkBlock = blocks.find((b) => /\.dark\b|data-mode\s*=\s*['"]?dark/.test(b.selector));
+  const light = lightBlock ? tokensOf(lightBlock.body) : null;
+  const dark = darkBlock ? tokensOf(darkBlock.body) : null;
+  if (!light || !dark) problems.push(`${ADMIN_THEME}  [theme] missing :root or dark block`);
   else {
-    for (const t of light) if (!dark.has(t)) problems.push(`${ADMIN_THEME}  [theme] token --${t} missing in .dark`);
     for (const t of dark) if (!light.has(t)) problems.push(`${ADMIN_THEME}  [theme] token --${t} missing in :root`);
+    const required = [
+      'bg-app', 'bg-canvas', 'bg-panel', 'bg-elevated', 'bg-elevated-2', 'bg-input',
+      'border', 'border-strong', 'border-faint',
+      'fg-primary', 'fg-secondary', 'fg-tertiary', 'fg-quaternary', 'fg-disabled',
+      'accent-fg', 'accent-bg', 'accent-border', 'accent-solid', 'accent-on',
+    ];
+    for (const t of required) {
+      if (!light.has(t)) problems.push(`${ADMIN_THEME}  [theme] token --${t} missing in :root`);
+      if (!dark.has(t)) problems.push(`${ADMIN_THEME}  [theme] token --${t} missing in dark block`);
+    }
   }
 } else {
   problems.push(`${ADMIN_THEME}  [theme] file not found`);
