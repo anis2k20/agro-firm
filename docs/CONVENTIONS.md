@@ -9,7 +9,7 @@
 - Testing: backend has PHPUnit 12 configured via phpunit.xml (SQLite :memory: for tests); Pest is not installed in composer.json/vendor, so tests must use PHPUnit classes until the owner installs pestphp/pest.
 - Frontend testing/lint: no test runner, ESLint, or lint script exists in frontend/package.json; only build, type-check (vue-tsc), and Vite build-only scripts exist.
 - i18n: no vue-i18n package is installed in frontend/node_modules; a minimal local useI18n composable plus src/lang/{en,bn}.json covers current theme keys pending package installation.
-- Fonts: Noto Sans Bengali is configured via Bunny Fonts in backend/vite.config.js and frontend/index.html with system-ui fallbacks; @fontsource is not installed.
+- Fonts: Noto Sans Bengali is self-hosted in `frontend/src/assets/fonts` and declared in `frontend/src/styles/fonts.css` with system-ui fallbacks; no third-party CDN font is used.
 - Auth/API: Laravel Sanctum 4 is installed with the default personal_access_tokens migration and /api/user auth:sanctum route only; API envelope handling starts in app/Support/ApiResponse.php.
 - Config: .env uses MySQL 8.4 locally, tests use SQLite memory, timezone Asia/Dhaka, locale bn with en fallback, and CORS origin from PORTAL_URL.
 - Do not rename files or restructure backend/frontend during M0; follow existing paths and PLAN.md rules exactly.

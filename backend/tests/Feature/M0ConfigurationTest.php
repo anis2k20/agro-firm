@@ -37,10 +37,14 @@ class M0ConfigurationTest extends TestCase
         $backendVite = file_get_contents(base_path('vite.config.js'));
         $backendCss = file_get_contents(resource_path('css/app.css'));
         $frontendHtml = file_get_contents(base_path('../frontend/index.html'));
+        $frontendFonts = file_get_contents(base_path('../frontend/src/styles/fonts.css'));
 
         $this->assertStringContainsString('Noto Sans Bengali', $backendVite);
         $this->assertStringContainsString('Noto Sans Bengali', $backendCss);
-        $this->assertStringContainsString('noto-sans-bengali', $frontendHtml);
+        $this->assertStringContainsString('Noto Sans Bengali', $frontendFonts);
+        $this->assertStringNotContainsString('fonts.bunny.net', $frontendHtml);
+        $this->assertFileExists(base_path('../frontend/src/assets/fonts/noto-sans-bengali-400.ttf'));
+        $this->assertFileExists(base_path('../frontend/src/assets/fonts/noto-sans-bengali-700.ttf'));
         $this->assertStringContainsString('theme.css', $backendCss);
     }
 }
